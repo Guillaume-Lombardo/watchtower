@@ -1,0 +1,45 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2124773068899803410",
+      "subject": "Des indices repérés dans l’interface web de Gemini alimentent les spéculations sur un modèle Google baptisé Gemini 4 Helium."
+    },
+    {
+      "url": "https://x.com/i/trending/2125212915472953645",
+      "subject": "La télémétrie de T3 Code suscite un débat sur la collecte de données par cet outil de pilotage d’agents de programmation."
+    },
+    {
+      "url": "https://x.com/i/trending/2125700487194533938",
+      "subject": "Shane Legg, cofondateur de Google DeepMind, estime désormais à plus de 50 % la probabilité qu’une intelligence artificielle générale minimale soit atteinte avant 2028."
+    },
+    {
+      "url": "https://x.com/i/trending/2125807965089456284",
+      "subject": "Les restrictions américaines sur les puces et les mesures contre la distillation de modèles pourraient retarder les prochains modèles de Z.AI et de Moonshot AI."
+    },
+    {
+      "url": "https://x.com/i/trending/2125909089364353308",
+      "subject": "L’expansion internationale de Claude Duet relance les discussions sur ses crédits promotionnels et la réinitialisation des quotas Claude."
+    },
+    {
+      "url": "https://x.com/i/trending/2126224351447982300",
+      "subject": "Des utilisateurs de Claude Opus 5.5 signalent une baisse de qualité et soupçonnent Anthropic d’avoir bridé le modèle."
+    },
+    {
+      "url": "https://x.com/i/trending/2126416456279842905",
+      "subject": "Jack Clark, cofondateur d’Anthropic, estime que la singularité technologique a déjà commencé et évoque la difficulté de vérifier les résultats scientifiques produits par l’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2126463986442846630",
+      "subject": "Un graphique viral sur les problèmes mathématiques résolus avec l’aide de l’IA divise les chercheurs et développeurs sur la façon de mesurer ces progrès."
+    },
+    {
+      "url": "https://x.com/i/trending/2126468075058811175",
+      "subject": "Des développeurs affirment que Claude Opus 5.5 a introduit des réglages qui ralentissaient certains projets, ce qui alimente le débat sur les garde-fous d’Anthropic."
+    },
+    {
+      "url": "https://x.com/i/trending/2126693705734295827",
+      "subject": "Des illustrateurs débattent de l’usage de l’IA générative dans leur métier."
+    }
+  ],
+  "notes": "X a renvoyé une erreur 403 à l’ouverture directe. Les dix liens ont été repérés dans des résultats de recherche ou suivis depuis des pages tierces, et leurs identifiants les situent tous dans la période en heure de Paris. Le sujet de Gemini 4 Helium est déduit du contexte de la vidéo qui cite le lien. Les requêtes ciblées sur GPT‑6.2, Grok 4.8, Mistral, DeepSeek et Qwen n’ont fourni aucune URL exploitable pour la semaine."
+}
