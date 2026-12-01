@@ -1,0 +1,49 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2127397744302022952",
+      "subject": "Les quatre ans de ChatGPT, lancé le 30 novembre 2022, font revenir sur l'essor rapide de l'IA générative et sur ses perspectives."
+    },
+    {
+      "url": "https://x.com/i/trending/2127483930492518510",
+      "subject": "OpenAI publie des principes qui fixent des limites à la superintelligence pour que les humains gardent le contrôle, des limites à desserrer à mesure que les garde-fous progressent."
+    },
+    {
+      "url": "https://x.com/i/trending/2127360111966609548",
+      "subject": "Amazon lance Quick Docs, Sheets et Slides, des applications bureautiques pilotées par des agents IA pour concurrencer Microsoft Office."
+    },
+    {
+      "url": "https://x.com/i/trending/2127393507111477423",
+      "subject": "Version japonaise de la même tendance : AWS présente son outil de co-édition par IA Quick Docs, avec Sheets et Slides, face à Office."
+    },
+    {
+      "url": "https://x.com/i/trending/2127457249576530016",
+      "subject": "Nvidia et ses partenaires (Crusoe, Nebius, Highrise AI, SDS AI) prévoient plus de 200 000 GPU Blackwell et Rubin dans des « usines d'IA » en Israël d'ici 2030."
+    },
+    {
+      "url": "https://x.com/i/trending/2127238609631838614",
+      "subject": "Au Japon, les employés du laboratoire pharmaceutique Santen ont créé environ 4 000 agents IA avec Microsoft Copilot, ce qui pose la question de leur gestion."
+    },
+    {
+      "url": "https://x.com/i/trending/2127247363479568440",
+      "subject": "Face aux rumeurs d'une percée de l'IA en cryptanalyse, des cryptographes créent un groupe d'experts, le CIRG, pour encadrer la divulgation d'une éventuelle faille."
+    },
+    {
+      "url": "https://x.com/i/trending/2127233102124814749",
+      "subject": "Un message d'Elon Musk relance la rumeur selon laquelle un laboratoire d'IA aurait cassé le chiffrement RSA ; des experts rappellent que rien n'est vérifié."
+    },
+    {
+      "url": "https://x.com/i/trending/2127240225092976844",
+      "subject": "Muse, l'agent IA personnel de Meta, passe les 20 millions de téléchargements plus vite que prévu."
+    },
+    {
+      "url": "https://x.com/i/trending/2127352871469359384",
+      "subject": "Anthropic arrive en tête du classement d'intelligence d'Artificial Analysis avec Claude Fable 5.2, devant OpenAI et Google qui se rapprochent."
+    },
+    {
+      "url": "https://x.com/i/trending/2127285089830891563",
+      "subject": "Une vidéo virale montre l'avatar IA « Emma » qui dérape quand on lui demande de répéter « A » cent fois."
+    }
+  ],
+  "notes": "Je n'ai pas eu accès direct à X : tout vient de recherches web site:x.com/i/trending. J'ai situé chaque page dans la période d'après son identifiant (snowflake, 30/11 heure de Paris ≈ identifiants 2127175… à 2127538…). Pages écartées parce qu'elles datent du 28 ou du 29/11 bien que la recherche les ait parfois données « du 30 » : 2127005012094079463 (rumeur de percée d'Anthropic en cryptanalyse), 2127137462644265324 (rumeurs sur RSA), 2127104367719522344 (graphiques sur l'emploi et l'IA), 2126801797792534587 (prompts démesurés pour les agents de code), 2126825229104406636 (Martin Casado sur les limites des agents), 2126763517051293917 (Trump et le terme « Super Intelligence »). Recherches sans résultat dans la période : « IA », « intelligence artificielle », Mistral, DeepSeek/Qwen, xAI/Grok, Gemini, régulation, robots humanoïdes/Optimus, emploi et IA, vidéo IA, procès contre des chatbots, Waymo/Cursor/Perplexity. Doutes : 2127285089830891563 (avatar « Emma ») est un sujet viral plutôt léger. La page Amazon en anglais et la page AWS en japonais portent sur le même sujet."
+}

@@ -1,0 +1,332 @@
+{
+  "kept": [
+    {
+      "title": "Anthropic repousse l'entraînement de son prochain modèle et propose une loi pour freiner la course",
+      "summary": "Le 30 novembre, Dario Amodei a publié l'essai « We Must Pace the Frontier, Part 2 ». Il y annonce qu'Anthropic décale d'au moins six semaines, de novembre à janvier, le pré-entraînement de son prochain modèle de pointe, pour renforcer la sécurité des poids et l'alignement. Selon l'entreprise, aucun incident n'est à l'origine de ce report. Plus de 100 ingénieurs passent sur des projets de sécurité et de supervision, et Anthropic s'impose à titre d'essai un délai de 14 jours avant d'utiliser un nouveau modèle de pointe pour améliorer les suivants. Amodei propose aussi cinq principes législatifs, dont un délai légal de 60 à 90 jours et des évaluateurs indépendants installés dans les labos ; l'action Anthropic, cotée depuis le 19 novembre, a gagné près de 16 % ce jour-là.",
+      "category": "regulation",
+      "kind": "annonce",
+      "importance": 5,
+      "date": "2026-11-30",
+      "source": "Dario Amodei (blog)",
+      "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/",
+        "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
+        "https://x.com/i/trending/2127483930492518510",
+        "https://openai.com/index/people-must-remain-in-control-of-the-future/",
+        "https://www.axios.com/2026/11/30/new-essay-pacing-ai-delay"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le sujet a fait l'objet d'une page tendance X, qui présente l'appel d'Amodei à ralentir les progrès de l'IA en parallèle de la proposition d'OpenAI.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127483930492518510",
+          "title": "OpenAI et Anthropic appellent à limiter la superintelligence",
+          "description": "Les dirigeants d'OpenAI, dont Altman et le président Greg Brockman, ont proposé de limiter progressivement le développement de la superintelligence par rapport à l'intelligence humaine, tout en instaurant des garde-fous avant d'atteindre certains seuils de performance. Dario Amodei, PDG d'Anthropic, a appuyé cette proposition en appelant à une limitation de la vitesse d'amélioration de l'IA et à des mesures telles que le report de l'entraînement des modèles pour une sécurité renforcée. Les deux entreprises ont insisté sur l'importance de normes industrielles communes pour garantir que la sécurité reste au même niveau, même à un coût compétitif, afin que l'humanité garde la maîtrise de son avenir."
+        }
+      ],
+      "id": "S1"
+    },
+    {
+      "title": "Nvidia et quatre partenaires visent plus de 200 000 GPU en Israël d'ici 2030",
+      "summary": "Nvidia a annoncé le 30 novembre un programme d'« usines d'IA » en Israël, qui doit dépasser 200 000 GPU Blackwell et Rubin, mis en service par étapes jusqu'en 2030. Les partenaires sont Crusoe, Highrise AI, Nebius et SDS AI. Seul SDS AI donne des chiffres précis : 30 240 GPU Rubin d'ici 2027, puis 100 000 vers 2029. Nebius revendique plus de 200 MW de capacité sous contrat dans le pays, tandis que Crusoe et Nebius parlent de « dizaines de milliers » de GPU chacun.",
+      "category": "hardware",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "NVIDIA Newsroom",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+      "other_urls": [
+        "https://www.unite.ai/nvidia-and-partners-deploy-over-200-000-gpus-for-israeli-ai-factories/",
+        "https://x.com/i/trending/2127457249576530016",
+        "https://apnews.com/article/nvidia-israel-blackwell-ai-eb8da43ddb57206f53777f53a6b877fe"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Une page tendance X présente l'annonce comme une étape majeure pour la place d'Israël dans l'IA mondiale.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127457249576530016",
+          "title": "Nvidia étend son infrastructure d'IA avec 200 000 GPU en Israël d'ici 2030",
+          "description": "Des partenaires comme Crusoe, Highrise AI, Nebius et SDS AI déploieront les GPU Blackwell et Rubin, SDS AI visant 30 240 unités en 2027 et 100 000 d'ici 2029. Cette expansion fait suite au retour du PDG Jensen Huang le 23 novembre, après une brève démission pour des raisons de comportement personnel. Si certains internautes spéculent sur un lien avec sa réintégration, la déclaration de Nvidia met l'accent sur le renforcement des capacités de calcul locales pour les innovateurs israéliens, s'appuyant sur sa présence existante dans le domaine de la recherche."
+        }
+      ],
+      "id": "S2"
+    },
+    {
+      "title": "Mistral publie Clipstral, un modèle ouvert de recherche dans les images et les vidéos",
+      "summary": "Mistral AI a publié le 30 novembre Mistral Multimodal Embed, surnommé Clipstral. Ce modèle d'embeddings de 1,24 milliard de paramètres place images, vidéos et textes multilingues dans un même espace vectoriel de dimension 1 024. Ses poids et son code d'inférence sont disponibles sur Hugging Face sous licence Apache 2.0 ; il tourne sur un seul H100 ou H200, en local ou via l'API. D'après Mistral, il mène les modèles ouverts de moins de 4 milliards de paramètres en recherche et classification d'images et de vidéos (80,2 % de R@1 en recherche d'images), sans dépasser des modèles plus gros comme Qwen3-VL-Embedding-8B.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/mistral-multimodal-embed/",
+      "other_urls": [
+        "https://cryptobriefing.com/mistral-clipstral-multimodal-embedding-model/",
+        "https://huggingface.co/mistralai/mistral-multimodal-embed-1B",
+        "https://www.testingcatalog.com/mistral-releases-clipstral-open-multimodal-embedding-model/"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "faible",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S3"
+    },
+    {
+      "title": "AWS lance Quick Docs, Sheets et Slides, une suite bureautique pensée pour les agents",
+      "summary": "Le 30 novembre, au premier jour de re:Invent à Las Vegas, Amazon Web Services a présenté Quick Docs, Quick Sheets et Quick Slides dans son espace de travail AWS Quick. Ces applications, qui visent Microsoft 365 et Google Workspace, laissent des agents IA modifier les fichiers aux côtés des utilisateurs, commenter, suivre les modifications et garder les données à jour depuis des sources comme S3 ou Aurora. Quick Docs ouvre en préversion en décembre, Sheets (plus de 500 fonctions) et Slides en janvier 2027. AWS affirme que la technologie de Quick Docs sert déjà chaque mois à plus de 150 000 salariés d'Amazon.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "CBS News",
+      "url": "https://www.cbsnews.com/news/aws-quick-docs-sheets-slides-tools/",
+      "other_urls": [
+        "https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates",
+        "https://x.com/i/trending/2127360111966609548",
+        "https://x.com/i/trending/2127393507111477423"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Deux pages tendances X présentent le lancement comme une attaque directe contre Microsoft Office, l'une évoquant un accueil mitigé du marché.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127360111966609548",
+          "title": "Amazon lance des applications de productivité basées sur l'IA pour concurrencer Microsoft Office.",
+          "description": "Par le biais de sa plateforme AWS Quick, Amazon a dévoilé Quick Docs, Sheets et Slides : de nouvelles applications permettant à des agents IA de modifier des documents, de mettre à jour des feuilles de calcul avec des données en temps réel et de réorganiser des présentations en collaboration avec les utilisateurs. Ces outils importent et exportent des fichiers Microsoft sans frais supplémentaires pour les abonnés et sont utilisés chaque mois par plus de 150 000 employés d’Amazon. Ce lancement, intervenu avant la conférence re:Invent, s’accompagne du projet de commercialiser des puces d’IA Trainium personnalisées en 2027, dans le but d’étendre la présence d’Amazon dans les domaines des logiciels et du matériel, malgré un accueil mitigé du marché."
+        },
+        {
+          "url": "https://x.com/i/trending/2127393507111477423",
+          "title": "AWS annonce Quick Docs, un outil d'édition collaborative basé sur l'IA, ainsi que d'autres produits, défiant ainsi Microsoft Office.",
+          "description": "Amazon Web Services (AWS) a annoncé Quick Docs, Quick Sheets et Quick Slides, des outils de productivité basés sur l'IA, lors de la conférence re:Invent 2026 à Las Vegas. Ces outils permettent la collaboration entre humains et agents IA et se positionnent en concurrent direct de Microsoft Office. Quick Docs sera disponible en avant-première dès décembre, et Sheets et Slides à partir de janvier 2027, avec la possibilité d'importer des fichiers existants. Fort de son succès auprès de plus de 150 000 utilisateurs en entreprise, AWS intensifie la concurrence sur le marché."
+        }
+      ],
+      "id": "S4"
+    },
+    {
+      "title": "AWS annonce une suite bureautique avec des agents IA intégrés",
+      "summary": "Quick Docs, Quick Sheets et Quick Slides permettront aux agents de commenter les fichiers, de proposer des modifications suivies et d’actualiser les données reliées à des sources comme Amazon S3 ou Aurora. AWS prévoit une préversion de Docs en décembre, puis de Sheets et Slides en janvier 2027. Selon Amazon, plus de 150 000 de ses employés utilisent déjà chaque mois la technologie sur laquelle repose Quick Docs.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "Amazon Web Services",
+      "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work",
+      "other_urls": [
+        "https://www.engadget.com/2331109/amazon-ai-workspace-launches-docs-sheets-and-slides-apps/",
+        "https://x.com/i/trending/2127360111966609548",
+        "https://x.com/i/trending/2127393507111477423"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les deux tendances X présentent la collaboration entre agents et utilisateurs comme un nouvel axe de concurrence avec Microsoft Office.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127360111966609548",
+          "title": "Amazon lance des applications de productivité basées sur l'IA pour concurrencer Microsoft Office.",
+          "description": "Par le biais de sa plateforme AWS Quick, Amazon a dévoilé Quick Docs, Sheets et Slides : de nouvelles applications permettant à des agents IA de modifier des documents, de mettre à jour des feuilles de calcul avec des données en temps réel et de réorganiser des présentations en collaboration avec les utilisateurs. Ces outils importent et exportent des fichiers Microsoft sans frais supplémentaires pour les abonnés et sont utilisés chaque mois par plus de 150 000 employés d’Amazon. Ce lancement, intervenu avant la conférence re:Invent, s’accompagne du projet de commercialiser des puces d’IA Trainium personnalisées en 2027, dans le but d’étendre la présence d’Amazon dans les domaines des logiciels et du matériel, malgré un accueil mitigé du marché."
+        },
+        {
+          "url": "https://x.com/i/trending/2127393507111477423",
+          "title": "AWS annonce Quick Docs, un outil d'édition collaborative basé sur l'IA, ainsi que d'autres produits, défiant ainsi Microsoft Office.",
+          "description": "Amazon Web Services (AWS) a annoncé Quick Docs, Quick Sheets et Quick Slides, des outils de productivité basés sur l'IA, lors de la conférence re:Invent 2026 à Las Vegas. Ces outils permettent la collaboration entre humains et agents IA et se positionnent en concurrent direct de Microsoft Office. Quick Docs sera disponible en avant-première dès décembre, et Sheets et Slides à partir de janvier 2027, avec la possibilité d'importer des fichiers existants. Fort de son succès auprès de plus de 150 000 utilisateurs en entreprise, AWS intensifie la concurrence sur le marché."
+        }
+      ],
+      "id": "S5"
+    },
+    {
+      "title": "StepFun ouvre l’accès à son modèle phare Step 5",
+      "summary": "Le laboratoire chinois StepFun a annoncé la disponibilité de Step 5 dans Command Code le 30 novembre, heure de Paris. Le modèle accepte du texte, des images et de la vidéo, avec une fenêtre de contexte d’un million de tokens et jusqu’à 64 000 tokens en sortie. L’API est facturée 1 dollar par million de tokens en entrée et 2,70 dollars en sortie, aux mêmes tarifs que la préversion.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "StepFun",
+      "url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
+      "other_urls": [
+        "https://openrouter.ai/stepfun/step-5",
+        "https://ai-oriens.com/en/news/stepfun-step-5-official/"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "faible",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S6"
+    },
+    {
+      "title": "Claude contribue à quatre travaux de cryptographie post-quantique",
+      "summary": "Anthropic a publié quatre travaux sur les réseaux euclidiens, issus d’un modèle Claude interne et accompagnés d’une formalisation en Lean 4. Le Cryptography Incident Review Group estime que le principal résultat améliore les bornes théoriques pour certains problèmes, mais que son application aux paramètres actuels de ML-KEM et de ML-DSA demanderait bien plus de calcul que les méthodes déjà connues. Le groupe recommande de poursuivre la transition vers la cryptographie post-quantique.",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "Anthropic",
+      "url": "https://github.com/anthropics/formal-math/blob/main/lattices/README.md",
+      "other_urls": [
+        "https://cirg.org/statements/1/",
+        "https://elpais.com/tecnologia/2026-11-30/los-expertos-en-ciberseguridad-se-preparan-para-que-la-ia-rompa-el-cifrado-que-sostiene-buena-parte-de-internet.html",
+        "https://x.com/i/trending/2127247363479568440"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "El País décrit la diffusion virale sur X de spéculations sur une possible rupture de RSA avant la publication de l’évaluation du CIRG.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127247363479568440",
+          "title": "Des experts créent une nouvelle organisation, le CIRG, dans un contexte de suspicion de percée majeure de l'IA en cryptographie.",
+          "description": "L'information selon laquelle l'IA d'Anthropic avait obtenu des résultats probants dans l'analyse du RSA et de la cryptographie sur réseau s'est répandue sur X, incitant Dan Boneh et 21 autres experts à fonder le Groupe d'examen des incidents de cryptographie (CIRG). Lors de l'atelier Lattice Frontier du MIT, une discussion à huis clos a eu lieu concernant la publication des résultats, et il a été noté que le nom de la session avait été modifié. Au Japon, Masaaki Taira a partagé les conclusions avec le gouvernement, et bien que les discussions sur le renforcement des cyberdéfenses progressent, des inquiétudes concernant la protection de la vie privée ont également été soulevées. La revue Nature a mis en garde contre le potentiel de l'IA à menacer la cryptographie à clé publique et a souligné l'urgence de préparer la transition vers la cryptographie de nouvelle génération."
+        }
+      ],
+      "id": "S7"
+    },
+    {
+      "title": "OpenAI propose des plafonds évolutifs pour la superintelligence",
+      "summary": "Quelques heures après l'essai d'Amodei, Sam Altman et Greg Brockman ont publié un billet qui propose de limiter l'intelligence de la superintelligence par rapport à celle des humains. Ces limites s'assoupliraient à mesure que les techniques de sûreté et d'alignement inspirent confiance. Chaque seuil de capacité ne serait franchi qu'après la preuve de garde-fous suffisants, et OpenAI suggère sa mesure de « perplexité » comme base de seuils communs à tout le secteur. La presse relève que le texte ne prévoit ni mécanisme de contrôle ni rôle pour l'État, contrairement à la proposition d'Anthropic.",
+      "category": "regulation",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-30",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/people-must-remain-in-control-of-the-future/",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/",
+        "https://x.com/i/trending/2127483930492518510"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la page tendance réunit les propositions d'OpenAI et d'Anthropic et met en avant leur appel commun à des normes de sécurité partagées dans le secteur.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127483930492518510",
+          "title": "OpenAI et Anthropic appellent à limiter la superintelligence",
+          "description": "Les dirigeants d'OpenAI, dont Altman et le président Greg Brockman, ont proposé de limiter progressivement le développement de la superintelligence par rapport à l'intelligence humaine, tout en instaurant des garde-fous avant d'atteindre certains seuils de performance. Dario Amodei, PDG d'Anthropic, a appuyé cette proposition en appelant à une limitation de la vitesse d'amélioration de l'IA et à des mesures telles que le report de l'entraînement des modèles pour une sécurité renforcée. Les deux entreprises ont insisté sur l'importance de normes industrielles communes pour garantir que la sécurité reste au même niveau, même à un coût compétitif, afin que l'humanité garde la maîtrise de son avenir."
+        }
+      ],
+      "id": "S8"
+    },
+    {
+      "title": "Google permettra d'exclure son historique de recherche de l'entraînement de l'IA",
+      "summary": "Google a annoncé le 30 novembre un nouveau réglage qui permet de conserver l'historique des services de recherche (Search, Maps, Shopping) tout en refusant qu'il serve à entraîner ses modèles d'IA générative. Jusqu'ici, il fallait désactiver tout l'historique pour obtenir ce résultat. Le réglage, accessible depuis My Activity, sera déployé dans le monde entier au cours des prochains mois et ne vaudra que pour l'activité future.",
+      "category": "usages",
+      "kind": "annonce",
+      "importance": 2,
+      "date": "2026-11-30",
+      "source": "Android Authority",
+      "url": "https://www.androidauthority.com/google-search-ai-training-opt-out-3741373/",
+      "other_urls": [
+        "https://gizmodo.com/google-will-stop-holding-your-search-history-hostage-to-ai-training-2000846953"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S9"
+    },
+    {
+      "title": "L'application Muse de Meta dépasserait 20 millions de téléchargements",
+      "summary": "Le responsable de l'IA de Meta, Alexandr Wang, a relayé sur X un extrait d'une note de J.P. Morgan, reprise par la presse le 30 novembre. Selon cette note, Muse a dépassé 20 millions de téléchargements depuis son lancement en septembre : environ 40 jours pour les 10 premiers millions, puis 28 jours pour les 10 suivants, avec un pic de 600 000 téléchargements le 22 novembre (données Sensor Tower). Le spécialiste de la fraude Forter attribue à Muse 53 % des commandes passées par des agents IA la semaine précédant la Cyber Week, devant Grok et ChatGPT. Ce sont des estimations de tiers, pas des chiffres officiels de Meta.",
+      "category": "usages",
+      "kind": "analyse",
+      "importance": 2,
+      "date": "2026-11-30",
+      "source": "Yahoo Finance (Stocktwits)",
+      "url": "https://finance.yahoo.com/technology/ai/articles/meta-alexandr-wang-flags-muse-082850079.html",
+      "other_urls": [
+        "https://x.com/i/trending/2127240225092976844"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Une page tendance X met en avant l'accélération des téléchargements et la place de Muse dans les achats par agents, tout en signalant des problèmes d'abonnement rapportés par certains utilisateurs.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2127240225092976844",
+          "title": "L'agent IA Muse de Meta dépasse les 20 millions de téléchargements",
+          "description": "L'agent IA Muse de Meta a atteint les 20 millions de téléchargements plus rapidement que prévu, les 10 millions suivants ayant été atteints en seulement 28 jours, après près de 40 jours pour les premiers. Le 22 novembre, il a culminé à 600 000 téléchargements quotidiens. La semaine dernière, il a géré 53 % des commandes d'achat via des agents IA, surpassant ainsi Grok et ChatGPT, et se hissant en tête des applications gratuites les plus populaires au Canada, au Japon, à Singapour, au Mexique et en Australie. Les utilisateurs le considèrent comme leur meilleur assistant personnel IA pour les tâches et la création vidéo, malgré quelques problèmes d'abonnement rencontrés par certains. Meta poursuit son expansion avec un lancement au Royaume-Uni et des partenariats commerciaux."
+        }
+      ],
+      "id": "S10"
+    }
+  ],
+  "rejected": [],
+  "trends_uncovered": [
+    {
+      "url": "https://x.com/i/trending/2127352871469359384",
+      "date": "2026-11-30",
+      "title": "Anthropic en tête du classement des IA, Google et OpenAI se rapprochent.",
+      "description": "Le dernier classement de l'intelligence artificielle générale (IAG) place les modèles d'Anthropic, d'OpenAI et de Google dans le top 10. Claude Fable 5.2 arrive en tête à la 65e place, suivi par GPT-6.2 Astra d'OpenAI et Gemini 4 Neon de Google, tous deux à la 62e place. Google a lancé quatre variantes de Gemini 4 coup sur coup : Argon, Carbon, Hydrogen et Neon. Ces modèles bénéficient d'améliorations récursives grâce à l'apprentissage automatique, comme l'a souligné Koray Kavukcuoglu, PDG de DeepMind, qui a qualifié l'IAG de priorité absolue de l'entreprise tout en insistant sur la nécessité d'une supervision humaine. Le chiffre d'affaires trimestriel de 115,8 milliards de dollars de NVIDIA témoigne de l'essor de la puissance de calcul qui alimente ces modèles, même si les débats persistent quant à leurs coûts, leur efficacité et leur réelle valeur ajoutée.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T3"
+    },
+    {
+      "url": "https://x.com/i/trending/2127397744302022952",
+      "date": "2026-11-30",
+      "title": "Le quatrième anniversaire de ChatGPT marque l'essor rapide de l'IA",
+      "description": "La version préliminaire de recherche d'OpenAI a atteint un million d'utilisateurs en seulement cinq jours, pour atteindre aujourd'hui 1,2 milliard d'utilisateurs hebdomadaires. L'entreprise a atteint une valorisation de 852 milliards de dollars en mars 2026, avec un chiffre d'affaires annuel de plusieurs dizaines de milliards. Elle a inspiré des concurrents tels que LLaMA, Claude, Bard et Grok, transformant un simple outil de messagerie instantanée en un outil quotidien indispensable pour la programmation, la recherche et la créativité. On la considère comme un tournant majeur, mêlant admiration pour sa rapidité et humour quant à ses particularités.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T6"
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "claude": 7,
+      "codex": 6
+    },
+    "kept": 10,
+    "both": 3,
+    "unverifiable": 0,
+    "rejected": 0,
+    "x_buzz": 1,
+    "x_posts": 7,
+    "x_trends": 6,
+    "x_trends_off_topic": 0,
+    "trends": {
+      "per_provider": {
+        "claude": 11,
+        "codex": 0
+      },
+      "kept": 8,
+      "rejected": 3,
+      "covered": 6,
+      "uncovered": 2
+    }
+  }
+}

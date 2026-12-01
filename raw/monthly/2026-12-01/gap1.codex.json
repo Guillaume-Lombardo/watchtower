@@ -1,0 +1,621 @@
+{
+  "items": [
+    {
+      "title": "DeepSeek détaille son prototype d’agent de programmation",
+      "summary": "L’équipe DeepSeek Harness a décrit un prototype qui répartit les demandes de programmation entre des sessions isolées et surveille leur avancement. Dans un essai interne de 20 demandes mêlées à des messages sans rapport, le temps maximal d’exécution est passé de 29,5 à 15,7 minutes face à une session unique. Le dépôt est publié sous licence MIT comme code de recherche.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-01",
+      "source": "DeepSeek AI",
+      "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
+      "other_urls": [
+        "https://x.com/i/trending/2116731970004591075",
+        "https://agentgid.com/guides/deepseek-harness-super-agent-design-checked/"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur la coordination de plusieurs agents et sur la gestion de leurs identifiants."
+    },
+    {
+      "title": "Les abonnés de Grok Bot signalent des quotas épuisés plus tôt",
+      "summary": "Des abonnés ont signalé avoir épuisé leur quota hebdomadaire de Grok Bot avant la réinitialisation prévue. Elon Musk a expliqué le 1er novembre que les coûts d’exploitation du service étaient trop élevés au regard de ses revenus. TechCrunch n’a obtenu aucun nouveau barème de quotas.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-01",
+      "source": "Elon Musk sur X",
+      "url": "https://x.com/elonmusk/status/2116992258520064397",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/02/elon-musk-throttles-grok-bot-limits-due-to-unsustainably-high-costs/",
+        "https://x.com/i/trending/2117120138956984515",
+        "https://x.com/i/trending/2118976857760559194"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des abonnés rapportent avoir atteint leur plafond en avance et demandent des précisions sur les quotas."
+    },
+    {
+      "title": "Mustafa Suleyman plaide contre la création d’IA conscientes",
+      "summary": "Le directeur de Microsoft AI a précisé sa position dans un texte publié le 1er novembre. Il estime que les systèmes actuels ne ressentent rien et préconise d’interrompre les travaux qui feraient apparaître des signes de conscience pendant l’entraînement.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-11-01",
+      "source": "Mustafa Suleyman sur X",
+      "url": "https://x.com/mustafasuleyman/status/2116913722878820528",
+      "other_urls": [
+        "https://x.com/i/trending/2116975342468382803"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion oppose les partisans d’une approche de précaution à ceux qui souhaitent poursuivre la recherche sur le bien-être des modèles."
+    },
+    {
+      "title": "GDPx met les modèles à l’épreuve sur 206 tâches d’experts",
+      "summary": "SemiAnalysis a lancé GDPx, un benchmark construit avec 14 partenaires et couvrant 206 tâches dans 11 domaines, dont la conception de puces, le droit et la finance. Au lancement, Claude Opus 5.5 obtenait environ 12 % et Gemini 4 Carbon 10,9 %. Le score agrège les résultats par domaine, avec un poids identique pour chacun.",
+      "category": "modeles",
+      "kind": "analyse",
+      "date": "2026-11-02",
+      "source": "SemiAnalysis",
+      "url": "https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities",
+      "other_urls": [
+        "https://semianalysis.com/weekly/episodes/ep-042/",
+        "https://intelligenceprogress.com/benchmarks/gdpx",
+        "https://x.com/i/trending/2117085754379682287"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les faibles scores et les écarts entre modèles selon le métier alimentent les comparaisons."
+    },
+    {
+      "title": "OpenAI annonce un quota commun à ChatGPT et Codex",
+      "summary": "OpenAI a informé ses abonnés que les forfaits Plus, Pro et Business partageraient à partir de décembre une même enveloppe pour les usages avancés de ChatGPT et de Codex. La consommation dépendra du modèle et de la tâche, tandis que le chat instantané restera exempté. L’entreprise prévoit d’afficher le solde et les heures de réinitialisation dans les paramètres.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-11-02",
+      "source": "BetaNews",
+      "url": "https://betanews.com/article/chatgpt-work-merge-codex/",
+      "other_urls": [
+        "https://x.com/i/trending/2117194072230166887",
+        "https://x.com/i/trending/2117318855467123160",
+        "https://x.com/i/trending/2118113412031070443"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les développeurs discutent de l’effet d’une session de programmation intensive sur le quota qu’il leur restera pour ChatGPT."
+    },
+    {
+      "title": "OpenAI présente Pando, son infrastructure Git",
+      "summary": "Pando gère le dépôt principal d’OpenAI et permet de traiter en parallèle des envois vers des branches distinctes tout en conservant la compatibilité avec les clients Git. OpenAI indique avoir divisé par près de cinq la latence médiane des envois et servir près d’un pétaoctet de données Git par jour. L’équipe a mis le système en production en dix semaines avec l’aide de Codex.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-02",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/scaling-git-at-openai/",
+      "other_urls": [
+        "https://x.com/i/trending/2117416317305131207"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "FlashProve permet de vérifier l’origine d’une réponse de modèle",
+      "summary": "Anthropic et ses partenaires ont publié un prototype qui produit une preuve cryptographique qu’une réponse provient du calcul exécuté avec les poids déclarés. Sur Llama 4 Maverick, un modèle de 400 milliards de paramètres quantifié sur 4 bits, l’équipe rapporte un débit de preuve d’environ 110 jetons par seconde sur un H100 et une preuve d’environ 19 Mo pour une requête de 1 024 jetons. Le code est sous licence Apache 2.0.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-11-02",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/research/provable-inference",
+      "other_urls": [
+        "https://x.com/i/trending/2117332418256421329"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges rapprochent la vérification des réponses des systèmes de preuve employés dans les blockchains."
+    },
+    {
+      "title": "Anthropic actualise ses comptes avant son introduction en Bourse",
+      "summary": "Dans son dossier S-1 amendé, Anthropic déclare 33,2 milliards de dollars de chiffre d’affaires et une perte nette de 104 milliards sur les neuf premiers mois de 2026. La réévaluation comptable des obligations convertibles et des passifs dérivés représente 94,3 milliards de dollars. Le dossier détaille également les risques liés au financement de la capacité de calcul.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-11-02",
+      "source": "Anthropic, dépôt auprès de la SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm",
+      "other_urls": [
+        "https://www.investing.com/news/company-news/anthropic-intensifies-ipo-preparations-for-potential-2027-listing-93CH-4992139",
+        "https://x.com/i/trending/2117640070589002034"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions se concentrent sur la perte nette et le poids des engagements de calcul avant la cotation."
+    },
+    {
+      "title": "Quatre journaux américains attaquent Brave en justice",
+      "summary": "Le New York Times, le New York Daily News, le Chicago Tribune et l’Orlando Sentinel ont déposé deux plaintes fédérales contre Brave le 2 novembre. Ils reprochent à l’entreprise de copier leurs articles pour son index de recherche et de réutiliser ces contenus dans ses réponses et dans ses services destinés aux fournisseurs d’IA. Ces pratiques sont contestées au titre du droit d’auteur.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-11-02",
+      "source": "Tribunal fédéral du district sud de New York",
+      "url": "https://www.thewrap.com/wp-content/uploads/2026/11/Pleading-26-cv-9554-Dkt.-1-Complaint.pdf#page=1",
+      "other_urls": [
+        "https://www.thewrap.com/industry-news/tech/new-york-times-chicago-tribune-brave-ai-copyright-lawsuit/?trk=public_post_comment-text"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "L’Allemagne publie sa feuille de route IA pour 2030",
+      "summary": "Le gouvernement fédéral allemand a présenté au sommet du numérique de Berlin une feuille de route qui fixe 18 mesures et des objectifs pour 2030. Le texte prévoit notamment de renforcer l’institut allemand de sécurité de l’IA, de mutualiser certains achats européens de modèles avancés et d’accueillir au moins une gigafactory d’IA.",
+      "category": "regulation",
+      "kind": "annonce",
+      "date": "2026-11-02",
+      "source": "Ministère fédéral allemand du Numérique",
+      "url": "https://bmds.bund.de/aktuelles/pressemitteilungen/detail/bundesregierung-formuliert-zielbild-fuer-ki-nation-deutschland-2030",
+      "other_urls": [
+        "https://www.bundesregierung.de/breg-fr/actualites/sommet-sur-le-num%C3%A9rique-2026-2459586"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "L’API de Claude conserve les fils de conversation côté serveur",
+      "summary": "Anthropic a ouvert en bêta les fils de conversation dans son API Messages. Le serveur conserve l’historique, ce qui évite au client de le renvoyer en entier à chaque appel et, selon Anthropic, réduit le délai avant le premier jeton sur les longues conversations et les boucles d’agents.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-02",
+      "source": "Anthropic",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "other_urls": [
+        "https://platform.claude.com/docs/en/build-with-claude/message-threads"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Un avis à la CJUE précise les droits des éditeurs face à Gemini",
+      "summary": "Dans l’affaire C‑250/25, qui oppose l’éditeur hongrois Like Company à Google Ireland, l’avocat général Maciej Szpunar estime que la reprise en temps réel d’articles par un chatbot peut porter atteinte aux droits des éditeurs. Il invite à examiner la légalité de l’accès au contenu et la façon dont la réponse reproduit la formulation d’origine. La Cour doit encore rendre son arrêt.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "Cour de justice de l’Union européenne",
+      "url": "https://curia.europa.eu/site/upload/docs/application/pdf/2026-11/cp260155en.pdf#page=1",
+      "other_urls": [
+        "https://x.com/i/trending/2117629094309646601"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions relèvent la distinction juridique entre les données d’entraînement et les articles consultés pour produire une réponse."
+    },
+    {
+      "title": "Les ventes de centres de données d’AMD progressent de 97 %",
+      "summary": "AMD a publié un chiffre d’affaires trimestriel record de 13,4 milliards de dollars, en hausse de 45 % sur un an. Le segment Data Center a progressé de 97 %, porté par les accélérateurs Instinct et les processeurs EPYC. L’entreprise prévoit environ 17 milliards de dollars de chiffre d’affaires au trimestre suivant, à 3 % près.",
+      "category": "hardware",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "AMD",
+      "url": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results?trk=article-ssr-frontend-pulse_little-text-block",
+      "other_urls": [
+        "https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000188/0000002488-26-000188.pdf#page=4"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Drax et Brookfield visent un campus IA dans le Yorkshire",
+      "summary": "Drax, Brookfield, Radiant et Qai ont annoncé un partenariat pour développer un campus de centres de données autour de la centrale britannique de Drax. La première phase, d’au plus 100 MW, pourrait mobiliser 2,5 milliards de livres. Brookfield estime que le projet complet pourrait dépasser 20 milliards de livres, sous réserve de consultations et d’autorisations.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-03",
+      "source": "Drax",
+      "url": "https://www.drax.com/news/drax-brookfield-and-radiant-announce-20bn-partnership-to-deliver-gw-scale-data-centre-capacity-at-drax-power-station/?trk=article-ssr-frontend-pulse_x-social-details_comments-action_comment-text",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI teste Codex sur des tâches de CAO et de simulation",
+      "summary": "OpenAI a présenté des essais qui transforment des scans 3D en modèles de CAO modifiables pour Chip Ganassi Racing et assistent des travaux de simulation automobile chez Mazda. Les ingénieurs partenaires vérifient les résultats avant de les utiliser. En interne, OpenAI indique que ses équipes matérielles consomment 23 fois plus de jetons qu’en février.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/accelerating-engineering-for-the-physical-world/",
+      "other_urls": [
+        "https://x.com/i/trending/2117540022039552439"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Cat Wu annonce son départ de l’équipe Claude Code",
+      "summary": "Cat Wu, responsable produit de Claude Code chez Anthropic, a annoncé son départ le 3 novembre. Elle a décrit l’évolution de l’outil depuis ses débuts en interne, lorsque les validations étaient largement manuelles, jusqu’à son utilisation pour des migrations de code et le développement de produits.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "Cat Wu sur X",
+      "url": "https://x.com/_catwu/status/2117731934340337676",
+      "other_urls": [
+        "https://fourweekmba.com/ai-3-of-anthropics-4-named-exits-in-60-days-were-claude-code/",
+        "https://x.com/i/trending/2117771039673376780"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le départ de Cat Wu est rapproché de ceux de deux autres membres de l’équipe Claude Code annoncés fin octobre."
+    },
+    {
+      "title": "NVIDIA teste des agents qui condensent leur contexte",
+      "summary": "Dans une prépublication, des chercheurs de NVIDIA testent des agents qui remplacent régulièrement leur historique par un état de travail compact. Sur SWE-bench Verified, une configuration avec Claude Opus 4.5 obtient 70,2 %, contre 70,0 % pour la référence, avec un contexte maximal ramené de 200 000 à 16 000 jetons. Les effets sur la précision varient selon les modèles et les tâches.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "NVIDIA Research, sur arXiv",
+      "url": "https://arxiv.org/abs/2611.05306",
+      "other_urls": [
+        "https://x.com/i/trending/2118492488667398293"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "La Corée du Sud déploie Solar Pro 4 dans son administration",
+      "summary": "Upstage a mis son modèle Solar Pro 4 à disposition des agents publics sur le réseau administratif fermé de la Corée du Sud. Le service passe par la plateforme FabriX de Samsung SDS et vise notamment l’examen de règlements locaux, la rédaction de réponses aux citoyens et la synthèse de documents de politique publique.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "The Korea Times",
+      "url": "https://www.koreatimes.co.kr/business/companies/20261103/upstages-solar-pro-4-becomes-available-to-civil-servants-on-govt-network",
+      "other_urls": [],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Le brésilien Maritaca lance son modèle S5",
+      "summary": "Maritaca AI a rendu S5 disponible dans son assistant et par API pour la recherche web, l’analyse de documents et la production de fichiers. Le laboratoire brésilien facture 0,50 réal par million de jetons d’entrée et 2,50 réaux par million de jetons de sortie.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-03",
+      "source": "Maritaca AI",
+      "url": "https://www.maritaca.ai/en/blog/S5/",
+      "other_urls": [],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Meta emprunte en dollars et en euros",
+      "summary": "Meta a présenté une émission de 15 milliards de dollars le 3 novembre, puis une première émission en euros le lendemain, pour un montant nominal de 9 milliards d’euros. Reuters, citant Bloomberg, rapporte 53 milliards d’euros d’ordres pour le volet européen. Les prospectus destinent les fonds aux besoins généraux de l’entreprise.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-11-04",
+      "source": "Meta, prospectus déposé auprès de la SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450754/d44678d424b5.htm",
+      "other_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1326801/000119312526448015/d135326d424b5.htm",
+        "https://live.euronext.com/en/financial-news/meta-draws-record-orders-debut-euro-bond-sale-bloomberg-news-reports",
+        "https://x.com/i/trending/2117689410611269678"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI annonce le rachat de Pierre Computer",
+      "summary": "OpenAI a annoncé un accord pour acquérir Pierre Computer et intégrer les fonctions de son service Git Code Storage dans Codex. Les clients pourront continuer à utiliser Code Storage après la clôture de l’opération et les bibliothèques Trees et Diffs resteront accessibles gratuitement. Le montant de l’accord n’a pas été communiqué.",
+      "category": "societes",
+      "kind": "annonce",
+      "date": "2026-11-04",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/openai-to-acquire-pierre/",
+      "other_urls": [
+        "https://x.com/i/trending/2117627811506557207"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Claude Code assouplit sa règle sur les références à des jeux",
+      "summary": "Anthropic a confirmé avoir modifié les instructions de Claude Opus 5.5 dans Claude Code 2.1.317 après des refus touchant des projets originaux. Les utilisateurs peuvent de nouveau citer un jeu pour décrire des mécaniques ou un genre. Pour une demande de copie à l’identique, l’assistant propose un projet similaire.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-04",
+      "source": "Addy Osmani, Anthropic, sur X",
+      "url": "https://x.com/addyosmani/status/2117848568535106001",
+      "other_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.317",
+        "https://ai-oriens.com/en/news/claude-code-game-clone-rule-relaxed/",
+        "https://x.com/i/trending/2116927699545428239"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les retours de développeurs portent sur les refus déclenchés lorsqu’un jeu existant sert simplement de référence."
+    },
+    {
+      "title": "Moonshot publie les poids de Kimi K3.1 Pro",
+      "summary": "Moonshot AI a publié les poids de son modèle multimodal Kimi K3.1 Pro, déjà disponible par API depuis octobre. Le modèle à mélange d’experts compte 2 800 milliards de paramètres, dont 104 milliards activés par jeton, et accepte un contexte d’environ un million de jetons. Le téléchargement représente environ 1,56 To et relève d’une licence propre au modèle.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-04",
+      "source": "Moonshot AI, sur Hugging Face",
+      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+      "other_urls": [
+        "https://x.com/i/trending/2118012769354043744",
+        "https://x.com/i/trending/2118015143208423849",
+        "https://x.com/i/trending/2118090444685082652"
+      ],
+      "importance": 5,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Plusieurs discussions portent sur le matériel nécessaire pour héberger le modèle et sur la confirmation indépendante de ses scores."
+    },
+    {
+      "title": "Together AI automatise l’optimisation de son moteur d’inférence",
+      "summary": "Together AI a présenté un compilateur qui teste des optimisations et les applique sans redémarrer son moteur d’inférence. Sur des essais à faible latence avec un lot d’une requête, l’entreprise rapporte 1 111 jetons par seconde sur MiniMax M3.1 Flash et 1 205 sur DeepSeek V4.1 Flash. Elle mesure des gains atteignant 2,6 fois selon les modèles et la configuration.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-04",
+      "source": "Together AI",
+      "url": "https://www.together.ai/blog/together-compiler-continual-compilation-for-ai-inference",
+      "other_urls": [
+        "https://x.com/i/trending/2118043125419831759"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur la possibilité d’adapter le moteur d’inférence au trafic réel sans interrompre le service."
+    },
+    {
+      "title": "ChatGPT Images 2.6 ajoute les GIF et les références réutilisables",
+      "summary": "OpenAI a lancé la génération de GIF à partir de texte ou d’images et la réutilisation de références visuelles. L’API propose Flare pour la vitesse et Sunburst pour les rendus plus détaillés. OpenAI annonce une génération d’images 50 % plus rapide et un délai pouvant descendre à six secondes avec Flare en qualité basse.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-04",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/introducing-images-2-6/",
+      "other_urls": [
+        "https://x.com/i/trending/2117728713424978191",
+        "https://x.com/i/trending/2118128704614482327",
+        "https://x.com/i/trending/2118130155885638075"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les démonstrations montrent surtout des GIF de personnages et d’animaux créés à partir d’images de référence."
+    },
+    {
+      "title": "STMicroelectronics combine contrôle industriel et IA embarquée",
+      "summary": "STMicroelectronics a présenté la famille STM32H7P, qui associe un cœur Arm Cortex‑M7 à 520 MHz, un accélérateur neuronal Neural‑ART et un processeur matériel de traitement du signal. Le fabricant cible les applications industrielles où l’analyse locale des données capteurs doit cohabiter avec le contrôle en temps réel.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-04",
+      "source": "STMicroelectronics",
+      "url": "https://newsroom.st.com/media-center/press-item.html/stmicroelectronics-stm32h7p-mcus-embed-digital-signal-processing-edge-ai-and-real-time-control-for-demanding-industrial-applications-n4798.html",
+      "other_urls": [
+        "https://www.st.com/resource/en/datasheet/stm32h7p4ii.pdf#page=20"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI ouvre GPT‑6 Cyber à des équipes de sécurité sélectionnées",
+      "summary": "OpenAI a lancé GPT‑6 Cyber auprès d’un groupe restreint de clients vérifiés et a classé le modèle au niveau critique pour ses capacités en cybersécurité. L’entreprise rapporte que le modèle a aidé à identifier 81 failles de sévérité élevée auparavant inconnues dans Firefox. Mozilla a publié des correctifs pour une partie des failles signalées.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-05",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/introducing-gpt-6-cyber/",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/openai-launches-gpt6-cyber-with-critical-cybersecurity-rating-5005229",
+        "https://x.com/i/trending/2118124843438948485",
+        "https://x.com/i/trending/2118125161194926199"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions relaient les résultats annoncés sur Linux et Firefox ainsi que le choix d’un accès initial restreint."
+    },
+    {
+      "title": "Les valeurs liées à l’IA entraînent une chute du Nasdaq",
+      "summary": "Le 5 novembre, le Nasdaq Composite a perdu 5,52 % et Nvidia 9,26 %. Reuters rapporte que les fabricants de puces ont été particulièrement touchés par les craintes d’un durcissement de la réglementation de l’IA après les élections américaines de mi-mandat. Le Nasdaq a rebondi le lendemain et a tout de même signé une quatrième semaine consécutive de baisse.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-11-05",
+      "source": "Reuters",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/p-500-futures-steady-midterm-105838388.html?fr=sycsrp_catchall",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/nasdaq-futures-rise-after-steep-ai-selloff-as-chip-stocks-stabilize-5007026"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI publie ses engagements pour les futurs centres de calcul",
+      "summary": "OpenAI s’engage à payer l’électricité et les infrastructures nécessaires aux futurs sites américains qu’il détient et exploite. L’entreprise prévoit des garanties financières avant les grands travaux, des plans locaux de gestion de l’eau et la publication de la consommation d’électricité et d’eau par site. Elle promet aussi de publier ses prévisions d’emploi et de rendre compte des embauches et des apprentissages.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-05",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/setting-new-standard-responsible-ai-infrastructure/",
+      "other_urls": [
+        "https://x.com/i/trending/2118474987443294672"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Claude peut consulter des comptes bancaires américains",
+      "summary": "Anthropic a lancé en bêta une fonction de finances personnelles qui connecte des comptes bancaires et des cartes via Plaid. Claude peut analyser les soldes et les transactions en lecture seule, sans effectuer de virements. Anthropic indique que les conversations dans cet espace sont exclues de l’entraînement des modèles.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-05",
+      "source": "Anthropic",
+      "url": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+      "other_urls": [
+        "https://x.com/i/trending/2118406567187947755"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions portent sur la confidentialité des données bancaires et sur la disponibilité limitée aux États-Unis."
+    },
+    {
+      "title": "Panasonic ajoute le toucher à un modèle de manipulation robotique",
+      "summary": "Panasonic et ses partenaires ont présenté T‑Rex, un système qui combine vision, langage et données tactiles pour ajuster les gestes d’un robot à deux bras. Sur 12 tâches physiques impliquant notamment des objets souples et un contrôle fin de la force, l’équipe rapporte un taux de réussite moyen de 65 %, soit 30 points de plus que les méthodes de comparaison.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-11-05",
+      "source": "Panasonic",
+      "url": "https://news.panasonic.com/global/press/en261105-2",
+      "other_urls": [],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "METR estime que les modèles d’Anthropic progressent deux fois plus vite",
+      "summary": "Après près de trois mois d’accès à des données internes, METR estime qu’en octobre 2026 les capacités d’Anthropic sur des tâches bien définies progressaient environ deux fois plus vite qu’entre mars 2024 et octobre 2025. METR attribue vraisemblablement la majorité de cette accélération à l’assistance de l’IA en R&D et avance un ordre de grandeur de 80 %, avec une forte incertitude. Anthropic a demandé de masquer une partie des éléments ayant motivé l’évaluation des risques.",
+      "category": "recherche",
+      "kind": "analyse",
+      "date": "2026-11-05",
+      "source": "METR",
+      "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+      "other_urls": [
+        "https://apnews.com/article/9cf8c590ffc1abdb489179bdccc69c23",
+        "https://x.com/i/trending/2118427442922901851",
+        "https://x.com/i/trending/2119013893754212425"
+      ],
+      "importance": 5,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les discussions portent sur la part de l’IA dans l’accélération et sur la capacité des benchmarks internes à refléter les gains réels."
+    },
+    {
+      "title": "Mistral Studio ouvre ses agents et applications en préversion",
+      "summary": "Mistral a ouvert au public les préversions de Managed Agents et des applications Studio, et annoncé la disponibilité générale de Workflows. Les agents peuvent reprendre une session après une interruption ou attendre une validation humaine. Studio ajoute aussi le suivi des exécutions, des évaluations et des contrôles d’accès pour les applications internes.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-05",
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/build-with-studio/",
+      "other_urls": [
+        "https://docs.mistral.ai/resources/release-notes?trk=article-ssr-frontend-pulse_little-text-block"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Meta ajoute des espaces personnalisables à Muse",
+      "summary": "Meta a déployé les Espaces dans les marchés où Muse est disponible. L’utilisateur peut décrire un tableau de suivi, un outil de préparation de voyage ou une autre interface pour que Muse la crée. Les espaces peuvent se mettre à jour en arrière-plan à partir des applications connectées.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-06",
+      "source": "Meta",
+      "url": "https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/",
+      "other_urls": [
+        "https://x.com/i/trending/2118773898007199973"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les démonstrations relayées montrent des outils personnels créés sur mesure, dont des tableaux de suivi."
+    },
+    {
+      "title": "Google reprend un projet de centre de données dans le Wyoming",
+      "summary": "Crusoe a annoncé la vente à Google de son site du sud-est du Wyoming après avoir mené les premiers travaux d’aménagement et d’autorisation. Le plan électrique élaboré avec Tallgrass Energy combine réseau, piles à combustible et turbines à gaz. Crusoe n’a communiqué ni prix ni capacité définitive.",
+      "category": "hardware",
+      "kind": "fait",
+      "date": "2026-11-06",
+      "source": "Crusoe",
+      "url": "https://www.crusoe.ai/resources/newsroom/crusoe-wyoming-data-center-campus-update",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/06/crusoe-sells-troubled-wyoming-data-center-project-to-google/?trk=public_post_comment-text"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Une équipe publie une preuve assistée par IA en calcul quantique",
+      "summary": "Physical Superintelligence a publié une preuve de la conjecture d’Aaronson–Ambainis, qui borne l’avantage possible du calcul quantique sur des entrées aléatoires. L’équipe indique avoir obtenu une preuve complète le troisième jour d’une expérimentation mobilisant un modèle non public d’Anthropic. La version finale a été vérifiée avec l’assistant de preuve Lean.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-11-06",
+      "source": "Physical Superintelligence",
+      "url": "https://psi.inc/research/aaronson-ambainis/",
+      "other_urls": [
+        "https://runtimewire.com/article/physical-superintelligence-aaronson-ambainis-proof"
+      ],
+      "importance": 5,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Des référendums locaux freinent les centres de données américains",
+      "summary": "Ballotpedia a recensé 41 votes locaux sur les centres de données lors des élections du 3 novembre. Dans 40 cas, les électeurs ont choisi l’option qui freinait le développement, en approuvant des restrictions ou en rejetant des mesures favorables à de nouveaux projets. L’Ohio concentrait 21 des 41 scrutins.",
+      "category": "regulation",
+      "kind": "analyse",
+      "date": "2026-11-06",
+      "source": "Ballotpedia",
+      "url": "https://news.ballotpedia.org/2026/11/06/voters-favored-limiting-data-center-development-in-40-of-41-local-ballot-measures-on-nov-3/",
+      "other_urls": [
+        "https://x.com/i/trending/2118393216366227826"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions autour des résultats citent la consommation d’électricité et d’eau parmi les motifs d’opposition locale."
+    },
+    {
+      "title": "Alibaba suscite l’attente autour de la prochaine génération Qwen",
+      "summary": "L’équipe Qwen a publié une illustration et une référence au Zhuangzi, interprétées comme un avant-goût de la prochaine génération de modèles d’Alibaba. Le message ne précise ni le nom du modèle, ni ses caractéristiques, ni une date de disponibilité.",
+      "category": "modeles",
+      "kind": "annonce",
+      "date": "2026-11-06",
+      "source": "Alibaba Qwen sur X",
+      "url": "https://x.com/Alibaba_Qwen/status/2118674834632978755",
+      "other_urls": [
+        "https://geroundtable.com/qwen4-teaser-becoming-begins/",
+        "https://x.com/i/trending/2118670070335283302",
+        "https://x.com/i/trending/2118681131998417328"
+      ],
+      "importance": 2,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les internautes déchiffrent l’allusion à la métamorphose du poisson Kun et spéculent sur une sortie de Qwen 4."
+    },
+    {
+      "title": "Anthropic mesure l’apport d’un wiki à la mémoire de Claude",
+      "summary": "Anthropic a étudié la capacité d’agents à construire et à entretenir un wiki à partir d’environ 350 000 documents internes. Sur 25 questions, le score avec le wiki seul est passé de 13 % après deux sessions de consolidation à 48 % après 128 sessions. La combinaison du wiki et d’un outil de recherche a atteint 61 %, contre 53 % avec la recherche seule.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-11-06",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "other_urls": [
+        "https://x.com/i/trending/2119142817997996106"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les développeurs discutent de l’intérêt de consolider les notes et de créer des wikis entre deux sessions d’agent."
+    },
+    {
+      "title": "Anthropic aurait engagé 3,4 milliards de dollars dans des générateurs à gaz",
+      "summary": "Le Financial Times rapporte qu’Anthropic aurait conclu fin septembre un accord d’environ 3,4 milliards de dollars pour reprendre des commandes de générateurs Caterpillar passées par OnePWR Solutions. Les équipements représenteraient 1,7 GW de capacité pour des centres de données. Reuters a relayé l’information le 8 novembre sans confirmation indépendante de l’accord.",
+      "category": "hardware",
+      "kind": "rumeur",
+      "date": "2026-11-08",
+      "source": "Financial Times",
+      "url": "https://www.ft.com/content/41bf5c6a-9735-4f1a-a8e3-2bcccad58ba0",
+      "other_urls": [
+        "https://www.streetinsider.com/Reuters/Anthropic%2Bsecures%2B%243.4%2Bbillion%2Bgenerator%2Bdeal%2Bfor%2BAI%2Bdata%2Bcenters%2C%2BFT%2Breports/27309458.html?classic=1",
+        "https://x.com/i/trending/2119402226183520711"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    }
+  ],
+  "notes": "Période vérifiée du 1er au 8 novembre 2026, heure de Paris. L’accès direct aux pages X a renvoyé une erreur 403. Les appréciations du buzz s’appuient sur le relevé vérifié fourni, les messages reproduits dans les sources consultées et, lorsque plusieurs tendances se recoupent, leur convergence. Les dates ont été reprises des publications d’origine, ce qui explique certains écarts avec les dates de tendances. Les lancements de Muse au Japon, de Gemini 4 Carbon et Argon, de Claude Opus 5.5 et de DeepSeek V4.1 Flash, ainsi que le dépôt du projet danois sur les deepfakes, sont antérieurs à la période. Le papier NVIDIA cité dans la tendance DeepSeek a bien été publié pendant la période. La couverture du 7 novembre et celle de l’emploi sont limitées. Les tendances sur la démonstration Android de NemotronLabs RE‑USE, le sondage japonais sur les illustrations, la relance du texte Sanders–Casar, une dégradation d’Opus 5.5 et un accès anticipé à GPT‑6.2 Sol n’ont pas été suffisamment corroborées. La tendance boursière du 1er novembre et les chiffres précis d’implantation ou de sondage cités sur X n’ont pas été repris. Le palmarès de popularité d’Opus 5.5, les comparaisons d’usage entre Claude Code et Codex, la campagne Artisan et la parodie RAM ont été écartés. Les tendances sur l’hébergement de Kimi et les estimations de valorisation d’Anthropic ont apporté du contexte, avec des chiffres ou des conditions d’accès qui variaient selon les sources."
+}

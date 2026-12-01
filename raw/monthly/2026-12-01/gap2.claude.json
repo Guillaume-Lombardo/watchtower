@@ -1,0 +1,116 @@
+{
+  "items": [
+    {
+      "title": "Anthropic repousse l'entraînement de son prochain modèle et propose une loi pour freiner la course",
+      "summary": "Le 30 novembre, Dario Amodei a publié l'essai « We Must Pace the Frontier, Part 2 ». Il y annonce qu'Anthropic décale d'au moins six semaines, de novembre à janvier, le pré-entraînement de son prochain modèle de pointe, pour renforcer la sécurité des poids et l'alignement. Selon l'entreprise, aucun incident n'est à l'origine de ce report. Plus de 100 ingénieurs passent sur des projets de sécurité et de supervision, et Anthropic s'impose à titre d'essai un délai de 14 jours avant d'utiliser un nouveau modèle de pointe pour améliorer les suivants. Amodei propose aussi cinq principes législatifs, dont un délai légal de 60 à 90 jours et des évaluateurs indépendants installés dans les labos ; l'action Anthropic, cotée depuis le 19 novembre, a gagné près de 16 % ce jour-là.",
+      "category": "regulation",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Dario Amodei (blog)",
+      "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/",
+        "https://www.cnbc.com/2026/11/30/anthropic-delays-ai-model-pretraining-january.html",
+        "https://x.com/i/trending/2127483930492518510"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le sujet a fait l'objet d'une page tendance X, qui présente l'appel d'Amodei à ralentir les progrès de l'IA en parallèle de la proposition d'OpenAI."
+    },
+    {
+      "title": "OpenAI propose des plafonds évolutifs pour la superintelligence",
+      "summary": "Quelques heures après l'essai d'Amodei, Sam Altman et Greg Brockman ont publié un billet qui propose de limiter l'intelligence de la superintelligence par rapport à celle des humains. Ces limites s'assoupliraient à mesure que les techniques de sûreté et d'alignement inspirent confiance. Chaque seuil de capacité ne serait franchi qu'après la preuve de garde-fous suffisants, et OpenAI suggère sa mesure de « perplexité » comme base de seuils communs à tout le secteur. La presse relève que le texte ne prévoit ni mécanisme de contrôle ni rôle pour l'État, contrairement à la proposition d'Anthropic.",
+      "category": "regulation",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/people-must-remain-in-control-of-the-future/",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/",
+        "https://x.com/i/trending/2127483930492518510"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la page tendance réunit les propositions d'OpenAI et d'Anthropic et met en avant leur appel commun à des normes de sécurité partagées dans le secteur."
+    },
+    {
+      "title": "AWS lance Quick Docs, Sheets et Slides, une suite bureautique pensée pour les agents",
+      "summary": "Le 30 novembre, au premier jour de re:Invent à Las Vegas, Amazon Web Services a présenté Quick Docs, Quick Sheets et Quick Slides dans son espace de travail AWS Quick. Ces applications, qui visent Microsoft 365 et Google Workspace, laissent des agents IA modifier les fichiers aux côtés des utilisateurs, commenter, suivre les modifications et garder les données à jour depuis des sources comme S3 ou Aurora. Quick Docs ouvre en préversion en décembre, Sheets (plus de 500 fonctions) et Slides en janvier 2027. AWS affirme que la technologie de Quick Docs sert déjà chaque mois à plus de 150 000 salariés d'Amazon.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "CBS News",
+      "url": "https://www.cbsnews.com/news/aws-quick-docs-sheets-slides-tools/",
+      "other_urls": [
+        "https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates",
+        "https://x.com/i/trending/2127360111966609548",
+        "https://x.com/i/trending/2127393507111477423"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Deux pages tendances X présentent le lancement comme une attaque directe contre Microsoft Office, l'une évoquant un accueil mitigé du marché."
+    },
+    {
+      "title": "Nvidia et quatre partenaires visent plus de 200 000 GPU en Israël d'ici 2030",
+      "summary": "Nvidia a annoncé le 30 novembre un programme d'« usines d'IA » en Israël, qui doit dépasser 200 000 GPU Blackwell et Rubin, mis en service par étapes jusqu'en 2030. Les partenaires sont Crusoe, Highrise AI, Nebius et SDS AI. Seul SDS AI donne des chiffres précis : 30 240 GPU Rubin d'ici 2027, puis 100 000 vers 2029. Nebius revendique plus de 200 MW de capacité sous contrat dans le pays, tandis que Crusoe et Nebius parlent de « dizaines de milliers » de GPU chacun.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "NVIDIA Newsroom",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+      "other_urls": [
+        "https://www.unite.ai/nvidia-and-partners-deploy-over-200-000-gpus-for-israeli-ai-factories/",
+        "https://x.com/i/trending/2127457249576530016"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Une page tendance X présente l'annonce comme une étape majeure pour la place d'Israël dans l'IA mondiale."
+    },
+    {
+      "title": "Mistral publie Clipstral, un modèle ouvert de recherche dans les images et les vidéos",
+      "summary": "Mistral AI a publié le 30 novembre Mistral Multimodal Embed, surnommé Clipstral. Ce modèle d'embeddings de 1,24 milliard de paramètres place images, vidéos et textes multilingues dans un même espace vectoriel de dimension 1 024. Ses poids et son code d'inférence sont disponibles sur Hugging Face sous licence Apache 2.0 ; il tourne sur un seul H100 ou H200, en local ou via l'API. D'après Mistral, il mène les modèles ouverts de moins de 4 milliards de paramètres en recherche et classification d'images et de vidéos (80,2 % de R@1 en recherche d'images), sans dépasser des modèles plus gros comme Qwen3-VL-Embedding-8B.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/mistral-multimodal-embed/",
+      "other_urls": [
+        "https://cryptobriefing.com/mistral-clipstral-multimodal-embedding-model/"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Google permettra d'exclure son historique de recherche de l'entraînement de l'IA",
+      "summary": "Google a annoncé le 30 novembre un nouveau réglage qui permet de conserver l'historique des services de recherche (Search, Maps, Shopping) tout en refusant qu'il serve à entraîner ses modèles d'IA générative. Jusqu'ici, il fallait désactiver tout l'historique pour obtenir ce résultat. Le réglage, accessible depuis My Activity, sera déployé dans le monde entier au cours des prochains mois et ne vaudra que pour l'activité future.",
+      "category": "usages",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Android Authority",
+      "url": "https://www.androidauthority.com/google-search-ai-training-opt-out-3741373/",
+      "other_urls": [
+        "https://gizmodo.com/google-will-stop-holding-your-search-history-hostage-to-ai-training-2000846953"
+      ],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "L'application Muse de Meta dépasserait 20 millions de téléchargements",
+      "summary": "Le responsable de l'IA de Meta, Alexandr Wang, a relayé sur X un extrait d'une note de J.P. Morgan, reprise par la presse le 30 novembre. Selon cette note, Muse a dépassé 20 millions de téléchargements depuis son lancement en septembre : environ 40 jours pour les 10 premiers millions, puis 28 jours pour les 10 suivants, avec un pic de 600 000 téléchargements le 22 novembre (données Sensor Tower). Le spécialiste de la fraude Forter attribue à Muse 53 % des commandes passées par des agents IA la semaine précédant la Cyber Week, devant Grok et ChatGPT. Ce sont des estimations de tiers, pas des chiffres officiels de Meta.",
+      "category": "usages",
+      "kind": "analyse",
+      "date": "2026-11-30",
+      "source": "Yahoo Finance (Stocktwits)",
+      "url": "https://finance.yahoo.com/technology/ai/articles/meta-alexandr-wang-flags-muse-082850079.html",
+      "other_urls": [
+        "https://x.com/i/trending/2127240225092976844"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Une page tendance X met en avant l'accélération des téléchargements et la place de Muse dans les achats par agents, tout en signalant des problèmes d'abonnement rapportés par certains utilisateurs."
+    }
+  ],
+  "notes": "La période ne couvre qu'une journée, le lundi 30 novembre 2026. Tendances non retenues : T2 (CIRG) parce que la création du groupe date du 29 novembre (SiliconANGLE du 29/11) ; elle est hors période et peut-être déjà traitée dans l'hebdomadaire. Aucune casse cryptographique par une IA n'est confirmée publiquement. T3 (classement « IAG ») parce qu'aucune source sérieuse ne présente ce classement : la tendance mélange des faits sans lien (variantes de Gemini 4, chiffre d'affaires de Nvidia). T6 (quatre ans de ChatGPT) parce qu'il s'agit d'un anniversaire sans fait nouveau ; les chiffres de la tendance (1,2 milliard d'utilisateurs, valorisation) ne sont pas vérifiés. Pour T4, la vente des puces Trainium à des clients extérieurs fin 2027 a été rapportée par Bloomberg le 29 novembre : c'est hors période et je n'en fais pas un sujet. Pour T1, le lancement au Royaume-Uni n'est confirmé par aucune source consultée, je ne l'ai donc pas repris. Autres sujets écartés : Xing4.1-Preview de China Telecom (285B MoE entraîné sur des Ascend 910C), publié vers le 23 novembre, donc hors période ; le rapport de stabilité financière de la Banque d'Angleterre sur le financement de l'IA, publié le 26 novembre, hors période ; DeepSeek-V4, mentionné seulement par une newsletter, sans source primaire datée du 30 novembre. Les annonces des keynotes de re:Invent (à partir du 1er décembre) sont hors période. Je n'ai pas eu d'accès direct à X : le niveau de buzz repose uniquement sur les pages tendances fournies."
+}

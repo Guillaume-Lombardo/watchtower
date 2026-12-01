@@ -1,0 +1,2018 @@
+{
+  "kept": [
+    {
+      "title": "METR estime que les progrès d'Anthropic ont doublé de rythme",
+      "summary": "Après une évaluation interne menée du 12 août au 29 octobre, METR estime que les scores de capacité d'Anthropic progressent environ 1,9 fois plus vite depuis octobre 2025 (intervalle de 1,5 à 2,8), et attribue environ 80 % de cette accélération à l'usage de l'IA dans la R&D. L'organisation ne voit pas de goulot d'étranglement convaincant pour les 12 prochains mois. Elle souligne de fortes incertitudes méthodologiques et indique qu'Anthropic a masqué une majorité des éléments qu'elle jugeait les plus informatifs.",
+      "category": "recherche",
+      "kind": "analyse",
+      "importance": 5,
+      "date": "2026-11-05",
+      "source": "METR",
+      "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment",
+      "other_urls": [
+        "https://lesswrong.com/posts/N5AmYkRks5CqAxvBg/metr-independent-assessment-of-ai-r-and-d-acceleration-at",
+        "https://x.com/i/trending/2118427442922901851",
+        "https://x.com/i/trending/2119013893754212425",
+        "https://apnews.com/article/9cf8c590ffc1abdb489179bdccc69c23"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, les réactions vont des appels à interdire l'auto-amélioration récursive aux critiques sur les informations masquées et sur la valeur prédictive des benchmarks.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118427442922901851",
+          "title": "Les capacités de l'IA anthropique s'accélèrent deux fois plus vite, selon le METR.",
+          "description": "Une évaluation METR, basée sur trois mois de données internes d'Anthropic (scores de référence et entretiens avec des chercheurs), révèle que les améliorations apportées aux modèles pour les tâches clés ont doublé entre mars 2024 et octobre 2025. Les scores internes de l'AECI condensent deux années de progrès en une seule. Près de 80 % de cette accélération est due à l'IA qui soutient la R&amp;D, et METR n'entrevoit aucun obstacle majeur à des progrès encore plus rapides. Sam McCandlish, d'Anthropic, a confirmé que ces conclusions concordent avec leur analyse, mais a défendu la suppression des informations sensibles. Parallèlement, des élus comme le représentant Greg Casar ont appelé à interdire l'amélioration automatique récursive face aux inquiétudes croissantes."
+        },
+        {
+          "url": "https://x.com/i/trending/2119013893754212425",
+          "title": "Les progrès d'Anthropic en matière d'IA doublent leur rythme et dépassent les prévisions pour 2027.",
+          "description": "Une évaluation METR réalisée d'août à octobre 2026 montre que les performances d'Anthropic sur des indicateurs clés ont doublé depuis octobre 2025, environ 80 % de cette accélération étant attribuable à l'IA assistant les chercheurs. L'entreprise a également déployé un système de mémoire à quatre niveaux (transcriptions, notes manuscrites, wikis liés et processus de rêverie) qui a permis d'améliorer les performances lors de tests tels que les tâches de base de données (de 0,655 à 0,838) et la précision des wikis (de 13 % à 48 %). Si les graphiques confirment cette accélération, le rendement par dollar investi en R&amp;D a fortement diminué, et les réactions vont de l'interdiction de l'amélioration continue à la mise en garde selon laquelle les indicateurs de performance ne permettent pas toujours de prédire pleinement les gains réels."
+        }
+      ],
+      "id": "S1"
+    },
+    {
+      "title": "Together AI lance un compilateur d'inférence qui s'optimise en continu",
+      "summary": "Together AI présente Together Compiler, premier élément de son « inférence polymorphe » : des agents génèrent et testent en continu des optimisations du moteur d'inférence selon le modèle, le matériel et le trafic réel, appliquées à chaud sans redémarrage. L'entreprise annonce jusqu'à 2,6 fois plus de débit que des configurations open source optimisées, 1 111 tokens/s sur MiniMax M3.1-Flash en batch de 1 et un débit d'expérimentation 252 fois supérieur. Ces chiffres sont ceux de l'éditeur.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-04",
+      "source": "Together AI",
+      "url": "https://together.ai/blog/together-compiler-continual-compilation-for-ai-inference",
+      "other_urls": [
+        "https://aithority.com/machine-learning/together-ai-launches-together-compiler-for-continual-optimization-of-open-source-ai-models/",
+        "https://x.com/i/trending/2118043125419831759"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X présente le lancement comme un passage du réglage manuel à des systèmes d'inférence qui s'auto-améliorent.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118043125419831759",
+          "title": "Together AI dévoile un compilateur pour l'optimisation continue des modèles d'IA",
+          "description": "Together AI a lancé Together Compiler le 4 novembre pour gérer l'« inférence polymorphe », un domaine où les modèles évoluent rapidement : 80 % du trafic d'OpenRouter utilise désormais des modèles datant des trois derniers mois. Ce système repose sur un moteur persistant hiérarchisé qui recharge à chaud les optimisations sans redémarrage, permettant ainsi aux équipes d'agents d'explorer des pistes en parallèle en fonction du trafic réel. Il atteint des performances exceptionnelles, avec notamment 1 111 jetons par seconde sur MiniMax M3.1 Flash, soit jusqu'à 2,6 fois plus rapide que les meilleurs moteurs open source, et traite déjà des milliards de jetons par jour. Des membres de l'équipe, comme Simran Arora et Reyna Abhyankar, ont souligné sa capacité à adapter instantanément les déploiements aux changements des clients, marquant ainsi une transition des réglages manuels vers des architectures automatisées et auto-améliorantes."
+        }
+      ],
+      "id": "S2"
+    },
+    {
+      "title": "ChatGPT Images 2.6 ajoute les GIF animés et deux modèles API",
+      "summary": "OpenAI a lancé Images 2.6, qui génère des GIF animés, garde la cohérence des personnages et produits entre les retouches, exporte en SVG et se montre environ 50 % plus rapide. Deux modèles arrivent dans l'API : GPT-Image-2.6 Flare, orienté vitesse (environ six secondes en qualité basse), et Sunburst, orienté qualité. La mise à jour est disponible dans ChatGPT et Codex pour tous les abonnements, sur web, ordinateur et mobile.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-04",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/introducing-images-2-6/",
+      "other_urls": [
+        "https://www.datacamp.com/blog/openai-images-2-6",
+        "https://x.com/i/trending/2118128704614482327",
+        "https://x.com/i/trending/2118130155885638075",
+        "https://x.com/i/trending/2117728713424978191"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les tendances X montrent des utilisateurs, notamment japonais, partageant des GIF de leurs personnages et trouvant l'outil plus simple que la vidéo pour s'exprimer.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118128704614482327",
+          "title": "OpenAI annonce « Images 2.6 », permettant la création de GIF animés à l'aide de ChatGPT.",
+          "description": "Le 4 novembre 2026, OpenAI a lancé « Images 2.6 », une version améliorée de ChatGPT pour la génération d'images. Ce système permet de créer des GIF animés à partir de textes et d'images de référence, avec une vitesse accrue de 50 %, et autorise la réutilisation d'animaux de compagnie et de personnages originaux. Des utilisateurs japonais ont également créé des GIF de leur personnage original « Chiharun » en train de danser et se sont dits ravis, affirmant que « c'est plus intuitif et amusant pour s'exprimer que la vidéo ». Les modèles « Flare » (haute vitesse) et « Sunburst » (haute qualité) ont été ajoutés pour les développeurs, afin de faciliter la création de contenu pour les créateurs et les spécialistes du marketing."
+        },
+        {
+          "url": "https://x.com/i/trending/2118130155885638075",
+          "title": "OpenAI lance ChatGPT Images 2.6 avec des GIF et des références réutilisables",
+          "description": "Le 4 novembre 2026, OpenAI a lancé ChatGPT Images 2.6, permettant aux utilisateurs de créer des GIF à partir de textes ou d'images et d'enregistrer des photos de référence de personnages et d'animaux de compagnie pour les réutiliser dans leurs conversations. Les nouveaux modèles d'API, GPT-Image-2.6 Flare pour la rapidité et Sunburst pour la qualité, génèrent des images 50 % plus vite – Flare en seulement six secondes. Ces fonctionnalités sont désormais disponibles sur le web, sur ordinateur et sur mobile pour tous les abonnés, contribuant à une augmentation significative du nombre d'images générées chaque semaine, qui dépasse désormais les 4 milliards."
+        },
+        {
+          "url": "https://x.com/i/trending/2117728713424978191",
+          "title": "OpenAI déploie ChatGPT Images 2.6 avec des GIF et une génération plus rapide",
+          "description": "Cette mise à jour ajoute la création de GIF, des images de référence pour les personnages et produits statiques, ainsi qu'une génération plus rapide dans ChatGPT, Codex et l'API. Les développeurs ont désormais accès à deux nouveaux modèles : GPT-Image-2.6 Flare et Sunburst. Par ailleurs, des indices concernant les futurs modèles GPT-6.2 Astra et Sol sont apparus dans les données de Google Cloud. Les analystes prévoient une sortie cette semaine et des rumeurs font état d'une baisse de prix et d'améliorations significatives des fonctionnalités."
+        }
+      ],
+      "id": "S3"
+    },
+    {
+      "title": "FlashProve : Anthropic prouve cryptographiquement l'origine d'une réponse",
+      "summary": "Anthropic publie en open source (Apache 2.0) FlashProve, un prototype de zkSNARK qui prouve qu'une réponse vient d'un modèle donné sans en révéler les poids. Sur Llama 4 Maverick (400 milliards de paramètres) et un seul H100, il produit des preuves à environ 110 tokens/s, d'environ 19 Mo par requête de 1 024 tokens, pour un surcoût de 70 à 95 fois une inférence normale. Le protocole est vérifié formellement en Lean ; les limites sont nombreuses (décodage glouton seul, contexte de 1 024 tokens).",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-02",
+      "source": "Anthropic",
+      "url": "https://anthropic.com/research/provable-inference",
+      "other_urls": [
+        "https://cryptobriefing.com/anthropic-flashprove-zksnark-ai-inference/",
+        "https://x.com/i/trending/2117332418256421329"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges rapprochent la vérification des réponses des systèmes de preuve employés dans les blockchains.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117332418256421329",
+          "title": "FlashProve d'Anthropic apporte des preuves vérifiables à l'IA grâce à son intégration dans la blockchain.",
+          "description": "Cette nouvelle recherche utilise les preuves zkSNARK pour vérifier efficacement les sorties de modèles de langage complexes, générant 110 preuves par seconde sur un seul GPU H100 pour un modèle de 400 milliards de paramètres, avec des preuves de 19 Mo pour 1 024 jetons. Désormais disponible en open source sur GitHub, elle promet des conversations plus difficiles à pirater et des contrôles de sécurité renforcés. La communauté y voit des similitudes avec des projets blockchain tels que Zcash et les preuves STARK post-quantiques de Starknet, qui ont récemment démontré la robustesse des transactions résistantes à l'informatique quantique et amélioré les algorithmes de hachage pour une résilience à long terme."
+        }
+      ],
+      "id": "S4"
+    },
+    {
+      "title": "OpenAI rachète Pierre pour renforcer Codex",
+      "summary": "OpenAI va acquérir Pierre Computer Company, éditeur de Code Storage (stockage de code et d'historique Git pour applications et agents) et des bibliothèques open source Trees, Diffs et Highlights, déjà utilisées dans l'application Codex. Les fonctions de Code Storage seront intégrées à Codex, les projets open source resteront ouverts et les clients pourront continuer à utiliser le service. Le montant n'est pas communiqué et l'opération reste soumise aux autorisations réglementaires.",
+      "category": "societes",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-04",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/openai-to-acquire-pierre/",
+      "other_urls": [
+        "https://www.infoworld.com/article/4245719/openai-buys-tiny-software-developer-to-improve-codex.html",
+        "https://x.com/i/trending/2117627811506557207"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X y voit un pas vers un contrôle de version piloté par les agents, dans une série de rachats d'outils pour développeurs.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117627811506557207",
+          "title": "OpenAI acquiert Pierre Computer pour renforcer son centre logiciel Codex.",
+          "description": "Cette acquisition renforce la position de Codex comme plateforme centrale de développement collaboratif, en intégrant Code Storage, le service open source de Pierre basé sur Git, destiné aux machines et aux agents et utilisé par des clients comme Lovable. Les bibliothèques Trees et Diffs de Pierre, qui gèrent la navigation dans les fichiers et les revues de code au sein de Codex, resteront disponibles gratuitement tandis qu'OpenAI y intégrera de nouvelles fonctionnalités. Des responsables comme Greg Brockman ont salué l'arrivée de l'équipe, et l'annonce de Pierre, ponctuée de messages vidéo enthousiastes de ses membres, marque un tournant vers un contrôle de version piloté par l'IA, dans un contexte de nombreuses acquisitions d'outils pour développeurs."
+        }
+      ],
+      "id": "S5"
+    },
+    {
+      "title": "OpenAI publie un « pacte communautaire » pour ses campus de calcul",
+      "summary": "OpenAI s'engage, pour chaque futur campus qu'elle possède et exploite, à payer l'intégralité de l'électricité et des infrastructures nécessaires, à publier ses consommations d'eau et d'énergie, à privilégier un refroidissement sobre en eau et à ne pas imposer d'accords de confidentialité aux élus. Un « blueprint » demande aux pouvoirs publics d'imposer des règles comparables à tout le secteur. Exemple cité : le campus d'Effingham (Géorgie) pourra réduire sa puissance jusqu'à 1 000 MW lors des pics de demande.",
+      "category": "societes",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-05",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/setting-new-standard-responsible-ai-infrastructure/",
+      "other_urls": [
+        "https://www.bankinfosecurity.com/openai-hopes-to-ease-backlash-against-ai-data-centers-a-33327",
+        "https://x.com/i/trending/2118474987443294672"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, le pacte est lu comme une réponse à la défiance exprimée lors des élections et aux critiques contre le discours de remplacement des travailleurs.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118474987443294672",
+          "title": "Un panneau d'affichage audacieux proclame « Arrêtez d'embaucher des humains » face à la polémique autour de l'IA",
+          "description": "Sponsorisée par Artisan, cette installation provocatrice proclame « L'ère des employés IA est arrivée », survenant alors que les entreprises d'IA sont critiquées pour leur communication, accusées de privilégier le remplacement des travailleurs au détriment de l'utilité des outils. Des publications d'Alim Maasoglu, Steven Godofsky et d'autres dénoncent ce « pire marketing imaginable » qui alimente les craintes de compétences inutiles et de pertes d'emploi sur un marché du travail difficile, un sentiment qui a trouvé un écho lors des récentes élections où les électeurs ont limité le nombre de centres de données et favorisé les candidats critiques envers l'IA. Le 5 novembre, OpenAI a réagi en publiant un Pacte communautaire, s'engageant à couvrir les coûts d'infrastructure, à partager les bénéfices économiques et à rebaptiser les sites « campus de calcul » afin de rétablir la confiance."
+        }
+      ],
+      "id": "S6"
+    },
+    {
+      "title": "OpenAI dévoile Pando, son backend Git conçu pour l'afflux de commits d'agents",
+      "summary": "OpenAI a remplacé le backend Git de son monorepo par Pando, compatible avec le protocole Git, pour absorber la charge générée par les agents Codex. La latence médiane des push a baissé d'environ 80 %, plus d'un pétaoctet de données Git est servi par jour et le cache dépasse 99 % de succès. Écrit en Rust, le système a été conçu par un ingénieur et largement implémenté par des agents, en production depuis avril après 10 semaines ; OpenAI a reversé plusieurs améliorations au projet Git.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-02",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/scaling-git-at-openai/",
+      "other_urls": [
+        "https://www.thenewstack.io/openai-pando-git-backend/",
+        "https://x.com/i/trending/2117416317305131207"
+      ],
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X met en avant le fait qu'un seul ingénieur a conçu le cœur du système, implémenté par des agents Codex.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117416317305131207",
+          "title": "OpenAI dévoile Pando Git Backend pour les pics de code pilotés par l'IA",
+          "description": "Pando gère des volumes massifs de commits provenant des agents Codex AI et des équipes humaines, réduisant la latence moyenne des envois de près de 80 % tout en traitant quotidiennement un pétaoctet de données Git. Il stocke les fichiers pack dans un stockage blob pour garantir la cohérence par branche, permettant ainsi le travail en parallèle sur des branches indépendantes et un taux d'accès au cache supérieur à 99 % lors des récupérations. Un seul ingénieur a conçu le noyau, implémenté en Rust par les agents Codex ; le projet a été déployé en production en 10 semaines et est opérationnel depuis avril. OpenAI a contribué à l'intégration de correctifs dans Git et envisage une diffusion plus large de Pando."
+        }
+      ],
+      "id": "S7"
+    },
+    {
+      "title": "OpenAI lance GPT-6 Cyber après avoir produit 948 exploits du noyau Linux",
+      "summary": "Dans un billet du 4 novembre, OpenAI décrit un pipeline expérimental qui a identifié 2 308 failles candidates dans le noyau Linux, en a reproduit 1 724 et a produit 948 exploits d'élévation de privilèges et 291 preuves de fuite d'informations, pour environ 1,21 M$ de crédits API (près de 1 279 $ par exploit). Le lendemain, l'entreprise a présenté GPT-6 Cyber, premier modèle classé « critique » en cybersécurité dans son cadre de préparation, réservé à des clients approuvés du programme Daybreak Red. Le modèle aurait aussi permis de trouver 81 failles graves dans Firefox, corrigées par Mozilla, et atteint 48,5 % sur le benchmark ExploitGym contre 32,1 % pour GPT-5.6 Cyber.",
+      "category": "modeles",
+      "kind": "annonce",
+      "importance": 5,
+      "date": "2026-11-05",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/a-thousand-fewer-paths-to-root/",
+      "other_urls": [
+        "https://www.bleepingcomputer.com/news/security/openais-new-gpt-6-cyber-ai-finds-81-firefox-flaws-948-linux-bugs/",
+        "https://x.com/i/trending/2118124843438948485",
+        "https://x.com/i/trending/2118125161194926199"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Deux tendances X ont relayé le chiffre de 948 failles du noyau corrigées pour environ 1,2 M$, en le comparant au rythme annuel de découverte par des chercheurs humains.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118124843438948485",
+          "title": "Le modèle GPT-6 Cyber ​​d'OpenAI découvre 948 vulnérabilités du noyau Linux",
+          "description": "OpenAI a lancé GPT-6 Cyber, un modèle de sécurité qui a permis, grâce à un pipeline autonome, de valider 1 724 vulnérabilités du noyau Linux, de fournir des preuves pour 291 fuites d'informations et de corriger 948 élévations de privilèges locales, pour un coût de 1,2 million de dollars. Les équipes de Mozilla, Palo Alto Networks et Cisco l'utilisent, s'appuyant sur des travaux qui ont également permis de découvrir 81 failles critiques dans Firefox. Le modèle présente une sécurité élevée, avec seulement 0,07 % d'exploitation hors périmètre lors des tests, et un accès plus large sera bientôt disponible après son déploiement initial auprès d'une sélection de clients. Par ailleurs, Canonical a corrigé une vulnérabilité APT critique affectant les systèmes Ubuntu et Debian."
+        },
+        {
+          "url": "https://x.com/i/trending/2118125161194926199",
+          "title": "Le robot GPT-6 Cyber ​​d'OpenAI découvre 948 vulnérabilités du noyau Linux en une seule exécution.",
+          "description": "GPT-6 Cyber ​​a alimenté un pipeline autonome qui a détecté, validé et corrigé 948 vulnérabilités d'élévation de privilèges locales dans le noyau Linux, ainsi que 291 fuites d'informations, pour un coût d'environ 1,2 million de dollars. Cela représente une augmentation considérable par rapport aux 20 problèmes que les chercheurs humains découvrent en moyenne chaque année. De plus, GPT-6 a révélé 10 nouvelles techniques d'exploitation tout en conservant une excellente cohérence. Les équipes de Mozilla, Palo Alto Networks et Cisco l'utilisent déjà pour leur défense ; Mozilla a ainsi corrigé 81 nouvelles failles de Firefox découvertes grâce à GPT-6. OpenAI l'a mis à disposition d'une sélection de clients et prévoit une diffusion en direct le 12 novembre pour présenter d'autres mises à jour en matière de cybersécurité."
+        }
+      ],
+      "id": "S8"
+    },
+    {
+      "title": "Moonshot publie les poids de Kimi K3.1 Pro",
+      "summary": "Moonshot AI a publié les poids de son modèle multimodal Kimi K3.1 Pro, déjà disponible par API depuis octobre. Le modèle à mélange d’experts compte 2 800 milliards de paramètres, dont 104 milliards activés par jeton, et accepte un contexte d’environ un million de jetons. Le téléchargement représente environ 1,56 To et relève d’une licence propre au modèle.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 5,
+      "date": "2026-11-04",
+      "source": "Moonshot AI, sur Hugging Face",
+      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+      "other_urls": [
+        "https://x.com/i/trending/2118012769354043744",
+        "https://x.com/i/trending/2118015143208423849",
+        "https://x.com/i/trending/2118090444685082652"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Plusieurs discussions portent sur le matériel nécessaire pour héberger le modèle et sur la confirmation indépendante de ses scores.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118012769354043744",
+          "title": "Moonshot AI dévoile des poids massifs pour le Kimi K3.1 Pro Open",
+          "description": "Moonshot AI a publié les poids ouverts de Kimi K3.1 Pro, un modèle de type « mix-of-experts » doté d'une fenêtre de contexte d'un million de jetons et d'une prise en charge multimodale texte-image, optimisé pour des tâches telles que la programmation et la recherche financière. Les premiers tests le placent en tête des classements de modèles ouverts sur Agent Arena et obtiennent un score de 65,7 sur Terminal-Bench 4.0. Il a rapidement été intégré par NVIDIA, Ollama et d'autres. Une version allégée, plus légère pour une utilisation en local, nécessite une configuration matérielle importante ; certains remettent en question la validité des résultats de tests et réclament des tests indépendants."
+        },
+        {
+          "url": "https://x.com/i/trending/2118015143208423849",
+          "title": "Moonshot AI ouvre les poids du modèle Kimi K3.1 Pro aux développeurs",
+          "description": "Ce modèle active 104 milliards de paramètres par jeton, gère une fenêtre de contexte d'un million de jetons et traite le texte et les images grâce à son encodeur visuel MoonViT-V2. Version améliorée de Kimi K3, il excelle dans la programmation, la création 3D, la recherche financière et les tâches d'agents, se hissant en tête des classements de modèles ouverts sur Agent Arena avec d'excellents scores, comme 65,7 sur Terminal-Bench 4.0. Des outils communautaires tels qu'Ollama et Databricks l'ont immédiatement pris en charge, mais son exécution locale exige une configuration matérielle conséquente en raison de sa taille de 1,56 To."
+        },
+        {
+          "url": "https://x.com/i/trending/2118090444685082652",
+          "title": "Moonshot AI dévoile le modèle Kimi K3.1 Pro doté de 2,8 billions de paramètres sur Hugging Face",
+          "description": "Ce modèle MoE possède un total de 2 800 milliards de paramètres, dont 104 milliards sont activés lors de l'inférence. Il est capable de traiter de longs textes contenant jusqu'à un million de jetons, ainsi que des images et du texte. Il excelle dans les tâches de programmation et d'agent, atteignant un score de référence élevé, comparable à celui de Claude Opus 5.5. Les utilisateurs ont publié des commentaires enthousiastes, tels que « Réveillez-vous, centre de données domestique ! », exprimant leur satisfaction de pouvoir l'utiliser sur leurs ordinateurs personnels. Moonshot AI promet de faire progresser l'intelligence ouverte."
+        }
+      ],
+      "id": "S9"
+    },
+    {
+      "title": "OpenAI ouvre GPT‑6 Cyber à des équipes de sécurité sélectionnées",
+      "summary": "OpenAI a lancé GPT‑6 Cyber auprès d’un groupe restreint de clients vérifiés et a classé le modèle au niveau critique pour ses capacités en cybersécurité. L’entreprise rapporte que le modèle a aidé à identifier 81 failles de sévérité élevée auparavant inconnues dans Firefox. Mozilla a publié des correctifs pour une partie des failles signalées.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 5,
+      "date": "2026-11-05",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/introducing-gpt-6-cyber/",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/openai-launches-gpt6-cyber-with-critical-cybersecurity-rating-5005229",
+        "https://x.com/i/trending/2118124843438948485",
+        "https://x.com/i/trending/2118125161194926199"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions relaient les résultats annoncés sur Linux et Firefox ainsi que le choix d’un accès initial restreint.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118124843438948485",
+          "title": "Le modèle GPT-6 Cyber ​​d'OpenAI découvre 948 vulnérabilités du noyau Linux",
+          "description": "OpenAI a lancé GPT-6 Cyber, un modèle de sécurité qui a permis, grâce à un pipeline autonome, de valider 1 724 vulnérabilités du noyau Linux, de fournir des preuves pour 291 fuites d'informations et de corriger 948 élévations de privilèges locales, pour un coût de 1,2 million de dollars. Les équipes de Mozilla, Palo Alto Networks et Cisco l'utilisent, s'appuyant sur des travaux qui ont également permis de découvrir 81 failles critiques dans Firefox. Le modèle présente une sécurité élevée, avec seulement 0,07 % d'exploitation hors périmètre lors des tests, et un accès plus large sera bientôt disponible après son déploiement initial auprès d'une sélection de clients. Par ailleurs, Canonical a corrigé une vulnérabilité APT critique affectant les systèmes Ubuntu et Debian."
+        },
+        {
+          "url": "https://x.com/i/trending/2118125161194926199",
+          "title": "Le robot GPT-6 Cyber ​​d'OpenAI découvre 948 vulnérabilités du noyau Linux en une seule exécution.",
+          "description": "GPT-6 Cyber ​​a alimenté un pipeline autonome qui a détecté, validé et corrigé 948 vulnérabilités d'élévation de privilèges locales dans le noyau Linux, ainsi que 291 fuites d'informations, pour un coût d'environ 1,2 million de dollars. Cela représente une augmentation considérable par rapport aux 20 problèmes que les chercheurs humains découvrent en moyenne chaque année. De plus, GPT-6 a révélé 10 nouvelles techniques d'exploitation tout en conservant une excellente cohérence. Les équipes de Mozilla, Palo Alto Networks et Cisco l'utilisent déjà pour leur défense ; Mozilla a ainsi corrigé 81 nouvelles failles de Firefox découvertes grâce à GPT-6. OpenAI l'a mis à disposition d'une sélection de clients et prévoit une diffusion en direct le 12 novembre pour présenter d'autres mises à jour en matière de cybersécurité."
+        }
+      ],
+      "id": "S10"
+    },
+    {
+      "title": "Une équipe publie une preuve assistée par IA en calcul quantique",
+      "summary": "Physical Superintelligence a publié une preuve de la conjecture d’Aaronson–Ambainis, qui borne l’avantage possible du calcul quantique sur des entrées aléatoires. L’équipe indique avoir obtenu une preuve complète le troisième jour d’une expérimentation mobilisant un modèle non public d’Anthropic. La version finale a été vérifiée avec l’assistant de preuve Lean.",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 5,
+      "date": "2026-11-06",
+      "source": "Physical Superintelligence",
+      "url": "https://psi.inc/research/aaronson-ambainis/",
+      "other_urls": [
+        "https://runtimewire.com/article/physical-superintelligence-aaronson-ambainis-proof"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S11"
+    },
+    {
+      "title": "Un avis à la CJUE précise les droits des éditeurs face à Gemini",
+      "summary": "Dans l’affaire C‑250/25, qui oppose l’éditeur hongrois Like Company à Google Ireland, l’avocat général Maciej Szpunar estime que la reprise en temps réel d’articles par un chatbot peut porter atteinte aux droits des éditeurs. Il invite à examiner la légalité de l’accès au contenu et la façon dont la réponse reproduit la formulation d’origine. La Cour doit encore rendre son arrêt.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 5,
+      "date": "2026-11-03",
+      "source": "Cour de justice de l’Union européenne",
+      "url": "https://curia.europa.eu/site/upload/docs/application/pdf/2026-11/cp260155en.pdf#page=1",
+      "other_urls": [
+        "https://x.com/i/trending/2117629094309646601"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions relèvent la distinction juridique entre les données d’entraînement et les articles consultés pour produire une réponse.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117629094309646601",
+          "title": "Conseiller auprès de la Cour de justice de l'UE : Gemini de Google pourrait enfreindre les droits d'auteur sur les contenus d'actualité",
+          "description": "L'avocat général Maciej Szpunar a émis un avis non contraignant dans le cadre d'une action en justice intentée par l'éditeur hongrois Like Company contre Google Irlande concernant l'utilisation de l'actualité en ligne par Gemini. Il a indiqué que le droit d'auteur pourrait être enfreint si le chatbot contourne les paywalls ou reproduit le contenu d'un article en remplaçant la source originale, même si l'entraînement de modèles d'IA sur ce type de contenu est généralement autorisé par la réglementation européenne. Les fournisseurs de chatbots pourraient être tenus responsables en l'absence de garanties adéquates, et la Cour de justice de l'Union européenne doit désormais trancher, ce qui pourrait avoir des répercussions sur la manière dont l'IA traite l'actualité en Europe. Certains observateurs ont relevé des zones grises entre l'entraînement et les réponses en temps réel, et envisagent la possibilité d'accords de licence."
+        }
+      ],
+      "id": "S12"
+    },
+    {
+      "title": "Anthropic actualise ses comptes avant son introduction en Bourse",
+      "summary": "Dans son dossier S-1 amendé, Anthropic déclare 33,2 milliards de dollars de chiffre d’affaires et une perte nette de 104 milliards sur les neuf premiers mois de 2026. La réévaluation comptable des obligations convertibles et des passifs dérivés représente 94,3 milliards de dollars. Le dossier détaille également les risques liés au financement de la capacité de calcul.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 5,
+      "date": "2026-11-02",
+      "source": "Anthropic, dépôt auprès de la SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm",
+      "other_urls": [
+        "https://www.investing.com/news/company-news/anthropic-intensifies-ipo-preparations-for-potential-2027-listing-93CH-4992139",
+        "https://x.com/i/trending/2117640070589002034"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions se concentrent sur la perte nette et le poids des engagements de calcul avant la cotation.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117640070589002034",
+          "title": "Les chances d'introduction en bourse d'Anthropic chutent sur Polymarket en raison de pertes et de coûts importants.",
+          "description": "L'entreprise spécialisée en intelligence artificielle a annoncé un chiffre d'affaires de 33,24 milliards de dollars pour les neuf premiers mois de 2026, mais a enregistré une perte nette de 104 milliards de dollars dans son document S-1, principalement due à des ajustements sans incidence sur la trésorerie liés aux obligations convertibles. La croissance du chiffre d'affaires a ralenti à 47 % au troisième trimestre, en raison de la hausse des coûts de calcul et d'engagements d'infrastructure à long terme s'élevant à 895 milliards de dollars. Parmi les points positifs, on peut citer son équipe de 15 personnes dédiée aux puces, qui utilise les modèles Claude pour accélérer la conception de circuits intégrés personnalisés plus rapidement que les processus de Nvidia ou d'AMD, alors que l'entreprise se prépare à son introduction en bourse prévue ce mois-ci."
+        }
+      ],
+      "id": "S13"
+    },
+    {
+      "title": "Marvell rachète Lumentum pour 115 Md$ en actions",
+      "summary": "Marvell va acquérir Lumentum dans une opération entièrement en actions d'une valeur d'entreprise implicite de 115 milliards de dollars : 4,5 actions Marvell par action Lumentum, soit une prime d'environ 24 %. Le but est de combiner interconnexions électriques et optiques (lasers, transceivers, commutation optique) pour les data centers IA, où le cuivre atteint ses limites. Les actionnaires de Marvell détiendraient environ 67 % de l'ensemble ; l'opération reste soumise aux autorisations.",
+      "category": "hardware",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-02",
+      "source": "Lumentum (SEC)",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001633978/000119312526442758/d163169dex991.htm",
+      "other_urls": [
+        "https://lightreading.com/ai-machine-learning/marvell-strikes-115b-deal-for-lumentum",
+        "https://www.manufacturingdive.com/news/marvell-lumentum-115b-stock-deal-ai-data-centers/873783/"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S14"
+    },
+    {
+      "title": "Les ventes de centres de données d’AMD progressent de 97 %",
+      "summary": "AMD a publié un chiffre d’affaires trimestriel record de 13,4 milliards de dollars, en hausse de 45 % sur un an. Le segment Data Center a progressé de 97 %, porté par les accélérateurs Instinct et les processeurs EPYC. L’entreprise prévoit environ 17 milliards de dollars de chiffre d’affaires au trimestre suivant, à 3 % près.",
+      "category": "hardware",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-03",
+      "source": "AMD",
+      "url": "https://ir.amd.com/news-events/press-releases/detail/1303/amd-reports-third-quarter-2026-financial-results?trk=article-ssr-frontend-pulse_little-text-block",
+      "other_urls": [
+        "https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000188/0000002488-26-000188.pdf#page=4"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S15"
+    },
+    {
+      "title": "Drax et Brookfield visent un campus IA dans le Yorkshire",
+      "summary": "Drax, Brookfield, Radiant et Qai ont annoncé un partenariat pour développer un campus de centres de données autour de la centrale britannique de Drax. La première phase, d’au plus 100 MW, pourrait mobiliser 2,5 milliards de livres. Brookfield estime que le projet complet pourrait dépasser 20 milliards de livres, sous réserve de consultations et d’autorisations.",
+      "category": "hardware",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-03",
+      "source": "Drax",
+      "url": "https://www.drax.com/news/drax-brookfield-and-radiant-announce-20bn-partnership-to-deliver-gw-scale-data-centre-capacity-at-drax-power-station/?trk=article-ssr-frontend-pulse_x-social-details_comments-action_comment-text",
+      "other_urls": [],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S16"
+    },
+    {
+      "title": "Google reprend un projet de centre de données dans le Wyoming",
+      "summary": "Crusoe a annoncé la vente à Google de son site du sud-est du Wyoming après avoir mené les premiers travaux d’aménagement et d’autorisation. Le plan électrique élaboré avec Tallgrass Energy combine réseau, piles à combustible et turbines à gaz. Crusoe n’a communiqué ni prix ni capacité définitive.",
+      "category": "hardware",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-06",
+      "source": "Crusoe",
+      "url": "https://www.crusoe.ai/resources/newsroom/crusoe-wyoming-data-center-campus-update",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/06/crusoe-sells-troubled-wyoming-data-center-project-to-google/?trk=public_post_comment-text"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S17"
+    },
+    {
+      "title": "Anthropic aurait engagé 3,4 milliards de dollars dans des générateurs à gaz",
+      "summary": "Le Financial Times rapporte qu’Anthropic aurait conclu fin septembre un accord d’environ 3,4 milliards de dollars pour reprendre des commandes de générateurs Caterpillar passées par OnePWR Solutions. Les équipements représenteraient 1,7 GW de capacité pour des centres de données. Reuters a relayé l’information le 8 novembre sans confirmation indépendante de l’accord.",
+      "category": "hardware",
+      "kind": "rumeur",
+      "importance": 4,
+      "date": "2026-11-08",
+      "source": "Financial Times",
+      "url": "https://www.ft.com/content/41bf5c6a-9735-4f1a-a8e3-2bcccad58ba0",
+      "other_urls": [
+        "https://www.streetinsider.com/Reuters/Anthropic%2Bsecures%2B%243.4%2Bbillion%2Bgenerator%2Bdeal%2Bfor%2BAI%2Bdata%2Bcenters%2C%2BFT%2Breports/27309458.html?classic=1",
+        "https://x.com/i/trending/2119402226183520711"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "unverifiable",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2119402226183520711",
+          "title": "Anthropic achète pour 3,4 milliards de dollars de générateurs à gaz pour ses centres de données d'IA",
+          "description": "Fin septembre, la société a conclu un accord de 3,4 milliards de dollars pour l'acquisition de générateurs à gaz Caterpillar, reprenant ainsi des commandes du fournisseur OnePWR Solutions afin de sécuriser sa capacité de production face à la forte demande d'électricité. Cet achat, le plus important jamais réalisé par un laboratoire d'IA, illustre comment des entreprises comme Anthropic s'affranchissent des sources d'énergie traditionnelles, à l'instar de l'acquisition de turbines par SpaceXAI pour 2 milliards de dollars. Cette initiative intervient alors qu'Anthropic envisage une introduction en bourse, avec une valorisation estimée entre 1 100 et 1 300 milliards de dollars, tout en devant faire face à la hausse des coûts liés aux avancées en IA et à des engagements à long terme s'élevant à près de 900 milliards de dollars d'ici 2045."
+        }
+      ],
+      "id": "S18"
+    },
+    {
+      "title": "OpenAI annonce un quota commun à ChatGPT et Codex",
+      "summary": "OpenAI a informé ses abonnés que les forfaits Plus, Pro et Business partageraient à partir de décembre une même enveloppe pour les usages avancés de ChatGPT et de Codex. La consommation dépendra du modèle et de la tâche, tandis que le chat instantané restera exempté. L’entreprise prévoit d’afficher le solde et les heures de réinitialisation dans les paramètres.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "importance": 4,
+      "date": "2026-11-02",
+      "source": "BetaNews",
+      "url": "https://betanews.com/article/chatgpt-work-merge-codex/",
+      "other_urls": [
+        "https://x.com/i/trending/2117194072230166887",
+        "https://x.com/i/trending/2117318855467123160",
+        "https://x.com/i/trending/2118113412031070443"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les développeurs discutent de l’effet d’une session de programmation intensive sur le quota qu’il leur restera pour ChatGPT.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117194072230166887",
+          "title": "OpenAI fusionne les limites d'utilisation de ChatGPT et de Codex dans un pool partagé",
+          "description": "À partir de décembre, les forfaits Plus, Pro et Business partageront un seul et même pool de jetons pour les conversations avancées ChatGPT et le codage Codex. Les tâches plus complexes consommeront ce pool plus rapidement, tandis que les conversations instantanées resteront exemptées. OpenAI prévoit que la plupart des utilisateurs ne constateront que peu de changements dans la fréquence de réinitialisation, et les détails d'utilisation combinés seront disponibles dans les paramètres. Cependant, nombreux sont ceux qui déplorent la fin de la liberté d'utilisation et l'obligation d'optimiser leur utilisation. Cette mise à jour s'accompagne de nouvelles limites d'appareils pour les comptes payants, bloquant les connexions supplémentaires sur un même matériel, ce qui incite certains développeurs à envisager des alternatives ou des solutions de contournement via l'API."
+        },
+        {
+          "url": "https://x.com/i/trending/2117318855467123160",
+          "title": "OpenAI fusionne ChatGPT et Codex Limits à compter de décembre",
+          "description": "OpenAI fusionne les limites d'utilisation de ChatGPT et Codex en décembre, en puisant dans un seul pool de jetons pour les abonnements Plus, Pro et Business, tout en maintenant l'exemption pour la messagerie instantanée. L'entreprise affirme que la plupart des utilisateurs ne réinitialiseront pas leurs jetons plus fréquemment, mais les développeurs ressentent la perte des généreux quotas initiaux, certains se tournant vers Claude Code pour une meilleure efficacité sur des tâches telles que la conversion de Figma en code. Les comparaisons montrent que les solutions concurrentes réalisent les tâches plus rapidement et avec un quota inférieur, ce qui alimente les discussions sur les alternatives open source à mesure que le codage automatisé se généralise."
+        },
+        {
+          "url": "https://x.com/i/trending/2118113412031070443",
+          "title": "OpenAI fixe des limites d'utilisation partagée pour les abonnements payants de ChatGPT",
+          "description": "À compter de décembre, les forfaits Plus, Pro et Business d'OpenAI partageront un seul quota d'utilisation basé sur des jetons pour ChatGPT et Codex, mettant ainsi fin aux plafonds distincts tout en maintenant l'exemption pour la messagerie instantanée. Des utilisateurs comme Mark Valorian regrettent l'ancien système « à volonté » et sans limites, qui laisse désormais place à des compteurs et des délais de réinitialisation, certains invoquant des impératifs de revenus ou une surutilisation. OpenAI affirme que la plupart des utilisateurs n'attendront pas plus longtemps les réinitialisations et propose des paramètres de suivi, tandis que les développeurs expérimentés s'inquiètent des répercussions sur leur flux de travail et que d'autres y voient une adéquation avec les coûts réels."
+        }
+      ],
+      "id": "S19"
+    },
+    {
+      "title": "Mistral Studio ouvre ses agents et applications en préversion",
+      "summary": "Mistral a ouvert au public les préversions de Managed Agents et des applications Studio, et annoncé la disponibilité générale de Workflows. Les agents peuvent reprendre une session après une interruption ou attendre une validation humaine. Studio ajoute aussi le suivi des exécutions, des évaluations et des contrôles d’accès pour les applications internes.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-05",
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/build-with-studio/",
+      "other_urls": [
+        "https://docs.mistral.ai/resources/release-notes?trk=article-ssr-frontend-pulse_little-text-block"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S20"
+    },
+    {
+      "title": "Moonshot AI publie les poids de Kimi K3.1 Pro",
+      "summary": "Moonshot AI a mis en ligne sur Hugging Face les poids de Kimi K3.1 Pro, un modèle mixture-of-experts de 2 800 milliards de paramètres dont environ 104 milliards sont actifs par token, avec une fenêtre de contexte d'environ un million de tokens. Le modèle, déjà proposé depuis fin octobre via l'API et les applications Kimi, a reçu un apprentissage par renforcement élargi pour le code, la création 3D, la recherche financière et les tâches d'agents longues. Huawei annonce un support d'inférence sur ses systèmes Ascend. Les scores publiés viennent de Moonshot et n'ont pas encore été reproduits de façon indépendante.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-04",
+      "source": "TechNode",
+      "url": "https://technode.com/2026/11/05/moonshot-ai-releases-kimi-k3-1-pro-model-weights/",
+      "other_urls": [
+        "https://runtimewire.com/article/moonshot-ai-kimi-k3-1-pro-weights",
+        "https://x.com/i/trending/2118012769354043744",
+        "https://x.com/i/trending/2118824973016117608"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Plusieurs tendances X saluent le modèle ouvert le plus proche des modèles fermés et son intégration rapide par des hébergeurs, tout en relevant les 1,56 To de poids à faire tourner en local et en réclamant des tests indépendants.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118012769354043744",
+          "title": "Moonshot AI dévoile des poids massifs pour le Kimi K3.1 Pro Open",
+          "description": "Moonshot AI a publié les poids ouverts de Kimi K3.1 Pro, un modèle de type « mix-of-experts » doté d'une fenêtre de contexte d'un million de jetons et d'une prise en charge multimodale texte-image, optimisé pour des tâches telles que la programmation et la recherche financière. Les premiers tests le placent en tête des classements de modèles ouverts sur Agent Arena et obtiennent un score de 65,7 sur Terminal-Bench 4.0. Il a rapidement été intégré par NVIDIA, Ollama et d'autres. Une version allégée, plus légère pour une utilisation en local, nécessite une configuration matérielle importante ; certains remettent en question la validité des résultats de tests et réclament des tests indépendants."
+        },
+        {
+          "url": "https://x.com/i/trending/2118824973016117608",
+          "title": "Moonshot AI lance le puissant modèle Kimi K3.1 Pro Open-Weight",
+          "description": "Ce modèle de classe 3T, combinant plusieurs experts, possède 2 800 milliards de paramètres, une fenêtre de contexte d'un million de jetons et une gestion native du texte et des images. Il excelle dans le développement de projets complets pour Unreal, Unity, Blender, la CAO et la finance. Cerebras a réalisé une démonstration en effectuant un achat en ligne en 11,5 secondes, tandis que NVIDIA propose des essais gratuits via une simple clé API et qu'Akash Network l'héberge sur du matériel décentralisé avec des SDK compatibles OpenAI. Les poids ouverts sont disponibles pour Hugging Face depuis le 4 novembre et peuvent également être exécutés sur les GPU AMD. Cependant, les exécutions locales nécessitent un matériel conséquent de 1,56 To, ce qui suscite un vif intérêt pour réduire l'écart avec les meilleurs modèles propriétaires."
+        }
+      ],
+      "id": "S21"
+    },
+    {
+      "title": "GDPx met les modèles à l’épreuve sur 206 tâches d’experts",
+      "summary": "SemiAnalysis a lancé GDPx, un benchmark construit avec 14 partenaires et couvrant 206 tâches dans 11 domaines, dont la conception de puces, le droit et la finance. Au lancement, Claude Opus 5.5 obtenait environ 12 % et Gemini 4 Carbon 10,9 %. Le score agrège les résultats par domaine, avec un poids identique pour chacun.",
+      "category": "modeles",
+      "kind": "analyse",
+      "importance": 4,
+      "date": "2026-11-02",
+      "source": "SemiAnalysis",
+      "url": "https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities",
+      "other_urls": [
+        "https://semianalysis.com/weekly/episodes/ep-042/",
+        "https://intelligenceprogress.com/benchmarks/gdpx",
+        "https://x.com/i/trending/2117085754379682287"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les faibles scores et les écarts entre modèles selon le métier alimentent les comparaisons.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117085754379682287",
+          "title": "Le benchmark GDPx révèle les limites de l'IA pour les tâches d'experts, avec un score maximal de 12 %.",
+          "description": "SemiAnalysis a lancé GDPx, un projet de test d'agents d'IA sur 206 tâches complexes réparties dans 11 domaines à forte valeur ajoutée, tels que la conception de puces, la finance et la cybersécurité. Claude Opus 5.5 d'Anthropic arrive en tête avec 12 %, suivi de près par Gemini 4 Carbon de Google (10,9 %), offrant une meilleure rentabilité. Ces résultats révèlent des écarts importants en matière de performances d'experts fiables. Les faibles scores obtenus soulignent les difficultés rencontrées par les IA de pointe face à des défis professionnels complexes, tandis que les mesures de sécurité intégrées à certains modèles limitent encore davantage les résultats dans les domaines sensibles."
+        }
+      ],
+      "id": "S22"
+    },
+    {
+      "title": "NVIDIA teste des agents qui condensent leur contexte",
+      "summary": "Dans une prépublication, des chercheurs de NVIDIA testent des agents qui remplacent régulièrement leur historique par un état de travail compact. Sur SWE-bench Verified, une configuration avec Claude Opus 4.5 obtient 70,2 %, contre 70,0 % pour la référence, avec un contexte maximal ramené de 200 000 à 16 000 jetons. Les effets sur la précision varient selon les modèles et les tâches.",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-03",
+      "source": "NVIDIA Research, sur arXiv",
+      "url": "https://arxiv.org/abs/2611.05306",
+      "other_urls": [
+        "https://x.com/i/trending/2118492488667398293"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118492488667398293",
+          "title": "DeepSeek V4.1 Flash offre vitesse et économies pour les modèles d'IA ouverts",
+          "description": "La dernière mise à jour DeepSeek V4.1 Flash améliore le raisonnement, le codage et les performances des agents tout en réduisant la longueur des résultats pour une inférence plus rapide. Dans leur article intitulé « You don't need long context », les chercheurs de NVIDIA ont démontré que la compression du contexte pour les tâches longues permet de réaliser des économies jusqu'à 8 % 8x avec une perte de précision minimale. Des outils communautaires comme AI Gateway de Vercel et TensorFold permettent de traiter des centaines de jetons par seconde en local, tandis que de nouveaux benchmarks comme MaxxBench révèlent une véritable adaptabilité au-delà des solutions mémorisées. L'accès gratuit s'étend grâce à NVIDIA, témoignant de la maturité d'un écosystème ouvert axé sur l'efficacité."
+        }
+      ],
+      "id": "S23"
+    },
+    {
+      "title": "Anthropic mesure l’apport d’un wiki à la mémoire de Claude",
+      "summary": "Anthropic a étudié la capacité d’agents à construire et à entretenir un wiki à partir d’environ 350 000 documents internes. Sur 25 questions, le score avec le wiki seul est passé de 13 % après deux sessions de consolidation à 48 % après 128 sessions. La combinaison du wiki et d’un outil de recherche a atteint 61 %, contre 53 % avec la recherche seule.",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-06",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "other_urls": [
+        "https://x.com/i/trending/2119142817997996106"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les développeurs discutent de l’intérêt de consolider les notes et de créer des wikis entre deux sessions d’agent.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2119142817997996106",
+          "title": "Des développeurs partagent des astuces pour optimiser les agents de code Claude grâce à la mémoire et aux outils.",
+          "description": "Les recherches d'Anthropic montrent que les agents Claude s'améliorent considérablement grâce au « rêve », un processus hors ligne qui corrige les notes, fusionne les doublons et crée des wikis structurés à partir des sessions précédentes. Lors de tests menés sur 350 000 documents, la précision est passée de 13 % à 48 % après les cycles de « rêve », et a atteint 61 % avec l'ajout d'une fonction de recherche, tout en utilisant moins de jetons. Les conseils de la communauté mettent en avant 15 commandes telles que `/goal` pour se concentrer et `/batch` pour le travail en parallèle, ainsi que l'« ingénierie des ressources » avec des outils comme LangGraph et la délégation de modèles permettant de réduire les coûts, de Haiku à Opus."
+        }
+      ],
+      "id": "S24"
+    },
+    {
+      "title": "Un avocat général de la CJUE pose des limites aux chatbots qui reprennent la presse",
+      "summary": "Dans l'affaire C-250/25 opposant l'éditeur hongrois Like Company à Google Ireland à propos de Gemini, l'avocat général Maciej Szpunar estime qu'un chatbot peut porter atteinte aux droits voisins des éditeurs s'il contourne un paywall ou un blocage des robots, ou s'il reproduit de façon reconnaissable la forme d'un article au point de remplacer l'original. Il juge que l'entraînement relève en principe de l'exception de fouille de textes, sous réserve d'un accès licite et du respect des opt-out. L'avis n'est pas contraignant et paraît plutôt défavorable au plaignant dans ce dossier ; la Cour n'a pas encore fixé la date de son arrêt.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-03",
+      "source": "Cour de justice de l'Union européenne",
+      "url": "https://curia.europa.eu/site/jcms/p1_1000088866/en/",
+      "other_urls": [
+        "https://ppc.land/googles-gemini-can-infringe-press-rights-in-2-ways-eu-court-adviser-says/",
+        "https://en.paperjam.lu/article/gemini-may-infringe-the-rights-of-newspaper-publishers",
+        "https://x.com/i/trending/2117629094309646601"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, des observateurs soulignent la zone grise entre entraînement et réponses en temps réel et évoquent de futurs accords de licence.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117629094309646601",
+          "title": "Conseiller auprès de la Cour de justice de l'UE : Gemini de Google pourrait enfreindre les droits d'auteur sur les contenus d'actualité",
+          "description": "L'avocat général Maciej Szpunar a émis un avis non contraignant dans le cadre d'une action en justice intentée par l'éditeur hongrois Like Company contre Google Irlande concernant l'utilisation de l'actualité en ligne par Gemini. Il a indiqué que le droit d'auteur pourrait être enfreint si le chatbot contourne les paywalls ou reproduit le contenu d'un article en remplaçant la source originale, même si l'entraînement de modèles d'IA sur ce type de contenu est généralement autorisé par la réglementation européenne. Les fournisseurs de chatbots pourraient être tenus responsables en l'absence de garanties adéquates, et la Cour de justice de l'Union européenne doit désormais trancher, ce qui pourrait avoir des répercussions sur la manière dont l'IA traite l'actualité en Europe. Certains observateurs ont relevé des zones grises entre l'entraînement et les réponses en temps réel, et envisagent la possibilité d'accords de licence."
+        }
+      ],
+      "id": "S25"
+    },
+    {
+      "title": "Les électeurs américains rejettent presque partout les data centers",
+      "summary": "Lors des élections du 3 novembre, les électeurs ont voté contre le développement de data centers dans 40 des 41 consultations locales recensées ; seule la petite ville de Harwood (Dakota du Nord) a fait exception. L'Ohio comptait à lui seul 21 de ces votes. Au Texas, la démocrate Gina Hinojosa, favorable à un moratoire sur les nouveaux projets, a battu le gouverneur sortant Greg Abbott.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-03",
+      "source": "Al Jazeera",
+      "url": "https://aljazeera.com/economy/2026/11/7/how-the-us-midterm-elections-reflected-resistance-to-data-centres",
+      "other_urls": [
+        "https://aa.com.tr/en/americas/us-voters-back-data-center-restrictions-amid-backlash-over-artificial-intelligence-expansion/4112421",
+        "https://x.com/i/trending/2118393216366227826",
+        "https://x.com/i/trending/2118298102448677157"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les tendances X opposent l'enthousiasme des dirigeants pour l'IA au scepticisme des électeurs, inquiets des factures d'énergie, de l'eau et du peu d'emplois créés.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118393216366227826",
+          "title": "Les électeurs freinent l'essor des centres de données IA lors des élections de mi-mandat.",
+          "description": "Les électeurs ont approuvé des restrictions ou des interdictions dans 40 des 41 référendums, l'Ohio arrivant en tête avec 21 mesures. Ils ont également élu des gouverneurs au Texas, en Géorgie et dans l'Ohio qui se sont engagés à ralentir le développement de ces centres de données. Les sondages à la sortie des urnes ont révélé que 56 % des électeurs considéraient les centres de données d'IA comme un facteur déterminant de leur vote au Congrès, et que 76 % s'opposaient à leur implantation à proximité en raison de la forte consommation d'énergie et d'eau, du bruit, du faible nombre d'emplois créés et de la hausse des factures d'énergie. Les analystes prévoient désormais un pic des dépenses des géants de la tech en 2027, avec des retards affectant 10 à 20 % des sites prévus. De son côté, OpenAI revoit ses objectifs de capacité face aux difficultés rencontrées sur certains sites clés."
+        },
+        {
+          "url": "https://x.com/i/trending/2118298102448677157",
+          "title": "La volonté des entreprises de développer l'IA se heurte au scepticisme des travailleurs",
+          "description": "Les dirigeants d'entreprise considèrent l'IA comme un facteur clé de productivité et de croissance, certains mettant en garde leurs employés contre le risque d'être remplacés par des collègues do. Parallèlement, le public et les travailleurs restent méfiants, rejetant les propositions de centres de données lors des récentes élections et évoquant les premières annonces alarmistes concernant des pertes d'emplois massives et des conséquences dystopiques. Les sondages révèlent que les Américains sont partagés quant à l'évaluation des risques et des avantages, tandis que les dirigeants investissent massivement malgré un climat d'opinion morose."
+        }
+      ],
+      "id": "S26"
+    },
+    {
+      "title": "Quatre journaux américains attaquent Brave en justice",
+      "summary": "Le New York Times, le New York Daily News, le Chicago Tribune et l’Orlando Sentinel ont déposé deux plaintes fédérales contre Brave le 2 novembre. Ils reprochent à l’entreprise de copier leurs articles pour son index de recherche et de réutiliser ces contenus dans ses réponses et dans ses services destinés aux fournisseurs d’IA. Ces pratiques sont contestées au titre du droit d’auteur.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-02",
+      "source": "Tribunal fédéral du district sud de New York",
+      "url": "https://www.thewrap.com/wp-content/uploads/2026/11/Pleading-26-cv-9554-Dkt.-1-Complaint.pdf#page=1",
+      "other_urls": [
+        "https://www.thewrap.com/industry-news/tech/new-york-times-chicago-tribune-brave-ai-copyright-lawsuit/?trk=public_post_comment-text"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S27"
+    },
+    {
+      "title": "Des référendums locaux freinent les centres de données américains",
+      "summary": "Ballotpedia a recensé 41 votes locaux sur les centres de données lors des élections du 3 novembre. Dans 40 cas, les électeurs ont choisi l’option qui freinait le développement, en approuvant des restrictions ou en rejetant des mesures favorables à de nouveaux projets. L’Ohio concentrait 21 des 41 scrutins.",
+      "category": "regulation",
+      "kind": "analyse",
+      "importance": 4,
+      "date": "2026-11-06",
+      "source": "Ballotpedia",
+      "url": "https://news.ballotpedia.org/2026/11/06/voters-favored-limiting-data-center-development-in-40-of-41-local-ballot-measures-on-nov-3/",
+      "other_urls": [
+        "https://x.com/i/trending/2118393216366227826"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions autour des résultats citent la consommation d’électricité et d’eau parmi les motifs d’opposition locale.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118393216366227826",
+          "title": "Les électeurs freinent l'essor des centres de données IA lors des élections de mi-mandat.",
+          "description": "Les électeurs ont approuvé des restrictions ou des interdictions dans 40 des 41 référendums, l'Ohio arrivant en tête avec 21 mesures. Ils ont également élu des gouverneurs au Texas, en Géorgie et dans l'Ohio qui se sont engagés à ralentir le développement de ces centres de données. Les sondages à la sortie des urnes ont révélé que 56 % des électeurs considéraient les centres de données d'IA comme un facteur déterminant de leur vote au Congrès, et que 76 % s'opposaient à leur implantation à proximité en raison de la forte consommation d'énergie et d'eau, du bruit, du faible nombre d'emplois créés et de la hausse des factures d'énergie. Les analystes prévoient désormais un pic des dépenses des géants de la tech en 2027, avec des retards affectant 10 à 20 % des sites prévus. De son côté, OpenAI revoit ses objectifs de capacité face aux difficultés rencontrées sur certains sites clés."
+        }
+      ],
+      "id": "S28"
+    },
+    {
+      "title": "S-1 amendé d'Anthropic : 17 Md$ de revenus au troisième trimestre",
+      "summary": "Le prospectus d'introduction en Bourse amendé d'Anthropic montre environ 17 milliards de dollars de revenus au troisième trimestre (+1 127 % sur un an), et 33,24 milliards sur neuf mois. L'entreprise repasse en perte opérationnelle (environ 567 M$) à cause d'environ 5 milliards de capacité de calcul à court terme, et affiche une perte nette d'environ 23 milliards liée surtout à la réévaluation d'obligations convertibles. Les engagements d'achat et de location, presque tous liés au calcul, atteignent environ 895 milliards de dollars ; la cotation est prévue sur le Nasdaq sous le symbole ANT.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-02",
+      "source": "Stock Analysis",
+      "url": "https://stockanalysis.com/news/anthropic-third-quarter-revenue-17-billion-ipo-filing/",
+      "other_urls": [
+        "https://thenextweb.com/news/anthropic-ipo-filing-17bn-revenue-commitments",
+        "https://x.com/i/trending/2117640070589002034"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la perte nette et le ralentissement de la croissance ont fait baisser les cotes de l'introduction en Bourse sur Polymarket, selon la tendance.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117640070589002034",
+          "title": "Les chances d'introduction en bourse d'Anthropic chutent sur Polymarket en raison de pertes et de coûts importants.",
+          "description": "L'entreprise spécialisée en intelligence artificielle a annoncé un chiffre d'affaires de 33,24 milliards de dollars pour les neuf premiers mois de 2026, mais a enregistré une perte nette de 104 milliards de dollars dans son document S-1, principalement due à des ajustements sans incidence sur la trésorerie liés aux obligations convertibles. La croissance du chiffre d'affaires a ralenti à 47 % au troisième trimestre, en raison de la hausse des coûts de calcul et d'engagements d'infrastructure à long terme s'élevant à 895 milliards de dollars. Parmi les points positifs, on peut citer son équipe de 15 personnes dédiée aux puces, qui utilise les modèles Claude pour accélérer la conception de circuits intégrés personnalisés plus rapidement que les processus de Nvidia ou d'AMD, alors que l'entreprise se prépare à son introduction en bourse prévue ce mois-ci."
+        }
+      ],
+      "id": "S29"
+    },
+    {
+      "title": "Le krach des valeurs IA fait douter de l'IPO d'Anthropic",
+      "summary": "Après la chute du Nasdaq du 5 novembre, trois grands investisseurs pressentis pour l'introduction en Bourse d'Anthropic estiment que la valorisation visée de 1 500 milliards de dollars doit baisser, l'un évoquant environ 1 000 milliards, selon le Wall Street Journal repris par City AM. Le roadshow devait commencer la semaine suivante, avec un prix fixé plus tard en novembre. Des analystes évoquent un report ou une valorisation réduite.",
+      "category": "societes",
+      "kind": "rumeur",
+      "importance": 4,
+      "date": "2026-11-06",
+      "source": "City AM",
+      "url": "https://www.cityam.com/?p=2475160",
+      "other_urls": [
+        "https://x.com/i/trending/2118481444595236976",
+        "https://x.com/i/trending/2118934885138407427"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Plusieurs tendances X discutent d'une fourchette de valorisation ramenée vers 1 100 à 1 300 milliards et de la pression des engagements d'infrastructure.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118481444595236976",
+          "title": "Les investisseurs doutent de l'introduction en bourse d'Anthropic, estimée à 1 500 milliards de dollars, après une chute du cours.",
+          "description": "Anthropic prévoyait une introduction en bourse spectaculaire avant Thanksgiving, avec une valorisation de 1 500 milliards de dollars. Cependant, la chute du Nasdaq, qui a fait disparaître 2 300 milliards de dollars de sa capitalisation, a semé le doute chez les investisseurs, qui envisagent désormais des offres comprises entre 1 100 et 1 300 milliards de dollars. Les échanges pré-IPO montrent une baisse de 18 % de sa valeur en 30 jours, à environ 1 739 dollars, dans un contexte de perte de 700 milliards de dollars des valorisations du secteur de l'IA, dont celle d'OpenAI. La direction examinera prochainement différentes options, comme le report ou la réduction de l'offre, car les engagements massifs en matière d'infrastructures – totalisant 895 milliards de dollars – suscitent un examen plus approfondi, malgré un chiffre d'affaires annuel solide de 80 milliards de dollars."
+        },
+        {
+          "url": "https://x.com/i/trending/2118934885138407427",
+          "title": "La valorisation d'Anthropic lors de son introduction en bourse chute à 1 100 milliards de dollars dans un contexte de vente massive de titres technologiques.",
+          "description": "Suite à la chute de 6,4 % du Nasdaq 100, qui a effacé 2 300 milliards de dollars de capitalisation, les acheteurs potentiels s'intéressent désormais à Anthropic, dont la valorisation oscille désormais entre 1 100 et 1 300 milliards de dollars, avant le lancement de sa campagne marketing la semaine prochaine. Parallèlement, son concurrent OpenAI a levé 11 milliards de dollars, atteignant une valorisation de 1 250 milliards de dollars après avoir revu ses ambitions à la baisse, passant de 1 400 milliards à 1 250 milliards de dollars. Des investisseurs comme SoftBank et Sequoia sont à ses côtés. Les particuliers peuvent investir via la plateforme crypto Bitget, en misant seulement 100 dollars sur les tokens rANT, qui suivent la valeur des actions Anthropic – moyennant toutefois des frais, des risques d'allocation et sans droit de vote. Ces évolutions illustrent la croissance rapide des revenus d'Anthropic face à des coûts de calcul exorbitants et à un climat d'optimisme mitigé chez les investisseurs."
+        }
+      ],
+      "id": "S30"
+    },
+    {
+      "title": "Pire séance du Nasdaq 100 depuis 2020 sur fond de ventes de valeurs IA",
+      "summary": "Le 5 novembre, le Nasdaq 100 a chuté de 6,36 %, sa pire séance depuis 2020, et le S&P 500 de 4,35 %. Les valeurs liées à l'IA ont été les plus touchées : Nvidia −9,26 %, AMD −17,3 %, Micron −17,5 %, Lumentum −18,7 %. Les analystes citent les doutes sur le rythme de construction des data centers après les élections de mi-mandat.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-05",
+      "source": "investingLive",
+      "url": "https://investinglive.com/stocks/nasdaq-100-suffers-worst-day-since-2020/",
+      "other_urls": [
+        "https://www.swissinfo.ch/eng/nasdaq-100-wipes-out-%242%2e3-trillion-in-ai-selloff%3a-markets-wrap/92330151",
+        "https://x.com/i/trending/2118109554030555559"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, la chute est reliée aux victoires démocrates et aux craintes d'un ralentissement des infrastructures IA.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118109554030555559",
+          "title": "Les démocrates repoussent les limites de l'IA après leurs victoires aux élections de mi-mandat",
+          "description": "Avec la majorité dans les deux chambres du Congrès, les démocrates relancent la loi visant à interdire la superintelligence artificielle, proposée par le sénateur Bernie Sanders et le représentant Greg Casar. Ce projet de loi bloquerait le développement de l'IA avancée jusqu'à ce qu'un nouveau ministère de l'Intelligence Artificielle établisse des règles de sécurité, interdise les systèmes surpassant les capacités cognitives humaines et impose des sanctions sévères, telles qu'une « peine de mort pour les entreprises ». Les marchés ont chuté jeudi : le Nasdaq a perdu 5,5 % et l'action Nvidia plus de 9 %, sur fond de craintes de ralentissement des infrastructures. Les partisans du projet de loi invoquent les mises en garde d'experts concernant les risques liés au développement d'armes nucléaires, tandis que ses détracteurs craignent de céder du terrain à la Chine."
+        }
+      ],
+      "id": "S31"
+    },
+    {
+      "title": "OpenAI lèverait 11 Md$ sur une valorisation de 1 250 Md$",
+      "summary": "Selon Bloomberg, repris par Reuters, OpenAI a bouclé 11 milliards de dollars, première tranche d'un tour qui la valorise 1 250 milliards de dollars, en dessous des 1 400 milliards évoqués auparavant. OpenAI n'a pas commenté. La valorisation reste nettement supérieure aux 852 milliards de mars 2026.",
+      "category": "societes",
+      "kind": "rumeur",
+      "importance": 4,
+      "date": "2026-11-06",
+      "source": "GV Wire (Reuters)",
+      "url": "https://gvwire.com/2026/11/06/openai-secures-11-billion-funding-at-1-25-trillion-valuation-bloomberg-news-reports/",
+      "other_urls": [
+        "https://forklog.com/en/news/openai-raises-11-billion-at-1-25-trillion-valuation",
+        "https://x.com/i/trending/2118934885138407427"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "unverifiable",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la levée est commentée en parallèle de la révision à la baisse des attentes pour l'introduction en Bourse d'Anthropic.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118934885138407427",
+          "title": "La valorisation d'Anthropic lors de son introduction en bourse chute à 1 100 milliards de dollars dans un contexte de vente massive de titres technologiques.",
+          "description": "Suite à la chute de 6,4 % du Nasdaq 100, qui a effacé 2 300 milliards de dollars de capitalisation, les acheteurs potentiels s'intéressent désormais à Anthropic, dont la valorisation oscille désormais entre 1 100 et 1 300 milliards de dollars, avant le lancement de sa campagne marketing la semaine prochaine. Parallèlement, son concurrent OpenAI a levé 11 milliards de dollars, atteignant une valorisation de 1 250 milliards de dollars après avoir revu ses ambitions à la baisse, passant de 1 400 milliards à 1 250 milliards de dollars. Des investisseurs comme SoftBank et Sequoia sont à ses côtés. Les particuliers peuvent investir via la plateforme crypto Bitget, en misant seulement 100 dollars sur les tokens rANT, qui suivent la valeur des actions Anthropic – moyennant toutefois des frais, des risques d'allocation et sans droit de vote. Ces évolutions illustrent la croissance rapide des revenus d'Anthropic face à des coûts de calcul exorbitants et à un climat d'optimisme mitigé chez les investisseurs."
+        }
+      ],
+      "id": "S32"
+    },
+    {
+      "title": "Meta emprunte en dollars et en euros",
+      "summary": "Meta a présenté une émission de 15 milliards de dollars le 3 novembre, puis une première émission en euros le lendemain, pour un montant nominal de 9 milliards d’euros. Reuters, citant Bloomberg, rapporte 53 milliards d’euros d’ordres pour le volet européen. Les prospectus destinent les fonds aux besoins généraux de l’entreprise.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-04",
+      "source": "Meta, prospectus déposé auprès de la SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450754/d44678d424b5.htm",
+      "other_urls": [
+        "https://www.sec.gov/Archives/edgar/data/1326801/000119312526448015/d135326d424b5.htm",
+        "https://live.euronext.com/en/financial-news/meta-draws-record-orders-debut-euro-bond-sale-bloomberg-news-reports",
+        "https://x.com/i/trending/2117689410611269678"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117689410611269678",
+          "title": "Meta lève entre 20 et 25 milliards de dollars en obligations pour ses centres de données d'IA",
+          "description": "L'entreprise a émis pour environ 15 milliards de dollars d'obligations en dollars américains, à échéance de 5 à 30 ans, et jusqu'à € milliards de dollars en euros. La tranche en dollars a attiré 58 milliards de dollars de commandes, tandis que la tranche en euros a atteint un niveau record € 53 milliards de dollars. Ces fonds financent les investissements prévus par Meta pour 2026, estimés entre 135 et 145 milliards de dollars, principalement consacrés à l'infrastructure d'IA, malgré un flux de trésorerie disponible négatif et une dégradation de ses perspectives de crédit par S&amp;P. Cette opération s'inscrit dans le cadre de la forte hausse des emprunts des géants de la tech, avec plus de 60 milliards de dollars d'obligations récemment émises par des entreprises comme Microsoft et Alphabet, les investisseurs misant sur les futurs retours sur investissement de l'IA."
+        }
+      ],
+      "id": "S33"
+    },
+    {
+      "title": "Les valeurs liées à l’IA entraînent une chute du Nasdaq",
+      "summary": "Le 5 novembre, le Nasdaq Composite a perdu 5,52 % et Nvidia 9,26 %. Reuters rapporte que les fabricants de puces ont été particulièrement touchés par les craintes d’un durcissement de la réglementation de l’IA après les élections américaines de mi-mandat. Le Nasdaq a rebondi le lendemain et a tout de même signé une quatrième semaine consécutive de baisse.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 4,
+      "date": "2026-11-05",
+      "source": "Reuters",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/p-500-futures-steady-midterm-105838388.html?fr=sycsrp_catchall",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/nasdaq-futures-rise-after-steep-ai-selloff-as-chip-stocks-stabilize-5007026"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S34"
+    },
+    {
+      "title": "Anthropic aurait acheté 1,7 GW de générateurs à gaz pour 3,4 Md$",
+      "summary": "Selon le Financial Times, Anthropic a repris fin septembre des commandes de générateurs à gaz Caterpillar d'environ 1,7 GW, initialement passées par le fournisseur texan OnePWR Solutions, pour environ 3,4 milliards de dollars incluant l'ingénierie et l'installation. Ce serait le plus gros achat d'énergie connu d'un laboratoire d'IA. Anthropic n'a pas confirmé officiellement, et ni les lieux d'installation ni le calendrier de livraison ne sont connus.",
+      "category": "hardware",
+      "kind": "rumeur",
+      "importance": 3,
+      "date": "2026-11-08",
+      "source": "Techzine",
+      "url": "https://www.techzine.eu/news/infrastructure/145661/anthropic-buys-billions-in-gas-generators-for-data-centers/",
+      "other_urls": [
+        "https://runtimewire.com/article/anthropic-reportedly-buys-34b-gas-generators",
+        "https://x.com/i/trending/2119402226183520711"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "unverifiable",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X compare l'opération aux achats de turbines de SpaceXAI et y voit des labos qui s'affranchissent du réseau électrique.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2119402226183520711",
+          "title": "Anthropic achète pour 3,4 milliards de dollars de générateurs à gaz pour ses centres de données d'IA",
+          "description": "Fin septembre, la société a conclu un accord de 3,4 milliards de dollars pour l'acquisition de générateurs à gaz Caterpillar, reprenant ainsi des commandes du fournisseur OnePWR Solutions afin de sécuriser sa capacité de production face à la forte demande d'électricité. Cet achat, le plus important jamais réalisé par un laboratoire d'IA, illustre comment des entreprises comme Anthropic s'affranchissent des sources d'énergie traditionnelles, à l'instar de l'acquisition de turbines par SpaceXAI pour 2 milliards de dollars. Cette initiative intervient alors qu'Anthropic envisage une introduction en bourse, avec une valorisation estimée entre 1 100 et 1 300 milliards de dollars, tout en devant faire face à la hausse des coûts liés aux avancées en IA et à des engagements à long terme s'élevant à près de 900 milliards de dollars d'ici 2045."
+        }
+      ],
+      "id": "S35"
+    },
+    {
+      "title": "AMD : le data center double et MI455X part en volume",
+      "summary": "AMD a publié un chiffre d'affaires trimestriel record de 13,38 milliards de dollars (+45 %), dont 8,5 milliards pour le data center (+97 %), porté par les EPYC et les GPU Instinct MI450. Les MI455X sont expédiés en volume et Anthropic, Meta, Microsoft, OpenAI et Oracle ont mis en service leurs premiers racks Helios. AMD prévoit environ 17 milliards de dollars au quatrième trimestre et dit que la demande dépasse l'offre.",
+      "category": "hardware",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-03",
+      "source": "Constellation Research",
+      "url": "https://www.constellationr.com/insights/news/amd-q3-shines-data-center-revenue-nearly-doubles",
+      "other_urls": [
+        "https://www.guru3d.com/story/amd-reports-record-billion-revenue-for-q3-2026/",
+        "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "unverifiable",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S36"
+    },
+    {
+      "title": "STMicroelectronics combine contrôle industriel et IA embarquée",
+      "summary": "STMicroelectronics a présenté la famille STM32H7P, qui associe un cœur Arm Cortex‑M7 à 520 MHz, un accélérateur neuronal Neural‑ART et un processeur matériel de traitement du signal. Le fabricant cible les applications industrielles où l’analyse locale des données capteurs doit cohabiter avec le contrôle en temps réel.",
+      "category": "hardware",
+      "kind": "annonce",
+      "importance": 3,
+      "date": "2026-11-04",
+      "source": "STMicroelectronics",
+      "url": "https://newsroom.st.com/media-center/press-item.html/stmicroelectronics-stm32h7p-mcus-embed-digital-signal-processing-edge-ai-and-real-time-control-for-demanding-industrial-applications-n4798.html",
+      "other_urls": [
+        "https://www.st.com/resource/en/datasheet/stm32h7p4ii.pdf#page=20"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S37"
+    },
+    {
+      "title": "ChatGPT et Codex partageront un même quota dès décembre",
+      "summary": "OpenAI a annoncé qu'à partir de décembre, les forfaits Plus, Pro et Business puiseront dans une seule allocation, mesurée en tokens, pour ChatGPT et Codex ; les discussions en mode Instant restent exemptées. L'utilisation restante sera visible dans les paramètres, et OpenAI estime que la plupart des abonnés n'atteindront pas leur limite plus souvent. Les plafonds chiffrés ne sont pas publiés, et les comptes Free, Go, Enterprise et Edu ne sont pas concernés pour l'instant.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "importance": 3,
+      "date": "2026-11-02",
+      "source": "TechRepublic",
+      "url": "https://www.techrepublic.com/article/news-chatgpt-codex-shared-usage-limits/",
+      "other_urls": [
+        "https://x.com/i/trending/2117194072230166887",
+        "https://x.com/i/trending/2117318855467123160",
+        "https://x.com/i/trending/2118113412031070443"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Trois tendances X relaient la déception de développeurs qui regrettent la fin des quotas généreux et évoquent un passage à Claude Code ou à l'API.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117194072230166887",
+          "title": "OpenAI fusionne les limites d'utilisation de ChatGPT et de Codex dans un pool partagé",
+          "description": "À partir de décembre, les forfaits Plus, Pro et Business partageront un seul et même pool de jetons pour les conversations avancées ChatGPT et le codage Codex. Les tâches plus complexes consommeront ce pool plus rapidement, tandis que les conversations instantanées resteront exemptées. OpenAI prévoit que la plupart des utilisateurs ne constateront que peu de changements dans la fréquence de réinitialisation, et les détails d'utilisation combinés seront disponibles dans les paramètres. Cependant, nombreux sont ceux qui déplorent la fin de la liberté d'utilisation et l'obligation d'optimiser leur utilisation. Cette mise à jour s'accompagne de nouvelles limites d'appareils pour les comptes payants, bloquant les connexions supplémentaires sur un même matériel, ce qui incite certains développeurs à envisager des alternatives ou des solutions de contournement via l'API."
+        },
+        {
+          "url": "https://x.com/i/trending/2117318855467123160",
+          "title": "OpenAI fusionne ChatGPT et Codex Limits à compter de décembre",
+          "description": "OpenAI fusionne les limites d'utilisation de ChatGPT et Codex en décembre, en puisant dans un seul pool de jetons pour les abonnements Plus, Pro et Business, tout en maintenant l'exemption pour la messagerie instantanée. L'entreprise affirme que la plupart des utilisateurs ne réinitialiseront pas leurs jetons plus fréquemment, mais les développeurs ressentent la perte des généreux quotas initiaux, certains se tournant vers Claude Code pour une meilleure efficacité sur des tâches telles que la conversion de Figma en code. Les comparaisons montrent que les solutions concurrentes réalisent les tâches plus rapidement et avec un quota inférieur, ce qui alimente les discussions sur les alternatives open source à mesure que le codage automatisé se généralise."
+        },
+        {
+          "url": "https://x.com/i/trending/2118113412031070443",
+          "title": "OpenAI fixe des limites d'utilisation partagée pour les abonnements payants de ChatGPT",
+          "description": "À compter de décembre, les forfaits Plus, Pro et Business d'OpenAI partageront un seul quota d'utilisation basé sur des jetons pour ChatGPT et Codex, mettant ainsi fin aux plafonds distincts tout en maintenant l'exemption pour la messagerie instantanée. Des utilisateurs comme Mark Valorian regrettent l'ancien système « à volonté » et sans limites, qui laisse désormais place à des compteurs et des délais de réinitialisation, certains invoquant des impératifs de revenus ou une surutilisation. OpenAI affirme que la plupart des utilisateurs n'attendront pas plus longtemps les réinitialisations et propose des paramètres de suivi, tandis que les développeurs expérimentés s'inquiètent des répercussions sur leur flux de travail et que d'autres y voient une adéquation avec les coûts réels."
+        }
+      ],
+      "id": "S38"
+    },
+    {
+      "title": "Claude se connecte aux comptes bancaires en lecture seule",
+      "summary": "Anthropic lance en bêta aux États-Unis une fonction Finances personnelles pour les abonnés payants de Claude. Via Plaid, l'utilisateur relie ses comptes bancaires et cartes ; Claude lit soldes et transactions pour répondre en langage courant et produire tableaux et graphiques. L'accès est en lecture seule, sans virement ni conseil en investissement, et l'entreprise dit ne pas entraîner ses modèles sur ces conversations.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-05",
+      "source": "9to5Mac",
+      "url": "https://9to5mac.com/2026/11/05/anthropic-upgrades-claude-with-new-personal-finance-feature/",
+      "other_urls": [
+        "https://thenextweb.com/news/anthropic-claude-personal-finance-plaid-read-only-beta",
+        "https://x.com/i/trending/2118406567187947755"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, les utilisateurs saluent la simplicité mais s'inquiètent de la confidentialité et regrettent que la fonction soit réservée aux États-Unis.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118406567187947755",
+          "title": "Anthropic lance une fonctionnalité de finances personnelles dans Claude pour les utilisateurs américains",
+          "description": "La fonctionnalité Finances personnelles permet aux utilisateurs américains des forfaits Pro, Max et Ultra de connecter leurs comptes bancaires et de cartes de crédit via Plaid pour un accès en lecture seule. Claude extrait les soldes, les transactions et les catégories de dépenses pour répondre à des questions simples, comme les récapitulatifs mensuels ou le montant d'argent restant après le paiement des factures, avec des graphiques à l'appui ; aucun transfert de fonds ni conseil n'est fourni. Les utilisateurs apprécient la simplicité d'utilisation, mais expriment des inquiétudes quant à la confidentialité et leur frustration face au déploiement limité aux États-Unis. Anthropic, quant à elle, insiste sur l'absence d'apprentissage des données et la facilité de déconnexion. Cette fonctionnalité s'inscrit dans la tendance de l'IA à proposer des outils personnels utiles, à l'instar des mises à jour de ChatGPT."
+        }
+      ],
+      "id": "S39"
+    },
+    {
+      "title": "DeepSeek détaille son prototype d’agent de programmation",
+      "summary": "L’équipe DeepSeek Harness a décrit un prototype qui répartit les demandes de programmation entre des sessions isolées et surveille leur avancement. Dans un essai interne de 20 demandes mêlées à des messages sans rapport, le temps maximal d’exécution est passé de 29,5 à 15,7 minutes face à une session unique. Le dépôt est publié sous licence MIT comme code de recherche.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-01",
+      "source": "DeepSeek AI",
+      "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
+      "other_urls": [
+        "https://agentgid.com/guides/deepseek-harness-super-agent-design-checked/",
+        "https://x.com/i/trending/2116731970004591075"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur la coordination de plusieurs agents et sur la gestion de leurs identifiants.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2116731970004591075",
+          "title": "DeepSeek dévoile un prototype de super-agent pour la programmation autonome",
+          "description": "Le superagent dsh open source s'exécute sur DeepSeek Harness avec une architecture à deux couches : un routeur filtre les conversations et les délègue à des sessions de travail isolées, tandis qu'un système de surveillance en contrôle l'avancement. Lors de tests avec des flux de données bruités et 20 requêtes, il a permis de réduire considérablement le temps d'exécution maximal, passant de 29,5 minutes à 15,7 minutes par rapport aux configurations à session unique. Les développeurs le considèrent comme un modèle pour la création d'équipes d'agents fiables, malgré la persistance de problèmes de sécurité tels que la gestion des identifiants ; il est disponible sous licence MIT en tant que code de recherche."
+        }
+      ],
+      "id": "S40"
+    },
+    {
+      "title": "Les abonnés de Grok Bot signalent des quotas épuisés plus tôt",
+      "summary": "Des abonnés ont signalé avoir épuisé leur quota hebdomadaire de Grok Bot avant la réinitialisation prévue. Elon Musk a expliqué le 1er novembre que les coûts d’exploitation du service étaient trop élevés au regard de ses revenus. TechCrunch n’a obtenu aucun nouveau barème de quotas.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-01",
+      "source": "Elon Musk sur X",
+      "url": "https://x.com/elonmusk/status/2116992258520064397",
+      "other_urls": [
+        "https://techcrunch.com/2026/11/02/elon-musk-throttles-grok-bot-limits-due-to-unsustainably-high-costs/",
+        "https://x.com/i/trending/2117120138956984515",
+        "https://x.com/i/trending/2118976857760559194"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des abonnés rapportent avoir atteint leur plafond en avance et demandent des précisions sur les quotas.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117120138956984515",
+          "title": "Elon Musk dénonce les coûts élevés alors que Grok Bot atteint ses limites d'utilisation.",
+          "description": "Les nouvelles fonctionnalités de Grok Bot — comme appeler des médecins, gérer les assurances, réserver des voyages et coordonner les tâches d'équipe — ont attiré 800 000 utilisateurs payants hebdomadaires début octobre, soit plus du double en un mois. Elon Musk a constaté le 1er novembre que les coûts de service augmentaient plus vite que les revenus, ce qui a incité SpaceXAI à restreindre les quotas d'utilisation pour les abonnés Premium (30 $/mois), Super (100 $) et Ultra (200 $), certains ayant atteint leurs limites hebdomadaires prématurément pendant la période d'Halloween. Musk recommande de considérer le bot comme un employé hautement compétent pour les tâches ambitieuses, même si certains utilisateurs des formules les plus chères résilient leur abonnement en raison de changements brusques, illustrant ainsi la tension entre l'utilité et les besoins en puissance de calcul."
+        },
+        {
+          "url": "https://x.com/i/trending/2118976857760559194",
+          "title": "Grok Bot transforme les flux de travail malgré les limites d'utilisation et les problèmes techniques",
+          "description": "Grok Bot, la plateforme bêta de SpaceXAI pour agents d'IA persistants, permet aux développeurs, fondateurs et traders d'automatiser le codage, les tests, le trading et bien plus encore sur des serveurs cloud fonctionnant 24h/24 et 7j/7. Brian Armstrong, PDG de Coinbase, a vanté les mérites de son système à base de plusieurs bots, qui réduit la charge mentale grâce à l'apprentissage progressif de ses préférences. Parallèlement, des utilisateurs avancés ont créé des sites et des terminaux de trading générateurs de revenus, transformant de petits investissements en 11 000 $ du jour au lendemain. Face à cette forte demande, les limites d'utilisation hebdomadaires ont rapidement atteint 100 %, entraînant des ralentissements ponctuels. SpaceXAI propose donc une option de réinitialisation pour un accès supplémentaire, en échange de données d'utilisation."
+        }
+      ],
+      "id": "S41"
+    },
+    {
+      "title": "L’API de Claude conserve les fils de conversation côté serveur",
+      "summary": "Anthropic a ouvert en bêta les fils de conversation dans son API Messages. Le serveur conserve l’historique, ce qui évite au client de le renvoyer en entier à chaque appel et, selon Anthropic, réduit le délai avant le premier jeton sur les longues conversations et les boucles d’agents.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-02",
+      "source": "Anthropic",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "other_urls": [
+        "https://platform.claude.com/docs/en/build-with-claude/message-threads"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S42"
+    },
+    {
+      "title": "Claude peut consulter des comptes bancaires américains",
+      "summary": "Anthropic a lancé en bêta une fonction de finances personnelles qui connecte des comptes bancaires et des cartes via Plaid. Claude peut analyser les soldes et les transactions en lecture seule, sans effectuer de virements. Anthropic indique que les conversations dans cet espace sont exclues de l’entraînement des modèles.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-05",
+      "source": "Anthropic",
+      "url": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+      "other_urls": [
+        "https://x.com/i/trending/2118406567187947755"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions portent sur la confidentialité des données bancaires et sur la disponibilité limitée aux États-Unis.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118406567187947755",
+          "title": "Anthropic lance une fonctionnalité de finances personnelles dans Claude pour les utilisateurs américains",
+          "description": "La fonctionnalité Finances personnelles permet aux utilisateurs américains des forfaits Pro, Max et Ultra de connecter leurs comptes bancaires et de cartes de crédit via Plaid pour un accès en lecture seule. Claude extrait les soldes, les transactions et les catégories de dépenses pour répondre à des questions simples, comme les récapitulatifs mensuels ou le montant d'argent restant après le paiement des factures, avec des graphiques à l'appui ; aucun transfert de fonds ni conseil n'est fourni. Les utilisateurs apprécient la simplicité d'utilisation, mais expriment des inquiétudes quant à la confidentialité et leur frustration face au déploiement limité aux États-Unis. Anthropic, quant à elle, insiste sur l'absence d'apprentissage des données et la facilité de déconnexion. Cette fonctionnalité s'inscrit dans la tendance de l'IA à proposer des outils personnels utiles, à l'instar des mises à jour de ChatGPT."
+        }
+      ],
+      "id": "S43"
+    },
+    {
+      "title": "Meta ajoute des espaces personnalisables à Muse",
+      "summary": "Meta a déployé les Espaces dans les marchés où Muse est disponible. L’utilisateur peut décrire un tableau de suivi, un outil de préparation de voyage ou une autre interface pour que Muse la crée. Les espaces peuvent se mettre à jour en arrière-plan à partir des applications connectées.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-06",
+      "source": "Meta",
+      "url": "https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/",
+      "other_urls": [
+        "https://x.com/i/trending/2118773898007199973"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les démonstrations relayées montrent des outils personnels créés sur mesure, dont des tableaux de suivi.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118773898007199973",
+          "title": "Meta améliore l'IA de Muse avec des espaces personnalisés et une mémoire plus intelligente",
+          "description": "Meta a déployé de nouveaux « Espaces » dans son application Muse AI, permettant aux utilisateurs de créer des outils personnalisés tels que des jeux, des trackers et des tableaux de bord à partir de descriptions simples. Zuckerberg a partagé ses expériences, notamment un barbecue virtuel avec suivi des ingrédients et un moniteur de croissance pour chien. Grâce à des modèles améliorés intégrant la Mémoire Active et la Concentration Active, Muse est 2,4 fois moins susceptible d'oublier des détails importants et 67 % plus performante pour les tâches quotidiennes. Ces fonctionnalités sont désormais disponibles pour tous les utilisateurs, renforçant la personnalisation et l'assistance axée sur les objectifs."
+        }
+      ],
+      "id": "S44"
+    },
+    {
+      "title": "Le brésilien Maritaca lance son modèle S5",
+      "summary": "Maritaca AI a rendu S5 disponible dans son assistant et par API pour la recherche web, l’analyse de documents et la production de fichiers. Le laboratoire brésilien facture 0,50 réal par million de jetons d’entrée et 2,50 réaux par million de jetons de sortie.",
+      "category": "modeles",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-03",
+      "source": "Maritaca AI",
+      "url": "https://www.maritaca.ai/en/blog/S5/",
+      "other_urls": [],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S45"
+    },
+    {
+      "title": "GDPx : les meilleurs modèles ne réussissent que 12 % de tâches d'experts",
+      "summary": "SemiAnalysis a publié GDPx, un benchmark de 206 tâches agentiques réparties en 11 domaines à forte valeur (conception de puces, finance, cybersécurité, biologie…). Claude Opus 5.5 arrive en tête avec 12 % (51,41 $ par tâche), devant Gemini 4 Carbon (10,9 %, environ un tiers du coût) et GPT-6 Astra (9,6 %). Les classificateurs de sécurité de certains modèles pèsent sur les scores en cybersécurité et en biologie ; sans ces domaines, GPT-6 Astra devance légèrement Opus 5.5.",
+      "category": "recherche",
+      "kind": "analyse",
+      "importance": 3,
+      "date": "2026-11-02",
+      "source": "OfficeChai",
+      "url": "https://officechai.com/ai/claude-opus-5-5-tops-semi-analysis-gdpx-benchmark-gemini-4-carbon-placed-second/",
+      "other_urls": [
+        "https://newsletter.semianalysis.com/i/223102484/our-methodology-for-gdpx",
+        "https://x.com/i/trending/2117085754379682287"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, les faibles scores sont lus comme la preuve que les modèles de pointe restent loin d'une performance d'expert fiable.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117085754379682287",
+          "title": "Le benchmark GDPx révèle les limites de l'IA pour les tâches d'experts, avec un score maximal de 12 %.",
+          "description": "SemiAnalysis a lancé GDPx, un projet de test d'agents d'IA sur 206 tâches complexes réparties dans 11 domaines à forte valeur ajoutée, tels que la conception de puces, la finance et la cybersécurité. Claude Opus 5.5 d'Anthropic arrive en tête avec 12 %, suivi de près par Gemini 4 Carbon de Google (10,9 %), offrant une meilleure rentabilité. Ces résultats révèlent des écarts importants en matière de performances d'experts fiables. Les faibles scores obtenus soulignent les difficultés rencontrées par les IA de pointe face à des défis professionnels complexes, tandis que les mesures de sécurité intégrées à certains modèles limitent encore davantage les résultats dans les domaines sensibles."
+        }
+      ],
+      "id": "S46"
+    },
+    {
+      "title": "Anthropic détaille le « dreaming » pour la mémoire des agents",
+      "summary": "Un billet d'ingénierie d'Anthropic décrit une hiérarchie de mémoire pour agents (transcriptions, notes, wikis, contexte injecté) et le « dreaming », un processus hors ligne où Claude relit ses sessions pour corriger et réorganiser ses notes. Sur un corpus d'environ 350 000 documents, le score du wiki seul passe de 13 % à 48 % entre 2 et 128 sessions, et la combinaison wiki plus recherche atteint 61 % contre 53 % pour la recherche seule. Anthropic note les limites : coût de calcul, wikis parfois plus gros que la source, risque de propager des erreurs.",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-06",
+      "source": "Anthropic",
+      "url": "https://anthropic.com/engineering/components-of-agent-memory",
+      "other_urls": [
+        "https://interestingengineering.com/ai-robotics/anthropic-claude-dreaming-memory-research",
+        "https://x.com/i/trending/2119142817997996106"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, les résultats du dreaming circulent avec des conseils de développeurs pour mieux structurer la mémoire et les outils des agents de code.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2119142817997996106",
+          "title": "Des développeurs partagent des astuces pour optimiser les agents de code Claude grâce à la mémoire et aux outils.",
+          "description": "Les recherches d'Anthropic montrent que les agents Claude s'améliorent considérablement grâce au « rêve », un processus hors ligne qui corrige les notes, fusionne les doublons et crée des wikis structurés à partir des sessions précédentes. Lors de tests menés sur 350 000 documents, la précision est passée de 13 % à 48 % après les cycles de « rêve », et a atteint 61 % avec l'ajout d'une fonction de recherche, tout en utilisant moins de jetons. Les conseils de la communauté mettent en avant 15 commandes telles que `/goal` pour se concentrer et `/batch` pour le travail en parallèle, ainsi que l'« ingénierie des ressources » avec des outils comme LangGraph et la délégation de modèles permettant de réduire les coûts, de Haiku à Opus."
+        }
+      ],
+      "id": "S47"
+    },
+    {
+      "title": "Panasonic ajoute le toucher à un modèle de manipulation robotique",
+      "summary": "Panasonic et ses partenaires ont présenté T‑Rex, un système qui combine vision, langage et données tactiles pour ajuster les gestes d’un robot à deux bras. Sur 12 tâches physiques impliquant notamment des objets souples et un contrôle fin de la force, l’équipe rapporte un taux de réussite moyen de 65 %, soit 30 points de plus que les méthodes de comparaison.",
+      "category": "recherche",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-05",
+      "source": "Panasonic",
+      "url": "https://news.panasonic.com/global/press/en261105-2",
+      "other_urls": [],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S48"
+    },
+    {
+      "title": "Le New York Times et trois quotidiens attaquent Brave",
+      "summary": "Le New York Times, le Daily News, le Chicago Tribune et l'Orlando Sentinel poursuivent Brave Software devant un tribunal fédéral de Manhattan. Ils l'accusent d'aspirer leurs articles, y compris payants, pour alimenter son assistant et revendre l'accès via son API à des sociétés d'IA, à partir d'un index de plus de 30 milliards de pages. Ils visent aussi le contournement de paywalls et le blocage de publicités ; Brave n'a pas commenté.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-02",
+      "source": "Siècle Digital",
+      "url": "https://siecledigital.fr/2026/11/03/le-new-york-times-poursuit-brave-pour-avoir-utilise-ses-articles-sans-autorisation/",
+      "other_urls": [
+        "https://thenextweb.com/news/nyt-newspapers-sue-brave-ai-scraping",
+        "https://ppc.land/new-york-times-and-three-papers-sue-brave-over-ai-answers-and-ad-blocking/"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S49"
+    },
+    {
+      "title": "Au Brésil, la justice interdit à Meta d'entraîner son IA sur la presse",
+      "summary": "Un juge de São Paulo a ordonné à titre provisoire, sans entendre Meta, la suspension de la clause de ses nouvelles conditions qui obligeait les médias à céder gratuitement leurs contenus, notamment pour l'IA. La décision protège les membres de trois associations de presse (ANJ, Abert, Aner), qui la présentent comme une première mondiale. Selon l'AFP, Meta s'expose à une astreinte d'un million de réais par jour ; les conditions contestées devaient entrer en vigueur le 20 novembre.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-03",
+      "source": "Techniques de l'Ingénieur (AFP)",
+      "url": "https://www.techniques-ingenieur.fr/actualite/breves-afp/la-justice-bresilienne-interdit-a-meta-dutiliser-des-contenus-de-presse-pour-entrainer-son-ia-decision-165606/",
+      "other_urls": [
+        "https://rsf.org/en/courts-brazil-and-norway-block-meta-s-bid-exploit-news-content-without-permission",
+        "https://www.riotimesonline.com/brazil-court-bars-meta-training-ai-news-content-2026/"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S50"
+    },
+    {
+      "title": "L'Allemagne se fixe la feuille de route « KI-Nation 2030 »",
+      "summary": "Présentée au Digital-Gipfel, la feuille de route du gouvernement allemand compte 18 mesures dans six domaines, sous l'égide du ministre du Numérique Karsten Wildberger. Objectifs 2030 : 80 % des grandes entreprises et 55 % des PME utilisant l'IA, au moins 90 % des administrations fédérales avec une application en production, capacité de data centers IA multipliée par quatre par rapport à 2025 et au moins une gigafactory IA européenne en Allemagne. Le plan prévoit aussi un institut de sécurité de l'IA ; aucun budget n'est détaillé.",
+      "category": "regulation",
+      "kind": "annonce",
+      "importance": 3,
+      "date": "2026-11-05",
+      "source": "CIO.de",
+      "url": "https://www.cio.de/article/4244636/digital-gipfel-2026-kanzler-merz-blaest-zur-ki-offensive.html",
+      "other_urls": [
+        "https://www.boersen-zeitung.de/konjunktur-politik/deutschland-soll-bis-2030-ki-nation-werden",
+        "https://borncity.com/news/ki-strategie-der-bundesregierung-18-massnahmen-sollen-deutschland-voranbringen/"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S51"
+    },
+    {
+      "title": "L’Allemagne publie sa feuille de route IA pour 2030",
+      "summary": "Le gouvernement fédéral allemand a présenté au sommet du numérique de Berlin une feuille de route qui fixe 18 mesures et des objectifs pour 2030. Le texte prévoit notamment de renforcer l’institut allemand de sécurité de l’IA, de mutualiser certains achats européens de modèles avancés et d’accueillir au moins une gigafactory d’IA.",
+      "category": "regulation",
+      "kind": "annonce",
+      "importance": 3,
+      "date": "2026-11-02",
+      "source": "Ministère fédéral allemand du Numérique",
+      "url": "https://bmds.bund.de/aktuelles/pressemitteilungen/detail/bundesregierung-formuliert-zielbild-fuer-ki-nation-deutschland-2030",
+      "other_urls": [
+        "https://www.bundesregierung.de/breg-fr/actualites/sommet-sur-le-num%C3%A9rique-2026-2459586"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S52"
+    },
+    {
+      "title": "Meta emprunte 15 Md$ et 9 Md€ pour ses data centers IA",
+      "summary": "Meta a levé 15 milliards de dollars d'obligations en cinq tranches sur le marché américain, puis 9 milliards d'euros lors de sa toute première émission en euros, en six tranches d'environ 4 à 38 ans. L'opération en euros a attiré un carnet d'ordres record de 53 milliards d'euros. Les fonds accompagnent un budget d'investissement 2026 de 135 à 145 milliards de dollars, tourné vers l'infrastructure IA, alors que le flux de trésorerie disponible de Meta était négatif au troisième trimestre.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-04",
+      "source": "Dealroom",
+      "url": "https://dealroom.co/news/169723-meta-raises-9b-in-debut-euro-bond-sale-to-fund-ai-buildout/",
+      "other_urls": [
+        "https://x.com/i/trending/2117689410611269678"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X replace l'opération dans la vague d'emprunts des géants de la tech pour financer l'IA, malgré une dégradation de perspective de crédit.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117689410611269678",
+          "title": "Meta lève entre 20 et 25 milliards de dollars en obligations pour ses centres de données d'IA",
+          "description": "L'entreprise a émis pour environ 15 milliards de dollars d'obligations en dollars américains, à échéance de 5 à 30 ans, et jusqu'à € milliards de dollars en euros. La tranche en dollars a attiré 58 milliards de dollars de commandes, tandis que la tranche en euros a atteint un niveau record € 53 milliards de dollars. Ces fonds financent les investissements prévus par Meta pour 2026, estimés entre 135 et 145 milliards de dollars, principalement consacrés à l'infrastructure d'IA, malgré un flux de trésorerie disponible négatif et une dégradation de ses perspectives de crédit par S&amp;P. Cette opération s'inscrit dans le cadre de la forte hausse des emprunts des géants de la tech, avec plus de 60 milliards de dollars d'obligations récemment émises par des entreprises comme Microsoft et Alphabet, les investisseurs misant sur les futurs retours sur investissement de l'IA."
+        }
+      ],
+      "id": "S53"
+    },
+    {
+      "title": "Cat Wu annonce son départ de l’équipe Claude Code",
+      "summary": "Cat Wu, responsable produit de Claude Code chez Anthropic, a annoncé son départ le 3 novembre. Elle a décrit l’évolution de l’outil depuis ses débuts en interne, lorsque les validations étaient largement manuelles, jusqu’à son utilisation pour des migrations de code et le développement de produits.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-03",
+      "source": "Cat Wu sur X",
+      "url": "https://x.com/_catwu/status/2117731934340337676",
+      "other_urls": [
+        "https://fourweekmba.com/ai-3-of-anthropics-4-named-exits-in-60-days-were-claude-code/",
+        "https://x.com/i/trending/2117771039673376780"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le départ de Cat Wu est rapproché de ceux de deux autres membres de l’équipe Claude Code annoncés fin octobre.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117771039673376780",
+          "title": "Des départs importants affectent l'équipe Claude Code d'Anthropic avant son introduction en bourse.",
+          "description": "Cat Wu, responsable produit, a quitté Anthropic après plus d'un an passé à développer Claude Code, suite aux récents départs d'Anthony Morris et de Thariq Shihipar, membres de la même équipe. Elle a souligné l'évolution de l'outil : initialement doté d'approbations manuelles il y a deux ans, il gère désormais par défaut les migrations de code importantes de manière autonome. Ces départs interviennent alors qu'Anthropic se prépare à son introduction en bourse au Nasdaq sous le symbole ANT, après avoir annoncé un chiffre d'affaires de 17 milliards de dollars au troisième trimestre, soit une hausse de plus de 1 100 % sur un an, malgré d'importantes pertes liées à des charges de valorisation."
+        }
+      ],
+      "id": "S54"
+    },
+    {
+      "title": "Musk juge les coûts de Grok Bot insoutenables et resserre les quotas",
+      "summary": "Après des plaintes d'abonnés ayant épuisé leurs crédits hebdomadaires en quelques jours, Elon Musk a reconnu le 1er novembre que le coût de service de l'agent Grok Bot était trop élevé par rapport aux revenus, ce qui justifie le resserrement des limites. Le service, sans offre gratuite, revendiquait 800 000 utilisateurs payants hebdomadaires en octobre. Ni les nouveaux plafonds ni les coûts réels n'ont été chiffrés.",
+      "category": "usages",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-01",
+      "source": "TechRepublic",
+      "url": "https://www.techrepublic.com/article/news-spacex-grok-bot-usage-limits-ai-costs/",
+      "other_urls": [
+        "https://betanews.com/article/grok-bot-usage-limits/",
+        "https://x.com/i/trending/2117120138956984515",
+        "https://x.com/i/trending/2118976857760559194"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, des abonnés des formules chères disent résilier après ces changements brusques, tandis que d'autres vantent leurs automatisations malgré les quotas.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117120138956984515",
+          "title": "Elon Musk dénonce les coûts élevés alors que Grok Bot atteint ses limites d'utilisation.",
+          "description": "Les nouvelles fonctionnalités de Grok Bot — comme appeler des médecins, gérer les assurances, réserver des voyages et coordonner les tâches d'équipe — ont attiré 800 000 utilisateurs payants hebdomadaires début octobre, soit plus du double en un mois. Elon Musk a constaté le 1er novembre que les coûts de service augmentaient plus vite que les revenus, ce qui a incité SpaceXAI à restreindre les quotas d'utilisation pour les abonnés Premium (30 $/mois), Super (100 $) et Ultra (200 $), certains ayant atteint leurs limites hebdomadaires prématurément pendant la période d'Halloween. Musk recommande de considérer le bot comme un employé hautement compétent pour les tâches ambitieuses, même si certains utilisateurs des formules les plus chères résilient leur abonnement en raison de changements brusques, illustrant ainsi la tension entre l'utilité et les besoins en puissance de calcul."
+        },
+        {
+          "url": "https://x.com/i/trending/2118976857760559194",
+          "title": "Grok Bot transforme les flux de travail malgré les limites d'utilisation et les problèmes techniques",
+          "description": "Grok Bot, la plateforme bêta de SpaceXAI pour agents d'IA persistants, permet aux développeurs, fondateurs et traders d'automatiser le codage, les tests, le trading et bien plus encore sur des serveurs cloud fonctionnant 24h/24 et 7j/7. Brian Armstrong, PDG de Coinbase, a vanté les mérites de son système à base de plusieurs bots, qui réduit la charge mentale grâce à l'apprentissage progressif de ses préférences. Parallèlement, des utilisateurs avancés ont créé des sites et des terminaux de trading générateurs de revenus, transformant de petits investissements en 11 000 $ du jour au lendemain. Face à cette forte demande, les limites d'utilisation hebdomadaires ont rapidement atteint 100 %, entraînant des ralentissements ponctuels. SpaceXAI propose donc une option de réinitialisation pour un accès supplémentaire, en échange de données d'utilisation."
+        }
+      ],
+      "id": "S55"
+    },
+    {
+      "title": "OpenAI teste Codex sur des tâches de CAO et de simulation",
+      "summary": "OpenAI a présenté des essais qui transforment des scans 3D en modèles de CAO modifiables pour Chip Ganassi Racing et assistent des travaux de simulation automobile chez Mazda. Les ingénieurs partenaires vérifient les résultats avant de les utiliser. En interne, OpenAI indique que ses équipes matérielles consomment 23 fois plus de jetons qu’en février.",
+      "category": "usages",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-03",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/accelerating-engineering-for-the-physical-world/",
+      "other_urls": [
+        "https://x.com/i/trending/2117540022039552439"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117540022039552439",
+          "title": "OpenAI fait progresser l'IA dans la conception matérielle et l'innovation des modèles",
+          "description": "Les logiciels ChatGPT et Codex d'OpenAI accélèrent désormais la conception mécanique, l'ingénierie électrique et les simulations, leur utilisation ayant été multipliée par 23 depuis février. OpenAI collabore avec Chip Ganassi Racing sur les fichiers CAO issus de scans 3D et avec Mazda sur les simulations de véhicules, tandis que des chercheurs explorent la programmation spatiale des poids pour modifier directement les poids des réseaux neuronaux et ainsi optimiser considérablement les performances. Des projets comme « Le GPT Fat » et « ChatBLT », développés par l'ingénieur Tibo, laissent entrevoir un puissant GPT-6.2 Astra, tandis que Sam Altman rappelle que l'humain doit rester maître de l'avenir de l'IA. ChatGPT Voice permet également de gérer ses finances personnelles grâce à des liens sécurisés vers des comptes et à une conversation naturelle."
+        }
+      ],
+      "id": "S56"
+    },
+    {
+      "title": "La Corée du Sud déploie Solar Pro 4 dans son administration",
+      "summary": "Upstage a mis son modèle Solar Pro 4 à disposition des agents publics sur le réseau administratif fermé de la Corée du Sud. Le service passe par la plateforme FabriX de Samsung SDS et vise notamment l’examen de règlements locaux, la rédaction de réponses aux citoyens et la synthèse de documents de politique publique.",
+      "category": "usages",
+      "kind": "fait",
+      "importance": 3,
+      "date": "2026-11-03",
+      "source": "The Korea Times",
+      "url": "https://www.koreatimes.co.kr/business/companies/20261103/upstages-solar-pro-4-becomes-available-to-civil-servants-on-govt-network",
+      "other_urls": [],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S57"
+    },
+    {
+      "title": "Qualcomm mise sur le data center malgré la chute des smartphones",
+      "summary": "Qualcomm a publié un chiffre d'affaires trimestriel ajusté de 10,44 milliards de dollars (−7 %), avec des puces smartphones en recul de 26 %. Ses premières puces d'accélération sur mesure sont expédiées depuis octobre, un accord pluriannuel avec AWS porte sur l'inférence et la connectivité optique, et l'objectif de 5 milliards de dollars de revenus data center pour l'exercice 2027 est maintenu. Les investissements data center pèseront environ 3 points sur la marge de la division puces.",
+      "category": "hardware",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-04",
+      "source": "Futurum Group",
+      "url": "https://futurumgroup.com/?p=97676",
+      "other_urls": [
+        "https://247wallst.com/cards/qualcomm-q4-2026-earnings-qcom-01m6m67fxp4qedjn9kyp03209w"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S58"
+    },
+    {
+      "title": "Meta ajoute les mini-applications « Spaces » à son agent Muse",
+      "summary": "Meta a déployé Spaces dans Muse : l'utilisateur décrit un besoin et l'agent crée une mini-application persistante (suivi de colis, journal familial, tableau de bord) rangée dans la barre latérale et mise à jour en arrière-plan. Mark Zuckerberg dit avoir créé un Space qui pilote en Bluetooth les évents de son fumoir. Meta étend aussi Active Memory et Active Focus à tous les utilisateurs de Muse et Meta AI, et revendique une amélioration de 67 % sur les tâches quotidiennes avec imprévus.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-06",
+      "source": "Social Media Today",
+      "url": "https://socialmediatoday.com/news/meta-adds-mini-app-creation-option-to-muse/874070",
+      "other_urls": [
+        "https://digitaltrends.com/phones/metas-now-lets-you-build-custom-mini-app-experiences-in-the-muse-app",
+        "https://x.com/i/trending/2118773898007199973"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "unverifiable",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X reprend les exemples de Spaces partagés par Mark Zuckerberg et les gains de mémoire annoncés.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118773898007199973",
+          "title": "Meta améliore l'IA de Muse avec des espaces personnalisés et une mémoire plus intelligente",
+          "description": "Meta a déployé de nouveaux « Espaces » dans son application Muse AI, permettant aux utilisateurs de créer des outils personnalisés tels que des jeux, des trackers et des tableaux de bord à partir de descriptions simples. Zuckerberg a partagé ses expériences, notamment un barbecue virtuel avec suivi des ingrédients et un moniteur de croissance pour chien. Grâce à des modèles améliorés intégrant la Mémoire Active et la Concentration Active, Muse est 2,4 fois moins susceptible d'oublier des détails importants et 67 % plus performante pour les tâches quotidiennes. Ces fonctionnalités sont désormais disponibles pour tous les utilisateurs, renforçant la personnalisation et l'assistance axée sur les objectifs."
+        }
+      ],
+      "id": "S59"
+    },
+    {
+      "title": "Claude Code assouplit sa règle sur les références à des jeux",
+      "summary": "Anthropic a confirmé avoir modifié les instructions de Claude Opus 5.5 dans Claude Code 2.1.317 après des refus touchant des projets originaux. Les utilisateurs peuvent de nouveau citer un jeu pour décrire des mécaniques ou un genre. Pour une demande de copie à l’identique, l’assistant propose un projet similaire.",
+      "category": "logiciel",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-04",
+      "source": "Addy Osmani, Anthropic, sur X",
+      "url": "https://x.com/addyosmani/status/2117848568535106001",
+      "other_urls": [
+        "https://github.com/anthropics/claude-code/releases/tag/v2.1.317",
+        "https://ai-oriens.com/en/news/claude-code-game-clone-rule-relaxed/",
+        "https://x.com/i/trending/2116927699545428239"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les retours de développeurs portent sur les refus déclenchés lorsqu’un jeu existant sert simplement de référence.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2116927699545428239",
+          "title": "Anthropic empêche Claude de recréer certains jeux vidéo",
+          "description": "Anthropic a mis à jour son IA Claude aux alentours du 27 octobre afin d'empêcher la reproduction à l'identique de jeux vidéo existants, même renommés, et ainsi éviter toute violation de droits d'auteur. Ces garde-fous orientent l'IA vers la création de jeux originaux ou de projets de genre utilisant des conceptions d'utilisateurs, comme l'a confirmé Addy Osmani, membre de l'équipe, précisant que cela est conforme à leur politique d'utilisation. Si certains saluent cette protection pour les développeurs indépendants face à la prolifération de clones d'IA sur des plateformes comme Steam, d'autres déplorent qu'elle entrave des tâches telles que le débogage ou le modding. Anthropic reste ouvert aux suggestions d'amélioration."
+        }
+      ],
+      "id": "S60"
+    },
+    {
+      "title": "Alibaba suscite l’attente autour de la prochaine génération Qwen",
+      "summary": "L’équipe Qwen a publié une illustration et une référence au Zhuangzi, interprétées comme un avant-goût de la prochaine génération de modèles d’Alibaba. Le message ne précise ni le nom du modèle, ni ses caractéristiques, ni une date de disponibilité.",
+      "category": "modeles",
+      "kind": "annonce",
+      "importance": 2,
+      "date": "2026-11-06",
+      "source": "Alibaba Qwen sur X",
+      "url": "https://x.com/Alibaba_Qwen/status/2118674834632978755",
+      "other_urls": [
+        "https://geroundtable.com/qwen4-teaser-becoming-begins/",
+        "https://x.com/i/trending/2118670070335283302",
+        "https://x.com/i/trending/2118681131998417328"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les internautes déchiffrent l’allusion à la métamorphose du poisson Kun et spéculent sur une sortie de Qwen 4.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2118670070335283302",
+          "title": "La communauté de l'IA attend avec impatience la publication des modèles d'OpenAI et d'Alibaba après les teasers.",
+          "description": "L'équipe Qwen d'Alibaba a partagé un teaser énigmatique avec la phrase « 北冥有鱼 其名为_ » et « The becoming begins », alimentant les rumeurs autour de Qwen 4. OpenAI, qui venait de publier GPT-6 Cyber ​​pour la recherche en sécurité, laissait présager la sortie de GPT-6.2 Astra et Sol, suite à des fuites et des journaux de connexion. Aucune annonce officielle n'a été faite avant la fin de la journée, laissant les développeurs vanter les mérites de modèles comme Opus 5.5 d'Anthropic tout en plaisantant sur les retards dans la course effrénée à l'IA."
+        },
+        {
+          "url": "https://x.com/i/trending/2118681131998417328",
+          "title": "Alibaba dévoile une image poétique de Qwen 4, représentant un poisson transformé en oiseau.",
+          "description": "Le message s'inspire du récit de Zhuangzi où le poisson Kun se transforme en l'oiseau géant Peng, symbolisant l'évolution de Qwen 3 vers le Qwen 4, bien plus imposant. Alibaba a confirmé le lancement de la formation Qwen 4 en septembre 2026, avec des variantes telles que Qwen4-Max, Qwen4-Plus, Qwen4-Flash et Qwen4-27B présentées en avant-première lors d'événements. Le compte du développeur a ensuite publié un message humoristique : « Quand ? Bientôt ! » ', attisant l'enthousiasme de la communauté quant aux sorties imminentes et aux excellents résultats des premiers tests, bien qu'aucun modèle ne soit encore disponible."
+        }
+      ],
+      "id": "S61"
+    },
+    {
+      "title": "Paroles de chansons : la plainte directe contre Dario Amodei rejetée",
+      "summary": "Dans le procès intenté par des éditeurs musicaux à propos des paroles de chansons, la juge Eumi K. Lee (Californie du Nord) a rejeté la demande de contrefaçon directe visant le PDG d'Anthropic, Dario Amodei, en laissant aux plaignants la possibilité de la reformuler. Il reste visé par la demande de contrefaçon contributive. La requête d'Anthropic n'est pas tranchée : la juge a demandé des conclusions supplémentaires, avec un rapport conjoint attendu le 11 novembre.",
+      "category": "regulation",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-04",
+      "source": "AI Musicpreneur",
+      "url": "https://www.aimusicpreneur.com/ai-music-news/amodei-direct-infringement-claim-dismissed-concord-anthropic-november-2026/",
+      "other_urls": [
+        "https://www.courthousenews.com/music-publishers-suffer-setback-in-copyright-case-against-anthropic/"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S62"
+    },
+    {
+      "title": "Des éditeurs français s'unissent contre l'entraînement sur livres piratés",
+      "summary": "Une dizaine d'éditeurs indépendants (Nouveau Monde, La Volte, Aux Forges de Vulcain, Le Rocher, Champ Vallon…) créent l'association Adepia pour poursuivre des sociétés d'IA accusées d'avoir entraîné leurs modèles sur des bibliothèques pirates. Une même avocate portera des actions séparées, avec une caisse commune alimentée par 20 % des indemnités ; les premières mises en demeure sont prévues avant fin 2026. L'initiative fait suite à une enquête de Mediapart visant un cofondateur de Mistral AI et se veut complémentaire de l'action du SNE contre Meta.",
+      "category": "regulation",
+      "kind": "annonce",
+      "importance": 2,
+      "date": "2026-11-03",
+      "source": "Livres Hebdo",
+      "url": "https://www.livreshebdo.fr/article/livres-pirates-des-editeurs-independants-sunissent-pour-attaquer-les-ia-en-justice",
+      "other_urls": [],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S63"
+    },
+    {
+      "title": "Cat Wu, figure de Claude Code, quitte Anthropic pour OpenAI",
+      "summary": "Cat Wu, responsable produit qui a accompagné Claude Code d'outil interne à produit phare, a quitté Anthropic fin octobre puis rejoint OpenAI pour diriger la gestion de produit des produits principaux, notamment sur les agents. Elle rend compte à Tibo Sottiaux, selon OpenAI. Le départ survient à quelques semaines de l'introduction en Bourse d'Anthropic, après d'autres départs dans l'équipe Claude Code.",
+      "category": "societes",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-05",
+      "source": "Techeconomy",
+      "url": "https://techeconomy.ng/former-anthropic-product-leader-cat-wu-joins-openai",
+      "other_urls": [
+        "https://letsdatascience.com/news/cat-wu-leaves-anthropic-for-openai-to-lead-core-product-mana-850fdb63",
+        "https://x.com/i/trending/2117771039673376780"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X relie ce départ à d'autres sorties de l'équipe Claude Code avant l'introduction en Bourse.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117771039673376780",
+          "title": "Des départs importants affectent l'équipe Claude Code d'Anthropic avant son introduction en bourse.",
+          "description": "Cat Wu, responsable produit, a quitté Anthropic après plus d'un an passé à développer Claude Code, suite aux récents départs d'Anthony Morris et de Thariq Shihipar, membres de la même équipe. Elle a souligné l'évolution de l'outil : initialement doté d'approbations manuelles il y a deux ans, il gère désormais par défaut les migrations de code importantes de manière autonome. Ces départs interviennent alors qu'Anthropic se prépare à son introduction en bourse au Nasdaq sous le symbole ANT, après avoir annoncé un chiffre d'affaires de 17 milliards de dollars au troisième trimestre, soit une hausse de plus de 1 100 % sur un an, malgré d'importantes pertes liées à des charges de valorisation."
+        }
+      ],
+      "id": "S64"
+    },
+    {
+      "title": "OpenAI pousse ChatGPT et Codex vers l'ingénierie mécanique",
+      "summary": "OpenAI étend ses modèles à l'ingénierie mécanique et électrique : CAO, schémas de circuits imprimés, simulation. Avec Mazda, GPT-6 Astra dans Codex aide à tester des formes de nez de véhicule et à simuler l'aérodynamique ; Chip Ganassi Racing convertit des scans 3D en modèles CAO modifiables. L'usage dans les équipes hardware aurait été multiplié par 23 depuis février, mais OpenAI reconnaît que les modèles gèrent encore mal tolérances et contraintes de fabrication.",
+      "category": "usages",
+      "kind": "annonce",
+      "importance": 2,
+      "date": "2026-11-03",
+      "source": "Analytics India Magazine",
+      "url": "https://analyticsindiamag.com/ai-news/openais-codex-helps-in-aerodynamic-engineering-for-mazda",
+      "other_urls": [
+        "https://aimagazine.com/news/openai-mazda-cgr-inside-the-physical-engineering-ai-race",
+        "https://x.com/i/trending/2117540022039552439"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "faible",
+      "x_buzz_notes": "",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2117540022039552439",
+          "title": "OpenAI fait progresser l'IA dans la conception matérielle et l'innovation des modèles",
+          "description": "Les logiciels ChatGPT et Codex d'OpenAI accélèrent désormais la conception mécanique, l'ingénierie électrique et les simulations, leur utilisation ayant été multipliée par 23 depuis février. OpenAI collabore avec Chip Ganassi Racing sur les fichiers CAO issus de scans 3D et avec Mazda sur les simulations de véhicules, tandis que des chercheurs explorent la programmation spatiale des poids pour modifier directement les poids des réseaux neuronaux et ainsi optimiser considérablement les performances. Des projets comme « Le GPT Fat » et « ChatBLT », développés par l'ingénieur Tibo, laissent entrevoir un puissant GPT-6.2 Astra, tandis que Sam Altman rappelle que l'humain doit rester maître de l'avenir de l'IA. ChatGPT Voice permet également de gérer ses finances personnelles grâce à des liens sécurisés vers des comptes et à une conversation naturelle."
+        }
+      ],
+      "id": "S65"
+    },
+    {
+      "title": "Canva réorganise 22 % de ses effectifs",
+      "summary": "Canva annonce une restructuration touchant 1 271 postes, environ 22 % de ses salariés, entre suppressions, changements de rôle et relocalisations. Bloomberg présente l'opération comme une réorganisation imposée par l'IA, mais l'entreprise affirme que l'IA ne remplace pas les personnes qui partent. Canva avait abaissé sa prévision de croissance 2026 de 30 % à 20 %, en partie à cause du coût de calcul de ses produits IA.",
+      "category": "usages",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-04",
+      "source": "TechRepublic",
+      "url": "https://www.techrepublic.com/article/news-canva-restructure-1271-workers-layoffs/",
+      "other_urls": [
+        "https://www.cityam.com/?p=2474354",
+        "https://www.deccanchronicle.com/amp/business/companies/canva-announces-layoffs-job-changes-for-about-22-of-workforce-2001715"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "x_trends": [],
+      "id": "S66"
+    },
+    {
+      "title": "Mustafa Suleyman plaide contre la création d’IA conscientes",
+      "summary": "Le directeur de Microsoft AI a précisé sa position dans un texte publié le 1er novembre. Il estime que les systèmes actuels ne ressentent rien et préconise d’interrompre les travaux qui feraient apparaître des signes de conscience pendant l’entraînement.",
+      "category": "usages",
+      "kind": "fait",
+      "importance": 2,
+      "date": "2026-11-01",
+      "source": "Mustafa Suleyman sur X",
+      "url": "https://x.com/mustafasuleyman/status/2116913722878820528",
+      "other_urls": [
+        "https://x.com/i/trending/2116975342468382803"
+      ],
+      "found_by": [
+        "codex"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion oppose les partisans d’une approche de précaution à ceux qui souhaitent poursuivre la recherche sur le bien-être des modèles.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2116975342468382803",
+          "title": "PDG de Microsoft AI : Préserver l’inconscient de l’IA pour toujours",
+          "description": "Dans un message de clarification, Mustafa Suleyman, PDG de Microsoft AI, a souligné que les systèmes d'IA actuels ne ressentent ni ne souffrent, et que les développeurs devraient interrompre tout progrès vers la conscience si des signes apparaissent durant l'entraînement. Il a réfuté les interprétations erronées de son précédent essai sur le bien-être des modèles, arguant que les priorités humaines, animales et environnementales priment sur toute forme d'intelligence numérique hypothétique. Les réactions se sont partagées comme prévu : certains ont salué la prudence dont il a fait preuve face aux signaux de conscience encore flous, tandis que d'autres ont mis en garde contre le rejet pur et simple de la recherche sur le bien-être de l'IA."
+        }
+      ],
+      "id": "S67"
+    },
+    {
+      "title": "« Ram-Altman », un script qui signale à Sam Altman la RAM inutilisée",
+      "summary": "Un développeur a publié un script Bash pour Linux qui, si plus de 10 % de la RAM est libre, envoie au plus un e-mail par jour à Sam Altman pour le lui signaler. Il parodie des propos du patron d'OpenAI dans un podcast, qui jugeait peu efficace que chacun possède une part de la DRAM mondiale, rare et chère à cause de l'IA. Altman a répondu le 4 novembre qu'il souhaite au contraire beaucoup de mémoire pour tous et s'est brièvement renommé « Ram Altman » sur X.",
+      "category": "usages",
+      "kind": "fait",
+      "importance": 1,
+      "date": "2026-11-08",
+      "source": "Dexerto",
+      "url": "https://www.dexerto.com/entertainment/developer-creates-script-to-email-sam-altman-about-his-unused-ram-every-day-3425821/",
+      "other_urls": [
+        "https://www.tweaktown.com/news/114579/new-app-monitors-your-ram-usage-and-emails-openais-ceo-to-apologize-when-its-underused/index.html",
+        "https://x.com/i/trending/2119408174365319247"
+      ],
+      "found_by": [
+        "claude"
+      ],
+      "link_check": "ok",
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X décrit une vague de mèmes autour des propos d'Altman sur la mémoire, sur fond de flambée des prix de la RAM.",
+      "x_trends": [
+        {
+          "url": "https://x.com/i/trending/2119408174365319247",
+          "title": "Un développeur crée un script pour envoyer un e-mail à Sam Altman concernant la RAM inutilisée de son PC.",
+          "description": "Le projet open-source Ram-Altman parodie les propos d'Altman dans son podcast, où il juge inutile que les ordinateurs personnels occupent la majeure partie de la mémoire vive (DRAM) mondiale, utilisée seulement 5 % du temps. Le projet s'exécute toutes les cinq minutes et envoie quotidiennement un courriel contenant un message humoristique différent chaque jour si plus de 10 % de la RAM est libre, en se signant « un propriétaire de RAM soucieux de son budget ». Altman a précisé qu'il est favorable à une quantité importante de mémoire dans les ordinateurs personnels, allant même jusqu'à se renommer brièvement « Ram Altman » au milieu des mèmes, le script soulignant les tensions liées à la hausse des prix de la RAM due à l'intelligence artificielle."
+        }
+      ],
+      "id": "S68"
+    }
+  ],
+  "rejected": [],
+  "trends_uncovered": [
+    {
+      "url": "https://x.com/i/trending/2116886938170908834",
+      "date": "2026-11-01",
+      "title": "Le Nasdaq 100 perd 1 000 milliards de dollars suite à une forte vente massive de valeurs technologiques.",
+      "description": "Les marchés boursiers américains ont subi un fort repli, le Nasdaq 100 perdant plus de 10 % par rapport à son sommet après des ventes massives de titres liés à l'IA comme Intel, qui a chuté de 43 % sur le mois, et d'autres valeurs telles que Google et Meta, dont les cours ont baissé de plus de 10 %. Ce repli est survenu malgré l'annonce par les géants de la tech comme Alphabet, Meta, Microsoft, Amazon et Oracle d'investissements futurs de 3 300 milliards de dollars dans les centres de données et l'infrastructure d'IA. Les investisseurs se sont interrogés sur la rentabilité rapide de ces investissements colossaux, alimentant les discussions sur l'éclatement d'une bulle de l'IA dans un contexte de fragilité des marchés mondiaux et de tensions géopolitiques.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T2"
+    },
+    {
+      "url": "https://x.com/i/trending/2116928900114551288",
+      "date": "2026-11-01",
+      "title": "Le nouvel agent IA de Meta, « Muse », gagne en popularité au Japon, et l'échange de codes d'invitation se répand.",
+      "description": "Muse est un service d'IA personnelle annoncé par Meta en septembre 2026 et lancé au Japon le 23 octobre. Il exécute de manière autonome des tâches telles que la navigation web, l'envoi d'e-mails et la gestion d'agendas grâce à une machine virtuelle dans le cloud. Ses fonctionnalités de base sont gratuites. Les deux parties reçoivent 1 milliard de jetons Muse lorsqu'un code d'invitation est défini dans les 48 heures. Ainsi, des codes comme « 26GPCN » de Ryo-san ( @ryoma_kitagawa ) et d'autres codes partagés par les utilisateurs, tels que « 4BCJJY » et « 2Q7Q72 », sont activement échangés sur X. L'intégration avec Grok Build et Tailscale permet la recherche sur X et les opérations locales, que les utilisateurs exploitent pour optimiser leurs tâches.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T4"
+    },
+    {
+      "url": "https://x.com/i/trending/2116964309041316307",
+      "date": "2026-11-01",
+      "title": "L'IA d'amélioration vocale de NVIDIA, « NemotronLabs RE-USE », permet un traitement quasi temps réel sur Android.",
+      "description": "La nouvelle intelligence artificielle de NVIDIA, « NemotronLabs RE-USE », est une technologie qui atténue le bruit et améliore la voix. Les développeurs ont atteint un traitement quasi instantané sur les smartphones Android et ont présenté une démonstration qui capte clairement la voix, même dans des environnements bruyants comme celui des sèche-cheveux. Cette avancée se répand rapidement sur Android, élargissant ainsi les possibilités du traitement vocal.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T5"
+    },
+    {
+      "url": "https://x.com/i/trending/2117235745073311896",
+      "date": "2026-11-02",
+      "title": "Les créateurs expriment leur malaise et leur inquiétude concernant les illustrations générées par l'IA.",
+      "description": "Sur X, les créateurs expriment de plus en plus leur mécontentement face à l'artificialité et au manque d'authenticité des illustrations et bandes dessinées générées par l'IA. Au Japon, 87 % des créateurs considèrent l'IA comme une menace pour leurs revenus, dont 46,4 % expriment un avis négatif, tandis qu'à l'échelle mondiale, 86 % l'utilisent. Pixiv s'oriente vers l'obligation d'étiqueter les œuvres générées par l'IA, et le secteur a publié une déclaration appelant à une plus grande transparence.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T10"
+    },
+    {
+      "url": "https://x.com/i/trending/2117381220514283955",
+      "date": "2026-11-02",
+      "title": "Un outil GitHub révèle la vitesse cachée de l'IA sur les cartes RTX.",
+      "description": "Le projet gpu-unlock de Zagitta modifie les paramètres du noyau Linux pour booster la vitesse des cœurs Tensor des cartes GeForce RTX, faisant passer une RTX 3090 de 75 à 125 TFLOPS sur BF16, soit un gain de 65 %. Les charges de travail d'IA concrètes, comme la génération d'images, bénéficient d'une accélération de 25 à 55 %, égalant les performances des cartes professionnelles équipées des mêmes puces. En revanche, les performances en jeu restent inchangées et les risques de stabilité persistent. Nombreux sont ceux qui considèrent la limitation initiale de Nvidia comme une segmentation délibérée visant à promouvoir les modèles de stations de travail plus onéreux, d'autant plus que des utilisateurs signalent désormais des gains similaires sous Windows.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T13"
+    },
+    {
+      "url": "https://x.com/i/trending/2117486465739567541",
+      "date": "2026-11-03",
+      "title": "Claude Opus 5.5 en tête des classements d'utilisation, entre succès et frustrations chez les développeurs",
+      "description": "Anthropic a lancé Claude Opus 5.5 le 22 septembre 2026, une mise à jour économique (4 $ par million de jetons d'entrée et 20 $ par jeton de sortie) qui rivalise avec le plus onéreux Fable 5.1 et surpasse les benchmarks comme Terminal-Bench. Son utilisation a atteint des niveaux records : si certains apprécient les prouesses de programmation créatives, d'autres déplorent des incohérences sur des tâches complexes, comme un bras robotisé manipulant indéfiniment un crocodile en plastique. Ces réactions partagées soulignent l'importance que les développeurs accordent désormais à la fiabilité et aux coûts réels, au même titre qu'aux scores des benchmarks, et n'hésitent pas à combiner les modèles pour obtenir de meilleurs résultats.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T15"
+    },
+    {
+      "url": "https://x.com/i/trending/2117583275786977399",
+      "date": "2026-11-03",
+      "title": "Gemini 4 Carbon surpasse Claude Opus 5.5 dans les tests de performance en intelligence artificielle.",
+      "description": "Gemini 4 Carbon a obtenu un score de 59 à l'indice d'intelligence artificielle v5.0, devançant Claude Opus 5.5 (58), GPT-6 Astra (57) et GPT-6.1 Sol (55). Il affiche d'excellentes performances en cybersécurité, en raisonnement à long contexte et en mathématiques appliquées. Lancé fin octobre, il est d'abord déployé via le programme Fairwind de Google auprès d'une sélection de spécialistes de la cybersécurité avant d'être accessible à un public plus large. La fiabilité de Claude Opus 5.5 et les premiers tests de la future version Fable 5.5, capable de générer des vidéos impressionnantes à partir de simples commandes de code, font également l'objet de nombreuses discussions au sein de la communauté. De son côté, OpenAI a opté pour la version GPT-6.1 Sol, plus abordable, en raison de problèmes de sécurité liés à sa version Astra.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T17"
+    },
+    {
+      "url": "https://x.com/i/trending/2117605830422048922",
+      "date": "2026-11-03",
+      "title": "Google dévoile Gemini 4 Carbon et Argon, une avancée majeure en matière d'IA.",
+      "description": "Gemini 4 Carbon excelle dans la détection des vulnérabilités, la correction de code et les tâches de longue durée, se hissant en tête de classements tels que l'AIIA v5 à la 59e place, devançant de peu Claude Opus 5.5 (58e). Son déploiement initial est réservé aux experts en cybersécurité de confiance via le programme Fairwind, avec un accès plus large après vérifications de sécurité. Son prix est de 2 $ par million de jetons d'entrée et de 10 $ par million de jetons de sortie. Gemini 4 Argon, sorti deux semaines auparavant, alimente les projets scientifiques et d'agents internes de Google. Si les gains concrets sont reconnus, les retards de disponibilité à grande échelle, dans un contexte d'évolution rapide du secteur, sont également soulignés.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T18"
+    },
+    {
+      "url": "https://x.com/i/trending/2117728513834856914",
+      "date": "2026-11-03",
+      "title": "Claude AI d'Anthropic accélère la conception de puces personnalisées en vue de son introduction en bourse.",
+      "description": "Anthropic a annoncé à ses investisseurs lors de son introduction en bourse que sa nouvelle équipe de conception de puces s'appuie sur les modèles Claude pour accélérer le développement de circuits intégrés personnalisés, surpassant potentiellement des géants comme Nvidia et AMD. L'entreprise de San Francisco a déposé son dossier d'introduction en bourse fin octobre, prévoyant une tournée de présentation le 9 novembre et une valorisation de 1 500 milliards de dollars. Cette initiative s'inscrit dans sa stratégie multi-puces, tandis que les sceptiques soulignent des gains de vitesse non prouvés et des difficultés de fabrication persistantes. OpenAI a suivi une voie similaire avec sa puce Jalapeño, conçue avec l'aide de l'IA.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T23"
+    },
+    {
+      "url": "https://x.com/i/trending/2118539398707060850",
+      "date": "2026-11-06",
+      "title": "Les développeurs comparent le code Claude au code Codex dans des débats en cours.",
+      "description": "Claude Code d'Anthropic prend l'avantage sur Codex d'OpenAI auprès des développeurs, grâce à des performances supérieures sur ordinateur et à des résultats plus fiables. Les utilisateurs signalent que Codex atteint trop rapidement ses limites d'utilisation (par exemple, un utilisateur avec un forfait à 100 $ se retrouve bloqué avec seulement 20 $ de crédit), tandis qu'ils apprécient les performances de Claude et les conseils de l'ingénieur Boris Cherny sur les flux de travail, comme les règles de projet et les sessions parallèles. Les deux outils partagent des limites de cinq heures et d'une semaine, ce qui oblige les développeurs à copier-coller du code entre eux, voire à résilier leur abonnement pour trouver la durée d'utilisation quotidienne la plus adaptée.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T43"
+    },
+    {
+      "url": "https://x.com/i/trending/2118755132603060694",
+      "date": "2026-11-06",
+      "title": "NVIDIA offre un accès gratuit à Kimi K3.1 Pro et à ses meilleurs modèles d'IA.",
+      "description": "Via sa plateforme de développement build.nvidia.com , NVIDIA propose un accès gratuit à Kimi K3.1 Pro, DEEPSEEK-V4.1-FLASH et GLM 5.3 Flash. Kimi K3.1 Pro, un modèle de 3 000 milliards de paramètres développé par Moonshot AI, prend en charge la programmation d'agents, la modélisation 3D, les tâches financières et un contexte d'un million de jetons avec des entrées texte et image. Les poids sont disponibles sur Hugging Face depuis début novembre et le modèle est également opérationnel sur Akash Network ; les tests de performance démontrent son excellence en matière de programmation et d'évaluation d'agents. Ceci permet à un plus grand nombre de développeurs d'accéder à des outils d'IA performants sans investissement initial.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T46"
+    },
+    {
+      "url": "https://x.com/i/trending/2118756379188142230",
+      "date": "2026-11-06",
+      "title": "Les utilisateurs de Claude Opus 5.5 sont partagés suite à un changement soudain de raisonnement.",
+      "description": "Certains utilisateurs signalent une baisse de fiabilité du modèle après le 3 novembre. L'analyse de 1 400 sessions révèle une diminution marquée de son comportement habituel (« Je suis… »), malgré l'absence d'annonce de mise à jour par Anthropic. Le développeur Da7em a constaté des erreurs et des comportements ignorants, tandis que d'autres, comme Shane Melaugh, ont observé des changements de comportement en cours de session. Cependant, tous ne s'accordent pas sur une dégradation des performances : Theo n'a constaté aucune baisse de capacité et les résultats des tests restent stables. De plus, de nouvelles fonctionnalités impressionnantes, telles que les hyperimages pour la génération vidéo à partir de HTML, préservent ses atouts. Anthropic reste discret, tandis que les développeurs testent des solutions de contournement et que des comparaisons sont faites avec des modèles concurrents comme GPT-6.1.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T47"
+    },
+    {
+      "url": "https://x.com/i/trending/2119113398700876207",
+      "date": "2026-11-07",
+      "title": "Les utilisateurs de ChatGPT découvrent les impressionnantes capacités de génération 3D de GPT-6.2 Sol",
+      "description": "GPT-6.2 Sol, disponible pour certains utilisateurs de ChatGPT depuis le 8 novembre environ, excelle dans la création de scènes 3D Three.js complexes, comme des trous noirs réalistes et des villages détaillés, à partir d'une seule commande et sans outils supplémentaires. Les premiers testeurs le qualifient de « conception incroyable 3D,' qu'il surpasse Claude's Opus 5.5 dans ces tâches tout en consommant moins de jetons. OpenAI a également précisé que les abonnements Pro n'imposent aucune limite de cinq heures et offrent une utilisation jusqu'à 50 fois supérieure à celle de l'abonnement Plus, rendant ainsi l'IA de haute qualité plus accessible.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T53"
+    },
+    {
+      "url": "https://x.com/i/trending/2119515552247087313",
+      "date": "2026-11-08",
+      "title": "Le Danemark propose une loi pour bloquer les deepfakes non autorisés par IA de visages et de voix de personnes.",
+      "description": "La ministre de la Culture, Zenia Stampe, a présenté le 8 octobre un projet de loi visant à modifier la loi sur le droit d'auteur et à interdire la diffusion d'imitations générées par l'IA sans autorisation. Ce texte s'applique à tous, reste valable pendant des décennies après le décès et permet aux tribunaux de supprimer les contenus illicites, à l'exception des œuvres satiriques et parodiques. Suite à un accord conclu en 2025, la mesure cible les contrefaçons préjudiciables et pourrait entrer en vigueur le 1er janvier 2027, si le Parlement l'approuve. L'idée même qu'il faille une loi pour garantir le droit à l'image de soi a suscité l'indignation, certains le considérant comme un droit fondamental face à l'essor de l'IA.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T57"
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "claude": 35,
+      "codex": 40
+    },
+    "kept": 68,
+    "both": 7,
+    "unverifiable": 5,
+    "rejected": 0,
+    "x_buzz": 10,
+    "x_posts": 46,
+    "x_trends": 43,
+    "x_trends_off_topic": 0,
+    "trends": {
+      "per_provider": {
+        "claude": 32,
+        "codex": 30
+      },
+      "kept": 57,
+      "rejected": 5,
+      "covered": 43,
+      "uncovered": 14
+    }
+  }
+}

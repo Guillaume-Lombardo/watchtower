@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "title": "Mistral publie Clipstral pour la recherche multimodale",
+      "summary": "Clipstral est un modèle de 1,24 milliard de paramètres qui représente images, vidéos et textes multilingues dans un même espace pour faciliter la recherche. Mistral publie les poids et le code d’inférence sous licence Apache 2.0. Sur XM3600, le modèle atteint 59,7 % de rappel au premier résultat sur 36 langues, selon les tests de Mistral.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/mistral-multimodal-embed/",
+      "other_urls": [
+        "https://huggingface.co/mistralai/mistral-multimodal-embed-1B",
+        "https://www.testingcatalog.com/mistral-releases-clipstral-open-multimodal-embedding-model/"
+      ],
+      "importance": 4,
+      "x_buzz": "faible",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "StepFun ouvre l’accès à son modèle phare Step 5",
+      "summary": "Le laboratoire chinois StepFun a annoncé la disponibilité de Step 5 dans Command Code le 30 novembre, heure de Paris. Le modèle accepte du texte, des images et de la vidéo, avec une fenêtre de contexte d’un million de tokens et jusqu’à 64 000 tokens en sortie. L’API est facturée 1 dollar par million de tokens en entrée et 2,70 dollars en sortie, aux mêmes tarifs que la préversion.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "StepFun",
+      "url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
+      "other_urls": [
+        "https://openrouter.ai/stepfun/step-5",
+        "https://ai-oriens.com/en/news/stepfun-step-5-official/"
+      ],
+      "importance": 4,
+      "x_buzz": "faible",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Nvidia et ses partenaires prévoient plus de 200 000 GPU en Israël",
+      "summary": "Nvidia annonce que Crusoe, Highrise AI, Nebius et SDS AI déploieront en Israël plus de 200 000 GPU Blackwell et Rubin, avec des mises en service échelonnées jusqu’en 2030. Les centres serviront à l’entraînement et à l’inférence à grande échelle. Nebius indique avoir contractualisé plus de 200 MW de capacité dans le pays.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Nvidia",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+      "other_urls": [
+        "https://apnews.com/article/nvidia-israel-blackwell-ai-eb8da43ddb57206f53777f53a6b877fe",
+        "https://x.com/i/trending/2127457249576530016"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X met l’accent sur l’ampleur du déploiement et sur l’accès à des capacités de calcul locales."
+    },
+    {
+      "title": "AWS annonce une suite bureautique avec des agents IA intégrés",
+      "summary": "Quick Docs, Quick Sheets et Quick Slides permettront aux agents de commenter les fichiers, de proposer des modifications suivies et d’actualiser les données reliées à des sources comme Amazon S3 ou Aurora. AWS prévoit une préversion de Docs en décembre, puis de Sheets et Slides en janvier 2027. Selon Amazon, plus de 150 000 de ses employés utilisent déjà chaque mois la technologie sur laquelle repose Quick Docs.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Amazon Web Services",
+      "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work",
+      "other_urls": [
+        "https://www.engadget.com/2331109/amazon-ai-workspace-launches-docs-sheets-and-slides-apps/",
+        "https://x.com/i/trending/2127360111966609548",
+        "https://x.com/i/trending/2127393507111477423"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les deux tendances X présentent la collaboration entre agents et utilisateurs comme un nouvel axe de concurrence avec Microsoft Office."
+    },
+    {
+      "title": "Claude contribue à quatre travaux de cryptographie post-quantique",
+      "summary": "Anthropic a publié quatre travaux sur les réseaux euclidiens, issus d’un modèle Claude interne et accompagnés d’une formalisation en Lean 4. Le Cryptography Incident Review Group estime que le principal résultat améliore les bornes théoriques pour certains problèmes, mais que son application aux paramètres actuels de ML-KEM et de ML-DSA demanderait bien plus de calcul que les méthodes déjà connues. Le groupe recommande de poursuivre la transition vers la cryptographie post-quantique.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Anthropic",
+      "url": "https://github.com/anthropics/formal-math/blob/main/lattices/README.md",
+      "other_urls": [
+        "https://cirg.org/statements/1/",
+        "https://elpais.com/tecnologia/2026-11-30/los-expertos-en-ciberseguridad-se-preparan-para-que-la-ia-rompa-el-cifrado-que-sostiene-buena-parte-de-internet.html",
+        "https://x.com/i/trending/2127247363479568440"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "El País décrit la diffusion virale sur X de spéculations sur une possible rupture de RSA avant la publication de l’évaluation du CIRG."
+    },
+    {
+      "title": "Anthropic repousse d’au moins six semaines le préentraînement de son prochain modèle",
+      "summary": "Dario Amodei indique qu’Anthropic a décalé le préentraînement de novembre à janvier pour mieux protéger les poids du modèle et renforcer son alignement. Le laboratoire compte aussi tester un délai de 14 jours après l’entraînement d’un nouveau modèle de pointe avant de l’utiliser pour améliorer les capacités de ses successeurs. Dans une tribune publiée le même jour, les dirigeants d’OpenAI proposent des normes de sécurité communes et des garde-fous à démontrer avant de franchir certains seuils de capacité.",
+      "category": "modeles",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Dario Amodei",
+      "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+      "other_urls": [
+        "https://openai.com/index/people-must-remain-in-control-of-the-future/",
+        "https://www.axios.com/2026/11/30/new-essay-pacing-ai-delay",
+        "https://x.com/i/trending/2127483930492518510"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance X rapproche le report décidé par Anthropic et l’appel d’OpenAI à des garde-fous communs."
+    }
+  ],
+  "notes": "X a renvoyé une erreur 403 à l’ouverture directe des pages de tendances. Les liens de tendances repris ici proviennent du relevé vérifié fourni, et la presse documente la viralité du débat sur la cryptographie. T1 a été écartée, car les estimations attribuées à Sensor Tower situent le franchissement des 20 millions de téléchargements de Muse vers la mi-novembre. Pour T3, aucune publication datée du 30 novembre n’a établi une mise à jour du classement. Pour T6, le quatrième anniversaire de ChatGPT est confirmé, mais le chiffre de 1,2 milliard d’utilisateurs hebdomadaires et une annonce associée ce jour-là restent sans confirmation."
+}

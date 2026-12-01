@@ -1,0 +1,118 @@
+{
+  "kept": [
+    {
+      "url": "https://x.com/i/trending/2127240225092976844",
+      "date": "2026-11-30",
+      "title": "L'agent IA Muse de Meta dépasse les 20 millions de téléchargements",
+      "description": "L'agent IA Muse de Meta a atteint les 20 millions de téléchargements plus rapidement que prévu, les 10 millions suivants ayant été atteints en seulement 28 jours, après près de 40 jours pour les premiers. Le 22 novembre, il a culminé à 600 000 téléchargements quotidiens. La semaine dernière, il a géré 53 % des commandes d'achat via des agents IA, surpassant ainsi Grok et ChatGPT, et se hissant en tête des applications gratuites les plus populaires au Canada, au Japon, à Singapour, au Mexique et en Australie. Les utilisateurs le considèrent comme leur meilleur assistant personnel IA pour les tâches et la création vidéo, malgré quelques problèmes d'abonnement rencontrés par certains. Meta poursuit son expansion avec un lancement au Royaume-Uni et des partenariats commerciaux.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T1"
+    },
+    {
+      "url": "https://x.com/i/trending/2127247363479568440",
+      "date": "2026-11-30",
+      "title": "Des experts créent une nouvelle organisation, le CIRG, dans un contexte de suspicion de percée majeure de l'IA en cryptographie.",
+      "description": "L'information selon laquelle l'IA d'Anthropic avait obtenu des résultats probants dans l'analyse du RSA et de la cryptographie sur réseau s'est répandue sur X, incitant Dan Boneh et 21 autres experts à fonder le Groupe d'examen des incidents de cryptographie (CIRG). Lors de l'atelier Lattice Frontier du MIT, une discussion à huis clos a eu lieu concernant la publication des résultats, et il a été noté que le nom de la session avait été modifié. Au Japon, Masaaki Taira a partagé les conclusions avec le gouvernement, et bien que les discussions sur le renforcement des cyberdéfenses progressent, des inquiétudes concernant la protection de la vie privée ont également été soulevées. La revue Nature a mis en garde contre le potentiel de l'IA à menacer la cryptographie à clé publique et a souligné l'urgence de préparer la transition vers la cryptographie de nouvelle génération.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T2"
+    },
+    {
+      "url": "https://x.com/i/trending/2127352871469359384",
+      "date": "2026-11-30",
+      "title": "Anthropic en tête du classement des IA, Google et OpenAI se rapprochent.",
+      "description": "Le dernier classement de l'intelligence artificielle générale (IAG) place les modèles d'Anthropic, d'OpenAI et de Google dans le top 10. Claude Fable 5.2 arrive en tête à la 65e place, suivi par GPT-6.2 Astra d'OpenAI et Gemini 4 Neon de Google, tous deux à la 62e place. Google a lancé quatre variantes de Gemini 4 coup sur coup : Argon, Carbon, Hydrogen et Neon. Ces modèles bénéficient d'améliorations récursives grâce à l'apprentissage automatique, comme l'a souligné Koray Kavukcuoglu, PDG de DeepMind, qui a qualifié l'IAG de priorité absolue de l'entreprise tout en insistant sur la nécessité d'une supervision humaine. Le chiffre d'affaires trimestriel de 115,8 milliards de dollars de NVIDIA témoigne de l'essor de la puissance de calcul qui alimente ces modèles, même si les débats persistent quant à leurs coûts, leur efficacité et leur réelle valeur ajoutée.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T3"
+    },
+    {
+      "url": "https://x.com/i/trending/2127360111966609548",
+      "date": "2026-11-30",
+      "title": "Amazon lance des applications de productivité basées sur l'IA pour concurrencer Microsoft Office.",
+      "description": "Par le biais de sa plateforme AWS Quick, Amazon a dévoilé Quick Docs, Sheets et Slides : de nouvelles applications permettant à des agents IA de modifier des documents, de mettre à jour des feuilles de calcul avec des données en temps réel et de réorganiser des présentations en collaboration avec les utilisateurs. Ces outils importent et exportent des fichiers Microsoft sans frais supplémentaires pour les abonnés et sont utilisés chaque mois par plus de 150 000 employés d’Amazon. Ce lancement, intervenu avant la conférence re:Invent, s’accompagne du projet de commercialiser des puces d’IA Trainium personnalisées en 2027, dans le but d’étendre la présence d’Amazon dans les domaines des logiciels et du matériel, malgré un accueil mitigé du marché.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T4"
+    },
+    {
+      "url": "https://x.com/i/trending/2127393507111477423",
+      "date": "2026-11-30",
+      "title": "AWS annonce Quick Docs, un outil d'édition collaborative basé sur l'IA, ainsi que d'autres produits, défiant ainsi Microsoft Office.",
+      "description": "Amazon Web Services (AWS) a annoncé Quick Docs, Quick Sheets et Quick Slides, des outils de productivité basés sur l'IA, lors de la conférence re:Invent 2026 à Las Vegas. Ces outils permettent la collaboration entre humains et agents IA et se positionnent en concurrent direct de Microsoft Office. Quick Docs sera disponible en avant-première dès décembre, et Sheets et Slides à partir de janvier 2027, avec la possibilité d'importer des fichiers existants. Fort de son succès auprès de plus de 150 000 utilisateurs en entreprise, AWS intensifie la concurrence sur le marché.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T5"
+    },
+    {
+      "url": "https://x.com/i/trending/2127397744302022952",
+      "date": "2026-11-30",
+      "title": "Le quatrième anniversaire de ChatGPT marque l'essor rapide de l'IA",
+      "description": "La version préliminaire de recherche d'OpenAI a atteint un million d'utilisateurs en seulement cinq jours, pour atteindre aujourd'hui 1,2 milliard d'utilisateurs hebdomadaires. L'entreprise a atteint une valorisation de 852 milliards de dollars en mars 2026, avec un chiffre d'affaires annuel de plusieurs dizaines de milliards. Elle a inspiré des concurrents tels que LLaMA, Claude, Bard et Grok, transformant un simple outil de messagerie instantanée en un outil quotidien indispensable pour la programmation, la recherche et la créativité. On la considère comme un tournant majeur, mêlant admiration pour sa rapidité et humour quant à ses particularités.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T6"
+    },
+    {
+      "url": "https://x.com/i/trending/2127457249576530016",
+      "date": "2026-11-30",
+      "title": "Nvidia s'engage à fournir 200 000 GPU aux usines d'IA israéliennes d'ici 2030",
+      "description": "L'entreprise a annoncé des partenariats avec Crusoe, Highrise AI, Nebius et SDS AI pour déployer des GPU Blackwell et Rubin dans de nouveaux centres qui seront mis en service progressivement d'ici 2030. Ces centres dynamiseront la cybersécurité, la santé, la robotique et d'autres domaines, tout en créant des emplois hautement qualifiés et en maintenant l'innovation en IA au niveau local. Nvidia, qui possède déjà un laboratoire à Tel Aviv et prévoit de construire un campus de recherche, considère ce projet comme une étape majeure pour renforcer le rôle d'Israël dans le domaine de l'IA à l'échelle mondiale, face à une demande croissante en puissance de calcul.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T7"
+    },
+    {
+      "url": "https://x.com/i/trending/2127483930492518510",
+      "date": "2026-11-30",
+      "title": "OpenAI et Anthropic appellent à limiter la superintelligence",
+      "description": "Les dirigeants d'OpenAI, dont Altman et le président Greg Brockman, ont proposé de limiter progressivement le développement de la superintelligence par rapport à l'intelligence humaine, tout en instaurant des garde-fous avant d'atteindre certains seuils de performance. Dario Amodei, PDG d'Anthropic, a appuyé cette proposition en appelant à une limitation de la vitesse d'amélioration de l'IA et à des mesures telles que le report de l'entraînement des modèles pour une sécurité renforcée. Les deux entreprises ont insisté sur l'importance de normes industrielles communes pour garantir que la sécurité reste au même niveau, même à un coût compétitif, afin que l'humanité garde la maîtrise de son avenir.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T8"
+    }
+  ],
+  "rejected": [
+    {
+      "url": "https://x.com/i/trending/2127238609631838614",
+      "subject": "Au Japon, les employés du laboratoire pharmaceutique Santen ont créé environ 4 000 agents IA avec Microsoft Copilot, ce qui pose la question de leur gestion.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page illisible (HTTP 404)"
+    },
+    {
+      "url": "https://x.com/i/trending/2127233102124814749",
+      "subject": "Un message d'Elon Musk relance la rumeur selon laquelle un laboratoire d'IA aurait cassé le chiffrement RSA ; des experts rappellent que rien n'est vérifié.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2127285089830891563",
+      "subject": "Une vidéo virale montre l'avatar IA « Emma » qui dérape quand on lui demande de répéter « A » cent fois.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page illisible (HTTP 404)"
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "claude": 11,
+      "codex": 0
+    },
+    "kept": 8,
+    "rejected": 3
+  }
+}

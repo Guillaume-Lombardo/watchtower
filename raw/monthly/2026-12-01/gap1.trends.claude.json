@@ -1,0 +1,133 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2116927699545428239",
+      "subject": "Anthropic empêche Claude de recréer à l'identique des jeux vidéo existants, même renommés."
+    },
+    {
+      "url": "https://x.com/i/trending/2116964309041316307",
+      "subject": "Le modèle d'amélioration vocale de Nvidia (NemotronLabs RE-USE) tourne presque en temps réel sur Android."
+    },
+    {
+      "url": "https://x.com/i/trending/2116928900114551288",
+      "subject": "L'agent IA Muse de Meta séduit au Japon, où les utilisateurs s'échangent des codes d'invitation."
+    },
+    {
+      "url": "https://x.com/i/trending/2116886938170908834",
+      "subject": "Le Nasdaq 100 perd environ 1 000 milliards de dollars, les investisseurs doutant de la rentabilité des dépenses en IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2117120138956984515",
+      "subject": "Elon Musk explique que Grok Bot coûte plus qu'il ne rapporte et resserre les quotas d'usage des abonnés."
+    },
+    {
+      "url": "https://x.com/i/trending/2117235745073311896",
+      "subject": "Au Japon, des illustrateurs s'inquiètent des illustrations générées par IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2117318855467123160",
+      "subject": "OpenAI va fusionner en décembre les limites d'usage de ChatGPT et de Codex."
+    },
+    {
+      "url": "https://x.com/i/trending/2117381220514283955",
+      "subject": "Un outil publié sur GitHub accélère l'inférence IA sur les cartes graphiques RTX de Nvidia."
+    },
+    {
+      "url": "https://x.com/i/trending/2117486465739567541",
+      "subject": "Des utilisateurs saluent les résultats de Claude Opus 5.5 en programmation et en création."
+    },
+    {
+      "url": "https://x.com/i/trending/2118756379188142230",
+      "subject": "Les utilisateurs de Claude Opus 5.5 sont partagés sur un changement soudain de son raisonnement."
+    },
+    {
+      "url": "https://x.com/i/trending/2117540022039552439",
+      "subject": "OpenAI montre que ChatGPT et Codex servent à la conception mécanique, à l'électronique et à la simulation."
+    },
+    {
+      "url": "https://x.com/i/trending/2117592794499788874",
+      "subject": "Microsoft limite Copilot Chat pour les utilisateurs sans licence Microsoft 365 Copilot et étend ses fonctions dans Office."
+    },
+    {
+      "url": "https://x.com/i/trending/2117627811506557207",
+      "subject": "OpenAI rachète Pierre Computer pour faire de Codex un espace de développement en équipe."
+    },
+    {
+      "url": "https://x.com/i/trending/2117728713424978191",
+      "subject": "OpenAI lance ChatGPT Images 2.6, qui crée des GIF et génère des images plus vite."
+    },
+    {
+      "url": "https://x.com/i/trending/2118130155885638075",
+      "subject": "ChatGPT Images 2.6 permet de réutiliser des images de référence d'un échange à l'autre et apporte de nouveaux modèles d'image à l'API."
+    },
+    {
+      "url": "https://x.com/i/trending/2118128704614482327",
+      "subject": "Au Japon, on parle de ChatGPT Images 2.6 et de sa génération d'animations GIF."
+    },
+    {
+      "url": "https://x.com/i/trending/2118517841913958710",
+      "subject": "Les images de ChatGPT deviennent plus réalistes et des astuces de prompt circulent pour qu'elles fassent moins « IA »."
+    },
+    {
+      "url": "https://x.com/i/trending/2117771039673376780",
+      "subject": "Plusieurs membres clés de l'équipe Claude Code quittent Anthropic avant son introduction en Bourse."
+    },
+    {
+      "url": "https://x.com/i/trending/2118481444595236976",
+      "subject": "Les investisseurs doutent de la valorisation de 1 500 milliards de dollars visée par Anthropic pour son introduction en Bourse."
+    },
+    {
+      "url": "https://x.com/i/trending/2118934885138407427",
+      "subject": "La valorisation visée par Anthropic pour son introduction en Bourse tombe à 1 100 milliards de dollars après la baisse des valeurs technologiques."
+    },
+    {
+      "url": "https://x.com/i/trending/2118012769354043744",
+      "subject": "Moonshot AI publie en poids ouverts Kimi K3.1 Pro, un modèle de 2 800 milliards de paramètres."
+    },
+    {
+      "url": "https://x.com/i/trending/2118090444685082652",
+      "subject": "Au Japon, on parle de la publication de Kimi K3.1 Pro sur Hugging Face."
+    },
+    {
+      "url": "https://x.com/i/trending/2118109554030555559",
+      "subject": "Après leurs victoires aux élections de mi-mandat, les démocrates relancent un projet de loi pour encadrer l'IA avancée."
+    },
+    {
+      "url": "https://x.com/i/trending/2118124843438948485",
+      "subject": "OpenAI lance GPT-6 Cyber, un modèle de cybersécurité qui a servi à valider des centaines de failles du noyau Linux."
+    },
+    {
+      "url": "https://x.com/i/trending/2118398936214044984",
+      "subject": "Google lance Gemini Omni 1.2 Flash, qui génère des vidéos plus longues à moindre prix."
+    },
+    {
+      "url": "https://x.com/i/trending/2118438055732277472",
+      "subject": "Au Japon, on parle de Gemini Omni 1.2 Flash, qui génère des vidéos jusqu'à 15 secondes."
+    },
+    {
+      "url": "https://x.com/i/trending/2118492488667398293",
+      "subject": "DeepSeek V4.1 Flash attire l'attention par sa vitesse et son faible coût parmi les modèles ouverts."
+    },
+    {
+      "url": "https://x.com/i/trending/2118539398707060850",
+      "subject": "Des développeurs préfèrent Claude Code à Codex pour son application de bureau et ses outils de gestion de projets."
+    },
+    {
+      "url": "https://x.com/i/trending/2118670070335283302",
+      "subject": "Après des teasers, la communauté IA attend de nouveaux modèles d'OpenAI et d'Alibaba (Qwen)."
+    },
+    {
+      "url": "https://x.com/i/trending/2118976857760559194",
+      "subject": "Grok Bot change les méthodes de travail de ses utilisateurs, malgré des limites d'usage et des pannes."
+    },
+    {
+      "url": "https://x.com/i/trending/2119113398700876207",
+      "subject": "Des utilisateurs de ChatGPT découvrent les capacités de GPT-6.2 Sol pour générer des scènes 3D."
+    },
+    {
+      "url": "https://x.com/i/trending/2119408174365319247",
+      "subject": "Après les propos de Sam Altman sur la mémoire inutilisée des PC, un développeur crée un script qui lui envoie un e-mail chaque jour."
+    }
+  ],
+  "notes": "Je n'ai pas ouvert X : toutes les URL viennent des résultats de la recherche web avec site:x.com/i/trending. J'ai estimé la date de chaque page à partir de l'horodatage contenu dans son identifiant. Pour la période du 01/11 00:00 au 08/11 23:59, heure de Paris, cela donne des identifiants entre environ 2116666525… et 2119565628…. Seules les pages dans cette fourchette sont retenues.\n\nPages écartées car hors période : par exemple 2116228585… (forfaits Max renommés), 2115838697… (Altman et la mémoire des PC), 2116082489… (chute des Bourses), 2115952581… (fan art retouché par IA) et 2119893388… (entretiens d'embauche par IA, 9 novembre).\n\nPages exclues volontairement :\n- 2118530780… et 2118887806…, deux vidéos satiriques générées par IA sur les élections de mi-mandat. Le sujet est surtout politique.\n- 2116919011… et 2117633169…, des failles du noyau Linux. Le titre ne mentionne pas l'IA.\n\nRequêtes sans résultat utile pour la période : Mistral, Sora/Veo, Apple/Siri, Tesla Optimus, Figure, Stargate/SoftBank, Palantir, deepfakes électoraux, AMD/TSMC et Perplexity. Je n'ai trouvé aucune page tendance francophone.\n\nDoutes :\n- Les résumés de X contiennent des noms de modèles et des chiffres non vérifiés.\n- Le titre de la page sur le Nasdaq (2116886938…) ne cite pas l'IA, mais son contenu lie la baisse aux dépenses en IA.\n- La page sur le script envoyé à Sam Altman (2119408174…) ne touche l'IA que de façon indirecte."
+}

@@ -1,0 +1,125 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2116731970004591075",
+      "subject": "DeepSeek publie dsh-superagent, un outil qui fait travailler plusieurs agents de programmation en parallèle."
+    },
+    {
+      "url": "https://x.com/i/trending/2116975342468382803",
+      "subject": "Mustafa Suleyman, de Microsoft, appelle à renoncer au développement d’une IA qui serait à la fois consciente et superintelligente."
+    },
+    {
+      "url": "https://x.com/i/trending/2117085754379682287",
+      "subject": "Le banc d’essai GDPx mesure les performances des modèles d’IA sur des tâches professionnelles spécialisées."
+    },
+    {
+      "url": "https://x.com/i/trending/2117194072230166887",
+      "subject": "OpenAI prévoit de réunir les quotas d’utilisation de ChatGPT et de Codex à partir de décembre."
+    },
+    {
+      "url": "https://x.com/i/trending/2117291066898444528",
+      "subject": "Le groupe chinois Meituan publie LongCat-2.5, un modèle d’IA qui compte 1 600 milliards de paramètres."
+    },
+    {
+      "url": "https://x.com/i/trending/2117332418256421329",
+      "subject": "Anthropic présente FlashProve, un système de preuve cryptographique destiné à vérifier quel modèle a produit une réponse."
+    },
+    {
+      "url": "https://x.com/i/trending/2117416317305131207",
+      "subject": "OpenAI déploie en interne Pando, une infrastructure Git conçue pour absorber le volume d’opérations générées par ses agents de programmation."
+    },
+    {
+      "url": "https://x.com/i/trending/2117583275786977399",
+      "subject": "Gemini 4 Carbon de Google prend la tête du classement d’Artificial Analysis."
+    },
+    {
+      "url": "https://x.com/i/trending/2117605830422048922",
+      "subject": "Google prévoit un accès progressif à Gemini 4 Carbon, en commençant par des équipes de cyberdéfense sélectionnées."
+    },
+    {
+      "url": "https://x.com/i/trending/2117629094309646601",
+      "subject": "Selon un avis présenté à la Cour de justice de l’Union européenne, l’utilisation d’articles de presse par Gemini pourrait porter atteinte au droit d’auteur."
+    },
+    {
+      "url": "https://x.com/i/trending/2117640070589002034",
+      "subject": "Anthropic indique utiliser Claude pour accélérer la conception de ses propres puces d’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2117689410611269678",
+      "subject": "Meta prépare une émission obligataire pour financer ses investissements dans l’IA et ses infrastructures."
+    },
+    {
+      "url": "https://x.com/i/trending/2117728513834856914",
+      "subject": "Anthropic présente à ses investisseurs le travail de son équipe de conception de puces, qui s’appuie sur Claude."
+    },
+    {
+      "url": "https://x.com/i/trending/2118015143208423849",
+      "subject": "Moonshot AI publie les poids de Kimi K3.1 Pro sur Hugging Face."
+    },
+    {
+      "url": "https://x.com/i/trending/2118043125419831759",
+      "subject": "Together AI présente Together Compiler, un outil qui adapte l’optimisation de l’inférence lorsque les modèles changent."
+    },
+    {
+      "url": "https://x.com/i/trending/2118113412031070443",
+      "subject": "Le passage à un quota commun pour ChatGPT et Codex suscite des réactions chez les abonnés qui utilisent intensivement les deux outils."
+    },
+    {
+      "url": "https://x.com/i/trending/2118125161194926199",
+      "subject": "OpenAI présente GPT-6 Cyber, un modèle de cybersécurité réservé à des utilisateurs autorisés."
+    },
+    {
+      "url": "https://x.com/i/trending/2118298102448677157",
+      "subject": "Des référendums locaux organisés lors des élections américaines de mi-mandat approuvent des restrictions visant les centres de données."
+    },
+    {
+      "url": "https://x.com/i/trending/2118393216366227826",
+      "subject": "Les votes locaux américains sur les centres de données alimentent le débat sur l’acceptation des infrastructures de l’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2118406567187947755",
+      "subject": "Anthropic lance aux États-Unis une fonction bêta qui permet de connecter ses comptes bancaires à Claude en lecture seule."
+    },
+    {
+      "url": "https://x.com/i/trending/2118427442922901851",
+      "subject": "L’organisme indépendant METR estime que le rythme auquel progressent les capacités des modèles d’Anthropic a environ doublé."
+    },
+    {
+      "url": "https://x.com/i/trending/2118474987443294672",
+      "subject": "Sur fond de restrictions locales aux États-Unis, OpenAI publie des engagements envers les collectivités qui accueillent ses centres de calcul."
+    },
+    {
+      "url": "https://x.com/i/trending/2118681131998417328",
+      "subject": "Alibaba laisse entrevoir Qwen 4 dans une publication qui fait référence au philosophe chinois Zhuangzi."
+    },
+    {
+      "url": "https://x.com/i/trending/2118755132603060694",
+      "subject": "Une offre d’essai de Kimi K3.1 Pro sur la plateforme de Nvidia accompagne la publication des poids du modèle."
+    },
+    {
+      "url": "https://x.com/i/trending/2118773898007199973",
+      "subject": "Meta ajoute à son assistant IA des fonctions de mémoire active, de concentration et d’organisation par espaces."
+    },
+    {
+      "url": "https://x.com/i/trending/2118824973016117608",
+      "subject": "La mise à disposition des poids de Kimi K3.1 Pro ouvre l’accès au modèle de Moonshot AI en dehors de son service hébergé."
+    },
+    {
+      "url": "https://x.com/i/trending/2119013893754212425",
+      "subject": "Une évaluation de METR examine dans quelle mesure les outils d’IA accélèrent le développement des capacités logicielles des modèles d’Anthropic."
+    },
+    {
+      "url": "https://x.com/i/trending/2119142817997996106",
+      "subject": "Anthropic expérimente une méthode qui réorganise hors ligne les souvenirs d’un agent pour améliorer leur réutilisation."
+    },
+    {
+      "url": "https://x.com/i/trending/2119402226183520711",
+      "subject": "Selon le Financial Times, Anthropic s’engage à dépenser 3,4 milliards de dollars en générateurs à gaz pour alimenter ses centres de données."
+    },
+    {
+      "url": "https://x.com/i/trending/2119515552247087313",
+      "subject": "Le projet de loi danois visant à protéger le visage, la voix et les mouvements des personnes contre les deepfakes revient dans les discussions sur X."
+    }
+  ],
+  "notes": "Les 30 identifiants datent du 1er au 8 novembre 2026 inclus, heure de Paris. Les liens ont été repérés dans des revues quotidiennes indexées. X a renvoyé une erreur 403 pour les 30 ouvertures directes, si bien que les sujets reposent sur le contexte des liens dans ces revues et que les titres exacts restent à vérifier. Les requêtes directes en français sur « IA » et « intelligence artificielle », ainsi que celles sur Mistral, n’ont donné aucun lien exploitable dans la période."
+}
