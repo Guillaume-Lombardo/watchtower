@@ -1,0 +1,41 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2127457249576530016",
+      "subject": "Nvidia et ses partenaires annoncent le déploiement de plus de 200 000 GPU pour des centres de calcul dédiés à l’IA en Israël."
+    },
+    {
+      "url": "https://x.com/i/trending/2127627708935065600",
+      "subject": "La vidéo générée par IA « The Fold », qui met en scène un sorcier dans un univers surréaliste, devient virale."
+    },
+    {
+      "url": "https://x.com/i/trending/2127758753139396777",
+      "subject": "Des rumeurs évoquent une sortie de Claude Opus 5.6 en décembre, sans confirmation d’Anthropic."
+    },
+    {
+      "url": "https://x.com/i/trending/2127833397968154707",
+      "subject": "Amazon lance Ergo, un modèle à poids ouverts conçu pour la programmation et les tâches confiées à des agents."
+    },
+    {
+      "url": "https://x.com/i/trending/2128133015205552128",
+      "subject": "Ora lève 75 millions de dollars pour aider les entreprises à rendre leurs sites web utilisables par des agents IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2128143546075296165",
+      "subject": "L’entrée en application de l’interdiction européenne des outils d’IA qui génèrent des images intimes sans consentement suscite des réactions sur X."
+    },
+    {
+      "url": "https://x.com/i/trending/2128678589629427742",
+      "subject": "Le ralentissement de la croissance des revenus d’OpenAI et le retard annoncé du rapport trimestriel de Nvidia pèsent sur les valeurs liées à l’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2128678719241773347",
+      "subject": "La sortie de Qwen4-35B-A3B d’Alibaba relance les discussions sur l’usage de modèles locaux pour la programmation."
+    },
+    {
+      "url": "https://x.com/i/trending/2129636790118003058",
+      "subject": "Les progrès de l’IA alimentent les spéculations sur l’arrivée d’une singularité technologique."
+    }
+  ],
+  "notes": "Neuf URL complètes ont été repérées dans des résultats externes. Leurs identifiants les datent du 30/11 au 06/12, heure de Paris. L’accès direct aux pages X était indisponible et les sujets ont été établis à partir des résultats qui les citaient. Le rattachement de la page sur la singularité repose sur des commentaires d’utilisateurs. Les recherches sur MiniMax-M4, Mistral, DeepSeek, Trainium4, l’intégration d’Antigravity dans Colab et les annonces de cryptographie d’OpenAI et d’Anthropic n’ont livré aucune URL complète exploitable sur la période."
+}

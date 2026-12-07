@@ -1,0 +1,557 @@
+{
+  "items": [
+    {
+      "title": "Amazon publie Ergo, son premier grand modèle open weights, et une puce d'inférence Trainium3SR",
+      "summary": "À re:Invent, AWS a présenté Ergo, un modèle mixture-of-experts de 1 100 milliards de paramètres (environ 55 milliards actifs par jeton), avec 1 million de jetons de contexte, texte seul et orienté code et agents. Les poids sont sur Hugging Face sous une licence maison qui impose un accord séparé aux hébergeurs de modèles réalisant plus de 20 M$ de revenus. Sur Bedrock, il coûte 1 $ par million de jetons en entrée et 3 $ en sortie ; Amazon annonce jusqu'à 2 200 jetons/s sur le nouveau système Trainium3SR, environ cinq fois plus vite que Trainium3. Selon Amazon, Ergo devance les modèles open weights testés mais reste derrière les derniers modèles fermés d'OpenAI et d'Anthropic.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/01/aws-ergo-open-weight-ai-model.html",
+      "other_urls": [
+        "https://venturebeat.com/technology/amazon-debuts-open-weights-ai-model-ergo-running-at-up-to-2-200-tokens-per-second-on-its-trainium-chips",
+        "https://www.geekwire.com/2026/amazon-shifts-ai-strategy-with-new-open-weights-ergo-model-and-faster-trainium3sr-system/",
+        "https://x.com/i/trending/2127833397968154707"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La sortie a été relayée sur X en insistant sur la taille du modèle, sa vitesse sur Trainium et son prix bas sur Bedrock."
+    },
+    {
+      "title": "AWS rend Claude disponible sur site via ses AI Factories",
+      "summary": "AWS et Anthropic permettent pour la première fois de faire tourner Claude dans les centres de données des clients, via le service géré AWS AI Factories et Bedrock. AWS déploie et exploite l'infrastructure, le client fournit l'espace et l'énergie, et les entrées et sorties restent sur site. L'offre vise d'abord les administrations et les secteurs réglementés ; AWS a aussi lancé en préversion Claude Managed Agents pour Bedrock dans 14 régions.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-02",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/",
+      "other_urls": [
+        "https://www.techzine.eu/news/infrastructure/146246/aws-takes-claude-on-premises-for-the-first-time/",
+        "https://itwire.com/business-it-news/data/aws-re-invent-2026-day-3-claude-goes-on-premises-aurora-learns-to-branch-and-swami-sivasubramanian-says-agents-are-built-on-data"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "AWS lance Quick Docs, Sheets et Slides pour concurrencer Microsoft 365",
+      "summary": "Juste avant re:Invent, AWS a annoncé trois applications bureautiques natives IA intégrées à son assistant AWS Quick : traitement de texte, tableur et présentations, où humains et agents modifient le même fichier. Quick Docs entre en préversion en décembre 2026, Quick Sheets et Quick Slides en janvier 2027. AWS revendique plus de 500 fonctions dans Sheets ; Amazon avait déjà tenté l'exercice avec WorkDocs, abandonné depuis.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "GeekWire",
+      "url": "https://www.geekwire.com/2026/11/30/amazon-takes-on-microsoft-365-and-google-docs-with-its-own-ai-native-docs-spreadsheets-and-slides/",
+      "other_urls": [
+        "https://www.techrepublic.com/article/news-aws-quick-docs-sheets-slides-preview/",
+        "https://x.com/i/trending/2127393507111477423",
+        "https://x.com/i/trending/2128250697670111595"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, l'annonce est présentée comme une attaque frontale d'AWS contre Microsoft Office pendant re:Invent."
+    },
+    {
+      "title": "SpaceX rebaptise Cursor en Grok Build",
+      "summary": "Le 30 novembre, SpaceX a annoncé que Cursor, racheté en août, devient Grok Build : l'application de bureau prend ce nom et l'outil terminal Grok Build en devient le compagnon. L'application a été réécrite et une nouvelle fenêtre Agents est en bêta ouverte. À partir du 7 décembre, il faut mentionner @Build au lieu de @Cursor dans Slack, GitHub, Linear ou Jira. Le même jour, le domaine x.ai a commencé à rediriger vers spacexsi.com.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Grok (SpaceXSI)",
+      "url": "https://grok.com/news/cursor-is-now-grok-build",
+      "other_urls": [
+        "https://thenewstack.io/spacex-cursor-grok-build/",
+        "https://9to5mac.com/2026/11/30/spacex-gives-cursor-a-new-name-and-faster-interface/",
+        "https://x.com/i/trending/2127446729956176159"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les réactions oscillent entre enthousiasme pour la nouvelle application, plus rapide, et regret de voir disparaître le nom Cursor."
+    },
+    {
+      "title": "OpenAI renonce à retirer ses modèles de Grok Build",
+      "summary": "OpenAI a conclu le 2 décembre un nouvel accord avec SpaceX : ses modèles restent disponibles dans Grok Build (ex-Cursor), y compris toute la famille GPT-6 (Astra, Sol 6.2). Cela annule la coupure annoncée après le rachat de Cursor par SpaceX. OpenAI dit avoir obtenu des protections plus fortes sur l'usage de ses modèles et de leurs sorties ; les conditions financières ne sont pas publiées.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "The New Stack",
+      "url": "https://thenewstack.io/openai-spacex-grok-build/",
+      "other_urls": [
+        "https://www.thestandard.com.hk/innovation/article/350317/OpenAI-reverses-plan-to-cut-SpaceX-owned-Grok-Build-access-to-its-models",
+        "https://www.cryptopolitan.com/openai-spacex-deal-gpt-6-models-grok-build/",
+        "https://x.com/i/trending/2128281000308568087"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, on retient qu'on peut de nouveau choisir entre Grok, GPT-6, Claude et Gemini dans un même outil."
+    },
+    {
+      "title": "Nvidia et ses partenaires prévoient plus de 200 000 GPU en Israël d'ici 2030",
+      "summary": "Le 30 novembre, Nvidia a annoncé avec Crusoe, Highrise AI, Nebius et SDS AI des « usines d'IA » en Israël qui totaliseront plus de 200 000 GPU Blackwell et Rubin, mises en service par étapes jusqu'en 2030. SDS AI ajoute 30 240 GPU Rubin en 2027 et vise 100 000 GPU en 2029 ; Nebius dispose de plus de 200 MW sous contrat. Le chiffre total additionne des plans de déploiement, pas des GPU déjà en service.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Bloomberg Government",
+      "url": "https://news.bgov.com/artificial-intelligence/israel-to-install-200-000-nvidia-chips-in-data-centers-by-2030",
+      "other_urls": [
+        "https://letsdatascience.com/news/nvidia-and-partners-plan-buildout-of-more-than-200000-gpus-i-9f3a10db",
+        "https://cryptobriefing.com/nvidia-partners-israel-ai-infrastructure-buildout/",
+        "https://x.com/i/trending/2127457249576530016"
+      ],
+      "importance": 3,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, l'annonce a été rapprochée des affaires politiques visant Jensen Huang, avec des mèmes et des soupçons de pressions, tandis que Nvidia parle d'expansion commerciale classique."
+    },
+    {
+      "title": "Kyber Galaxy : Nvidia et SpaceX préparent un rack Vera Rubin pour l'orbite",
+      "summary": "À sa GTC de Washington, Nvidia a présenté Kyber Galaxy, une version du rack Vera Rubin NVL72 (72 GPU Rubin, 36 CPU Vera) conçue avec SpaceX pour l'orbite. Nvidia annonce la même densité de calcul qu'au sol pour un tiers du volume, avec un câblage supprimé et une résistance aux radiations. Un premier déploiement est prévu en 2027, sur les satellites Starmind que SpaceX veut lancer. L'annonce s'inscrit dans une plateforme « Space Computing » qui inclut aussi Jetson et la boîte à outils géospatiale GeoNeMo.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-01",
+      "source": "Via Satellite",
+      "url": "https://www.satellitetoday.com/technology/2026/12/01/nvidia-debuts-computing-platform-for-space-working-with-spacex/",
+      "other_urls": [
+        "https://thenextweb.com/news/nvidia-spacex-kyber-galaxy-vera-rubin-orbit",
+        "https://datacenterdynamics.com/en/news/nvidia-and-spacex-collaborate-on-orbital-data-center-compute-platform-dubbed-space-computing",
+        "https://x.com/i/trending/2127746936942084506"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, le projet est présenté comme un moyen d'échapper aux contraintes énergétiques terrestres et de traiter en orbite les données satellitaires."
+    },
+    {
+      "title": "Jensen Huang interrogé par le Sénat sur les puces Nvidia parties en Chine",
+      "summary": "Le 3 décembre, le PDG de Nvidia a témoigné seul pendant environ 3 h 12 devant la commission bancaire du Sénat, lors d'une audition sur les contrôles à l'export. Des sénateurs des deux partis l'ont interrogé sur des puces arrivées en Chine et sur ses liens avec Alice Huang, dirigeante de la société singapourienne Megaspeed ; il a reconnu que de la contrebande avait probablement eu lieu, tout en niant avoir transmis des informations sensibles. Il avait témoigné le même jour à huis clos devant trois commissions de la Chambre. La commission a voté une citation à comparaître pour le secrétaire au Commerce Howard Lutnick s'il ne se présente pas sous deux semaines.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "NPR",
+      "url": "https://www.npr.org/2026/12/03/nx-s1-6058837/nvidia-jensen-huang-senate-hearing",
+      "other_urls": [
+        "https://fortune.com/2026/12/03/jensen-huang-nvidia-senate-banking-committee-hearing-megaspeed-china/",
+        "https://www.npr.org/2026/12/04/nx-s1-6066030/jensen-huang-nvidia-house-testimony",
+        "https://x.com/i/trending/2128596264132423920"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "L'audition a suscité des réactions très partagées sur X, entre dénonciation d'une mise en scène, appels à la démission de Huang et critiques de l'influence des géants de la tech."
+    },
+    {
+      "title": "La Justice américaine dit n'avoir aucune preuve de délit de Nvidia ou de Huang",
+      "summary": "Invité de Meet the Press (NBC) et Face the Nation (CBS) le 6 décembre, le ministre de la Justice Todd Blanche a déclaré ne voir aucune preuve que Nvidia ou Jensen Huang aient enfreint la loi, qualifiant l'entreprise de bonne entreprise citoyenne. Les enquêtes visent des sociétés tierces soupçonnées d'avoir contourné les restrictions d'export, et Blanche n'exclut pas que de nouveaux éléments changent l'analyse. Le sénateur Mark Warner a confirmé des enquêtes du FBI liées à Alice Huang et reproché à l'exécutif de blanchir trop tôt le patron de Nvidia.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-06",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/06/no-evidence-huang-nvidia-committed-crime-but-probe-continues-blanche.html",
+      "other_urls": [
+        "https://www.nbcnews.com/politics/justice-department/attorney-general-todd-blanche-evidence-nvidia-ceo-jensen-huang-crimes-rcna613080",
+        "https://www.cbsnews.com/news/todd-blanche-jensen-huang-pardon-trump/",
+        "https://x.com/i/trending/2129589976585338907"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, ces déclarations ont fait passer le débat des accusations à une forme de clarification, tout en rappelant que les enquêtes continuent."
+    },
+    {
+      "title": "L'action Nvidia chute de plus de 7 % sur un report de son rapport trimestriel",
+      "summary": "Le 4 décembre, Semafor a rapporté que Nvidia devait encore repousser le dépôt de son formulaire 10-Q, déjà décalé après la publication de ses résultats trimestriels. L'action a perdu 7,7 % à 138,92 $, sa troisième pire séance de 2026, et a entraîné Oracle et les indices dans sa baisse. Nvidia n'a pas donné de raison ; des analystes relient ce retard à l'examen approfondi de ses déclarations au lendemain de l'audition de Huang.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Benzinga",
+      "url": "https://www.benzinga.com/markets/equities/26/12/63884869/stock-market-today-nvidia-10q-filing-delay-health-care-jobs-report",
+      "other_urls": [
+        "https://seekingalpha.com/news/4679532-nvidia-falls-as-its-expected-to-delay-10-q-filing-report",
+        "https://finance.yahoo.com/markets/stocks/articles/nvidia-stock-plunging-reports-delayed-164720254.html",
+        "https://x.com/i/trending/2128678589629427742"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la chute de Nvidia a été associée aux chiffres décevants prêtés à OpenAI et à la baisse générale des valeurs tech."
+    },
+    {
+      "title": "Le chiffre d'affaires annualisé d'OpenAI plafonne autour de 50 Md$",
+      "summary": "Selon le Wall Street Journal, qui cite des sources anonymes, OpenAI a fini novembre à environ 50 milliards de dollars de revenus annualisés, un niveau stable depuis deux mois et inférieur d'environ 20 % à son objectif interne pour le quatrième trimestre. OpenAI n'a pas confirmé le chiffre. Ce ralentissement pèse sur une société qui a pris d'énormes engagements de calcul auprès de Nvidia, Oracle et d'autres fournisseurs.",
+      "category": "societes",
+      "kind": "rumeur",
+      "date": "2026-12-04",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
+      "other_urls": [
+        "https://www.pymnts.com/news/artificial-intelligence/2026/openai-annualized-revenue-stalls-50-billion-dollars-before-potential-ipo/",
+        "https://x.com/i/trending/2128678589629427742"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la stagnation est attribuée à l'accueil décevant de GPT-6.2 et mise en relation avec les engagements de calcul d'OpenAI auprès de Nvidia et Oracle."
+    },
+    {
+      "title": "L'action Anthropic proche de ses records après une forte remontée",
+      "summary": "Introduite en bourse à 83 $, l'action Anthropic (ANT, Nasdaq) a clôturé à 111,78 $ le 2 décembre, son plus haut de clôture, et progressait encore de 4,7 % à 117,05 $ en pré-séance le 3 décembre. Elle a pris environ 47 % en cinq séances, portée par le rebond des valeurs tech et par l'hypothèse, avancée par JPMorgan, d'une entrée anticipée dans le Nasdaq-100. Le consensus compte 12 recommandations d'achat et trois neutres, pour un objectif moyen d'environ 139 $.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "Yahoo Finance (TipRanks)",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/anthropic-stock-ant-pops-5-183849440.html",
+      "other_urls": [
+        "https://www.tipranks.com/news/anthropic-stock-price-target-analysts-say-buy-set-price-targets-up-to-150",
+        "https://x.com/i/trending/2127553576008646657"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la remontée a été comparée à l'ascension de Nvidia, et certains s'inquiètent de valorisations excessives."
+    },
+    {
+      "title": "Claude projects : un coordinateur qui répartit le travail en fils parallèles",
+      "summary": "Anthropic a ouvert en bêta, pour les offres Team et Enterprise, une version repensée des projets Claude. Une conversation principale, le coordinateur, découpe le travail en fils exécutés en parallèle, qui héritent des instructions et de la mémoire du projet. Les organisations Team y auront accès par défaut à partir du 9 décembre, sauf refus d'un administrateur ; sur Enterprise, l'activation reste manuelle. Anthropic prévient que les projets consomment plus vite les quotas.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Anthropic (blog Claude)",
+      "url": "https://claude.com/blog/claude-projects-beta-on-team-and-enterprise",
+      "other_urls": [
+        "https://fourweekmba.com/ai-claude-projects-reach-team-plans-on-by-default-from-dec-9/",
+        "https://x.com/i/trending/2127521330883076469"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, des utilisateurs partagent des guides pour tirer parti des projets, avec des astuces de gestion du contexte et de sous-agents."
+    },
+    {
+      "title": "Anthropic testerait de nouveaux « Opus Next » et « Sonnet Next »",
+      "summary": "D'après TestingCatalog, Anthropic fait tester discrètement à un petit groupe de nouveaux modèles appelés Opus Next et Sonnet Next, que les testeurs surnomment Opus 5.6 et Sonnet 5.6. Les tests se seraient interrompus le 1er décembre, puis auraient repris dès le 2 avec de nouveaux checkpoints jugés plus économes en jetons. Anthropic n'a annoncé ni ces modèles ni de date de sortie, et les démonstrations qui circulent sont sélectionnées, voire pour certaines inventées.",
+      "category": "modeles",
+      "kind": "rumeur",
+      "date": "2026-12-05",
+      "source": "TestingCatalog",
+      "url": "https://www.testingcatalog.com/anthropic-tests-new-opus-next-and-sonnet-next-checkpoints/",
+      "other_urls": [
+        "https://cryptobriefing.com/anthropic-sonnet-next-opus-next-december-leaks/",
+        "https://x.com/dummerspast39/status/2129571160815698132",
+        "https://x.com/i/trending/2127758753139396777"
+      ],
+      "importance": 2,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, des testeurs pensent qu'une sortie est imminente parce que les routes de test ont été retirées, et comparent ces modèles à Gemini 4 Neon."
+    },
+    {
+      "title": "Anthropic publie sa courbe de perte et critique un plafond fondé sur la seule perte",
+      "summary": "Le 4 décembre, Jared Kaplan a publié la courbe de perte en pré-entraînement des modèles Claude, de Claude 1 jusqu'à des modèles internes non publiés. Il répondait à Jakub Pachocki (OpenAI), qui avait proposé fin novembre des seuils communs fondés sur la perplexité. Selon Kaplan, la perte ignore les gains du post-entraînement : Claude 3.5, 3.6 et 3.7 Sonnet avaient presque la même perte mais obtenaient 130, 133 et 140 sur l'indice de capacités interne d'Anthropic. Il propose plutôt un ensemble de mesures, dont un score de capacités, des tests de contournement de la surveillance et une mesure de l'accélération de la recherche par l'IA.",
+      "category": "recherche",
+      "kind": "analyse",
+      "date": "2026-12-04",
+      "source": "Anthropic",
+      "url": "https://anthropic.com/research/measuring-capabilities-pacing-frontier",
+      "other_urls": [
+        "https://www.unite.ai/anthropic-shares-loss-curve-and-proposes-multi-metric-ai-pacing/",
+        "https://x.com/i/trending/2128946182043119726",
+        "https://x.com/i/trending/2128928364383838483"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, on a surtout relevé le score de 186,3 d'un modèle interne de novembre, contre 179,4 pour Fable 5.2, et le fait que la plupart des modèles de 2026 sont restés sous 10²⁶ FLOP."
+    },
+    {
+      "title": "Des failles cryptographiques trouvées par l'IA inquiètent, OpenAI et Anthropic rassurent",
+      "summary": "Le 2 décembre, neuf groupes, dont Amazon, Anthropic, Apple, Google, Meta, Microsoft et OpenAI, ont appuyé l'appel du gouvernement américain à migrer au plus vite vers les standards post-quantiques du NIST, après des découvertes de modèles d'IA sur certains chiffrements. Le 5 décembre, OpenAI et Anthropic ont précisé que des modèles non publiés avaient trouvé des faiblesses mathématiques préexistantes, sans effet sur les standards post-quantiques ni menace immédiate. Le bitcoin, tombé vers 41 400 $ après une semaine de recul d'environ 25 %, est remonté vers 44 600 $.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-05",
+      "source": "CoinDesk",
+      "url": "https://www.coindesk.com/markets/2026/12/05/bitcoin-rebounds-to-usd44-600-as-openai-anthropic-downplay-encryption-threat",
+      "other_urls": [
+        "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+        "https://www.ctvnews.ca/business/article/tech-companies-back-us-call-to-upgrade-encryption-systems-as-cybersecurity-fears-mount/",
+        "https://x.com/i/trending/2129274604979970103"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, la chute du bitcoin a nourri la crainte des marchés, que Michael Saylor a qualifiée de FUD, tandis que des chercheurs mettaient en avant une transaction bitcoin résistante au quantique."
+    },
+    {
+      "title": "Microsoft vend Copilot Business sans abonnement Microsoft 365",
+      "summary": "Depuis le 1er décembre, les entreprises peuvent acheter Copilot Business sans licence Microsoft 365, une condition imposée depuis le lancement commercial de 2023. Le tarif est de 21 $ par utilisateur et par mois en engagement annuel, ou 18 $ la première année pour un engagement pris avant le 31 décembre. L'offre donne accès à des modèles d'OpenAI et d'Anthropic ; Cowork, Code et Autopilot sont facturés à l'usage en crédits Copilot, et Work IQ reste lié à une licence Microsoft 365.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "The Register",
+      "url": "https://www.theregister.com/ai-and-ml/2026/12/02/microsoft-will-now-sell-you-copilot-without-the-365-baggage/5313973",
+      "other_urls": [
+        "https://9to5windows.com/microsoft-lets-businesses-buy-copilot-without-microsoft-365/",
+        "https://x.com/i/trending/2127452070450200931",
+        "https://x.com/i/trending/2127740569770193334"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, l'offre est présentée comme un moyen pour les entreprises sans Microsoft 365 d'adopter Copilot plus facilement."
+    },
+    {
+      "title": "L'UE interdit les applications de « nudification » et les deepfakes sexuels",
+      "summary": "Depuis le 2 décembre 2026, l'AI Act interdit de mettre sur le marché ou d'utiliser dans l'UE des systèmes d'IA générant des contenus sexuels non consentis de personnes identifiables, dont les applications de « nudification », ainsi que des contenus pédocriminels. Les amendes peuvent atteindre 35 M€ ou 7 % du chiffre d'affaires mondial. Au titre du DSA, la Commission a envoyé des demandes d'information à Google Play, l'App Store d'Apple, Google Search et Meta ; les lignes directrices sont ouvertes aux commentaires jusqu'au 8 janvier 2027.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Commission européenne",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply",
+      "other_urls": [
+        "https://www.technology.org/2026/12/03/eu-ai-act-ban-nudification-apps-takes-effect-dsa-app-stores/",
+        "https://x.com/i/trending/2128143546075296165"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, l'interdiction est saluée comme une réponse attendue à une violence sexiste qui touche surtout les femmes."
+    },
+    {
+      "title": "OpenAI étend ses agents Dots à tous les abonnés payants de ChatGPT",
+      "summary": "Le 2 décembre, OpenAI a ouvert ses agents proactifs Dots à ChatGPT Plus, Pro, Business Standard et Business Premium dans le monde entier, y compris dans l'EEE, au Royaume-Uni et en Suisse ; ils sont activés par défaut sur Enterprise, gratuits jusqu'au 13 janvier 2027. Ces agents suivent des tâches dans la durée (factures, prix, relances) et se connectent aux e-mails, agendas et Google Drive. Les achats via ChatGPT Wallet, toujours validés par l'utilisateur, sont limités aux États-Unis.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+      "other_urls": [
+        "https://www.androidauthority.com/chatgpt-plus-dots-rollout-3742219/",
+        "https://x.com/i/trending/2128143549111918705"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, on relève surtout l'ouverture aux abonnés Plus dans l'UE et au Royaume-Uni, ainsi que la refonte de l'application mobile."
+    },
+    {
+      "title": "Alibaba publie Qwen4-35B-A3B, premier Qwen 4 open weights",
+      "summary": "Le 4 décembre, l'équipe Qwen a publié sur Hugging Face, sous licence Apache 2.0, Qwen4-35B-A3B, un modèle multimodal mixture-of-experts (texte, image, vidéo en entrée) d'environ 35 milliards de paramètres dont près de 3 milliards actifs. Il offre un contexte natif d'un million de jetons et est livré en BF16, FP8 et GGUF, avec une prise en charge immédiate par vLLM, SGLang et llama.cpp. Les premières évaluations le placent devant le Qwen3.8-27B dense sur certains tests, mais il consomme beaucoup de jetons.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/2026/12/04/alibaba-qwen4-35b-a3b-open-weight-moe-1m-context/",
+      "other_urls": [
+        "https://letsdatascience.com/news/alibaba-qwen-releases-open-weight-qwen4-35b-a3b-under-apache-dfa38350",
+        "https://x.com/i/trending/2128678719241773347"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, on souligne qu'il tourne sur une machine de 18 Go de RAM et qu'il rend l'IA avancée accessible en local."
+    },
+    {
+      "title": "MiniMax lance M4, un modèle de 2 740 milliards de paramètres conçu pour les puces chinoises",
+      "summary": "Le 3 décembre, la société shanghaïenne MiniMax a présenté M4, un modèle de 2,74 billions de paramètres prévu pour les accélérateurs Huawei Ascend et T-Head, et non pour Nvidia. L'entreprise revendique un niveau de premier plan parmi les modèles open weights chinois, surtout en code et en tâches d'agent, tout en reconnaissant un retard sur les meilleurs modèles étrangers. Son action cotée à Hong Kong a bondi jusqu'à 48 % en séance le 4 décembre.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "The Star (Bloomberg)",
+      "url": "https://www.thestar.com.my/tech/tech-news/2026/12/04/minimax-unveils-new-ai-model-built-to-run-on-chinese-chips",
+      "other_urls": [
+        "https://www.bloomberg.com/news/articles/2026-12-03/minimax-unveils-new-ai-model-built-to-run-on-chinese-chips",
+        "https://www.geopolitechs.org/p/minimax-m4-chinas-first-trillion"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Gemini 4 Neon arrive dans le mode IA de la recherche Google",
+      "summary": "Google déploie dans le monde entier Gemini 4 Neon, sorti le 18 novembre, dans le mode IA de son moteur de recherche pour les abonnés Google AI Pro et Ultra. Ils peuvent le choisir dans le menu des modèles, mais Gemini 4 Hydrogen reste le modèle par défaut. Google n'a publié ni limites d'usage ni chiffres de latence ou de qualité propres à la recherche.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Search Engine Roundtable",
+      "url": "https://seroundtable.com/google-ai-mode-gemini-4-neon-42681.html",
+      "other_urls": [
+        "https://letsdatascience.com/news/google-adds-gemini-4-neon-to-ai-mode-for-subscribers-95f6c58a",
+        "https://x.com/i/trending/2128703215151788051"
+      ],
+      "importance": 2,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, des utilisateurs disent quitter des services concurrents pour Neon, dont ils apprécient les résultats sur des tâches concrètes."
+    },
+    {
+      "title": "Google limite à Antigravity les sanctions liées à son outil de code",
+      "summary": "Après la suspension très commentée d'un compte Google d'un développeur qui utilisait Antigravity, Google a réécrit la section 6 des conditions de l'outil. Une infraction ne coupe plus que l'accès à Antigravity, avec possibilité d'appel, sans conséquence sur le reste du compte Google. Les conditions listent désormais les montages autorisés et interdits, comme la réutilisation des jetons OAuth hors de l'environnement officiel. Google attribue la suspension initiale à une erreur de ses systèmes anti-abus.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "InfoWorld",
+      "url": "https://infoworld.com/article/4255695/google-limits-antigravity-bans-to-the-coding-tool-spells-out-banned-agent-setups.html",
+      "other_urls": [
+        "https://androidauthority.com/google-antigravity-terms-changes-account-ban-3741555",
+        "https://x.com/i/trending/2127940268649529799"
+      ],
+      "importance": 2,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Sur X, les suspensions de comptes ont inquiété, au point qu'un ingénieur de DeepMind a proposé son aide en message privé, avant la clarification de Google."
+    },
+    {
+      "title": "Ora lève 75 M$ pour adapter les sites web aux agents d'IA",
+      "summary": "La start-up Ora, cofondée par Assaf Elovic et Liad Yosef, est sortie de l'ombre le 2 décembre avec 75 millions de dollars levés en amorçage (Sequoia, Index) et en série A (Bessemer), pour une valorisation de 435 M$ après levée. Elle construit l'infrastructure qui permet aux agents de naviguer sur des sites et d'y effectuer des transactions. Selon ses propres mesures, un agent consomme jusqu'à 45 fois plus de jetons sur un site conçu pour les humains.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/02/sequoia-index-and-bessemer-back-oras-75m-bet-to-make-the-web-ready-for-ai-agents/?rand=23331",
+      "other_urls": [
+        "https://www.ynetnews.com/business/article/ryimksakqg",
+        "https://x.com/i/trending/2128133015205552128"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, on reprend l'idée que les bots représentent déjà une grande part des requêtes web et que le web doit être refait pour les agents."
+    },
+    {
+      "title": "Cognition valorisée 78 Md$ après une levée de 3 Md$",
+      "summary": "Cognition, éditeur de l'agent de code Devin, a levé plus de 3 milliards de dollars pour une valorisation de 78 Md$, plus de 60 % de plus que les 48 Md$ de septembre. Founders Fund, General Catalyst, Lightspeed, Khosla Ventures et Avenir mènent le tour, le troisième de l'année. La société dit que son revenu récurrent annualisé a augmenté de 500 M$.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Axios",
+      "url": "https://axios.com/2026/12/04/cognition-ai-coding-valuation",
+      "other_urls": [
+        "https://siliconrepublic.com/start-ups/ai-coding-start-up-cognition-valued-at-78bn-after-3bn-raise-devin"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Business Insider supprime un quart de ses effectifs face à la baisse du trafic",
+      "summary": "Business Insider a annoncé le 2 décembre la suppression d'environ 25 % de ses postes, sa troisième vague de réductions en un an et demi après les 21 % de mai 2025. Dans une note interne, la direction explique que la recherche et les réseaux sociaux envoient moins de trafic, les réponses d'IA traitant directement de plus en plus de questions. Le titre se réorganise autour de « franchises » thématiques portées par des journalistes connus.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/economy/2026/12/2/business-insider-cuts-a-quarter-of-its-staff-in-major-layoffs",
+      "other_urls": [
+        "https://thenextweb.com/news/business-insider-cuts-25-percent-staff-ai",
+        "https://x.com/i/trending/2128148875789967470"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, des salariés touchés ont partagé l'annonce de leur départ, tandis que la nouvelle organisation de la rédaction était détaillée."
+    },
+    {
+      "title": "Une juge fédérale interdit l'IA pendant les plaidoiries",
+      "summary": "Le 30 novembre, la juge Nancy Rosenstengel (district sud de l'Illinois) a interdit l'usage de l'IA pendant les plaidoiries et les procès dans sa salle d'audience, dans l'affaire Huffman contre U.S. Steel. Lors d'une audience le 12 novembre, l'avocat du plaignant lisait sur son téléphone les réponses d'un outil d'IA, même après avoir été prié de plaider lui-même. Elle ne l'a pas sanctionné et a donné raison à U.S. Steel sur le fond.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Raw Story",
+      "url": "https://www.rawstory.com/courtroom-ai/",
+      "other_urls": [
+        "https://www.ibtimes.co.uk/us-judge-bans-ai-during-courtroom-arguments-1836352",
+        "https://www.recordinglaw.com/news/southern-illinois-judge-bans-ai-oral-argument/",
+        "https://x.com/i/trending/2127810814463590428"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, l'affaire illustre la tension entre outils d'IA et jugement humain dans la plaidoirie, et la note de bas de page adressée aux agents d'IA a été remarquée."
+    },
+    {
+      "title": "Des experts chinois rejettent les appels à ralentir l'IA de pointe",
+      "summary": "Au Forum international sur la coopération et la gouvernance de l'IA, à l'université HKUST de Hong Kong le 2 décembre, des chercheurs et conseillers chinois ont rejeté les appels de dirigeants d'OpenAI et d'Anthropic à ralentir le développement des modèles de pointe. Gong Ke a défendu la déclaration obligatoire des incidents et une régulation inspirée de l'aviation, tandis que Xue Lan (Tsinghua) s'est montré plus prudent. Les intervenants ont soutenu le mécanisme bilatéral sino-américain de notification des incidents d'IA.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "International Business Times",
+      "url": "https://www.ibtimes.com/chinese-researchers-frontier-ai-safety-safeguards-3810489",
+      "other_urls": [
+        "https://casrai.org/news/china-ai-researchers-reject-western-calls-slow-frontier-ai-2026",
+        "https://www.tech360.tv/chinese-ai-experts-push-back-on-calls-to-slow-frontier-research",
+        "https://x.com/i/trending/2128317451083386924"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, les réactions saluent l'accélération et doutent d'un accord rapide entre les États-Unis et la Chine sur la gouvernance de l'IA."
+    },
+    {
+      "title": "Sam Altman imagine 1 000 ans de science condensés en un an",
+      "summary": "Dans un podcast d'a16z diffusé le 6 décembre, le PDG d'OpenAI a estimé que l'IA pourrait un jour réaliser en une année l'équivalent d'un siècle à un millénaire de découvertes scientifiques. Il pose comme condition une puissance de calcul et des capacités de centres de données bien supérieures à celles d'aujourd'hui, et décrit des flottes allant jusqu'à 10 000 agents travaillant sur un même problème. Il prévient aussi que la société pourrait ne pas absorber ces avancées aussi vite qu'elles arrivent.",
+      "category": "usages",
+      "kind": "analyse",
+      "date": "2026-12-06",
+      "source": "EconoTimes",
+      "url": "https://econotimes.com/Sam-Altman-Says-AI-Could-Compress-Scientific-Progress-With-Compute-and-Institutions-as-Limits-1783976",
+      "other_urls": [
+        "https://www.tokenpost.com/news/technology/69953",
+        "https://nglobenews.com/en/article/us-openai-altman-singularity-a16z-interview-2026-12-06",
+        "https://x.com/i/trending/2129636790118003058"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, on retient l'image de flottes d'agents qui résolvent des problèmes sans contrôle central, et l'appel d'Altman à garder une supervision humaine."
+    },
+    {
+      "title": "Mistral présente Crashtral, un modèle qui simule les crashs automobiles",
+      "summary": "Le 3 décembre, Mistral AI a dévoilé en préversion Mistral Crash Dynamics, surnommé Crashtral : un modèle de fondation physique de 1,5 milliard de paramètres qui prédit en quelques secondes la déformation d'un véhicule lors d'un choc frontal. Il a été entraîné sur environ 40 000 simulations portant sur huit modèles de véhicules, alors qu'une simulation classique peut prendre jusqu'à 24 heures. Stellantis l'évalue sur ses propres données, et les poids ouverts sont promis sur Hugging Face en janvier 2027.",
+      "category": "recherche",
+      "kind": "annonce",
+      "date": "2026-12-03",
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/mistral-crash-dynamics/",
+      "other_urls": [
+        "https://www.techrepublic.com/article/news-mistral-crashtral-ai-frontal-crash-simulation/",
+        "https://www.timeslive.co.za/motoring/2026-12-03-mistral-unveils-new-ai-model-for-car-crash-simulation/"
+      ],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Google DeepMind publie CellGemma pour prédire la réponse des cellules",
+      "summary": "Le 1er décembre, Google DeepMind a publié CellGemma, un modèle ouvert sous licence Apache 2.0, basé sur Gemma 4, qui prédit la réponse de cellules humaines à des médicaments, cytokines ou modifications CRISPR. Il a été pré-entraîné sur plus de 564 millions de profils cellulaires puis affiné sur 15 905 interventions ; il tient sur un seul GPU de station de travail. Sur 32 configurations de test, il retrouve 48,9 % du signal biologique accessible, contre 32,7 % pour une méthode de référence ; il reste réservé à la recherche préclinique.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "CASRAI",
+      "url": "https://casrai.org/news/google-deepmind-cellgemma-cell-response-model-2026",
+      "other_urls": [],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Droits d'auteur : une cour d'appel relance la plainte de Raw Story contre OpenAI",
+      "summary": "Le 4 décembre, la cour d'appel du deuxième circuit a annulé le jugement favorable à OpenAI dans la plainte de Raw Story et AlterNet, qui accusent l'entreprise d'avoir supprimé les informations de gestion des droits de leurs articles. La cour estime le préjudice plausible et autorise les plaignants à modifier leur plainte. Elle ne se prononce ni sur la contrefaçon ni sur l'usage loyal (fair use) de l'entraînement.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Justia",
+      "url": "https://law.justia.com/cases/federal/appellate-courts/ca2/25-1756/25-1756-2026-12-04.html",
+      "other_urls": [
+        "https://ppc.land/openai-faces-revived-raw-story-suit-over-articles-copied-for-chatgpt/",
+        "https://www.tokenpost.com/news/regulation/68938"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "News Corp et Brave mettent fin à leur litige sur l'IA et le droit d'auteur",
+      "summary": "News Corp et Brave Software ont abandonné définitivement l'ensemble de leurs demandes et demandes reconventionnelles devant le tribunal fédéral du nord de la Californie. Aucune condition financière ni licence n'a été rendue publique, et le tribunal ne s'est pas prononcé sur l'usage loyal. Brave reste poursuivi par quatre autres journaux, dont le New York Times.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "TheWrap",
+      "url": "https://thewrap.com/industry-news/public-policy-legal/news-corp-brave-ai-copyright-lawsuit-dismissed",
+      "other_urls": [],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Intel valide les HBM des trois fabricants pour ses boîtiers géants",
+      "summary": "Intel Foundry dit avoir qualifié les mémoires HBM de Samsung, SK hynix et Micron pour ses boîtiers d'IA de 9 fois la taille du réticule (120 × 120 mm, plus de 20 ponts EMIB-T). La production initiale a commencé avec un premier client, et la montée en cadence est prévue pour 2027. Intel affirme être pour l'instant le seul à produire en volume des boîtiers de cette taille.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-04",
+      "source": "Seoul Economic Daily",
+      "url": "https://en.sedaily.com/business/2026/12/04/intel-foundrys-lee-all-three-hbm-makers-chips-validated-for",
+      "other_urls": [
+        "https://www.gurufocus.com/news/9239649/intc-intel-certifies-three-hbm-suppliers-for-9x-reticle-ai-packaging"
+      ],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    }
+  ],
+  "notes": "Tendances X écartées faute de source fiable : T37/T38 (GPT-6.3 Astra repéré en test dans ChatGPT : seuls un blog, cellcog.ai, et une vidéo YouTube en parlent, sans confirmation d'OpenAI ni article de presse sérieux) ; T40 (Ado et les fan arts générés par IA : aucun article trouvé) ; T10 (court métrage « The Everhalls » : aucune reprise par la presse trouvée) ; T28 (Grok Bot 1.7.0 : non recherché faute de temps, aucune source vue). T1, T15 et T35 (conseils et usages communautaires de Claude Code) sont des discussions générales, pas des événements datés ; non retenues. T2 et T19 (Gemini 4 Neon) concernent un modèle sorti le 18 novembre, hors période ; l'affirmation selon laquelle Replit en aurait fait son modèle par défaut n'a pas été confirmée (Replit utilise un routage automatique). Seul le déploiement dans le mode IA de la recherche (T32) et la clarification des conditions d'Antigravity (T18) sont retenus. T5 et T12 (Copilot) : la vente de Copilot sans Microsoft 365 est confirmée, mais je n'ai trouvé aucune source pour l'arrivée des modèles MAI Code dans Copilot Cowork, ni pour une nouvelle fonction « Today » en décembre (Autopilot date de septembre et novembre) ; ces points ne figurent pas dans le résumé. T7 (x.ai redirigé vers spacexsi.com) : une seule source, FourWeekMBA ; le point est mentionné dans le sujet Grok Build. T11 et T29 sont regroupés dans le sujet sur l'audition de Huang, T33 et T34 dans le sujet sur la courbe de perte, T24 et T14 dans la rumeur Opus Next. Le montant du rachat de Cursor diffère selon les sources (60 Md$ contre 42,5 Md$ plus 23,4 Md$ en actions) ; il n'est pas mentionné. Écartés aussi : le projet de loi de défense (NDAA) intégrant trois textes sur l'export de puces vers la Chine (sources secondaires seulement, qui citent Bloomberg), Zhipu GLM-5.4 et Meta Fuxi (sources trop faibles), l'ouverture de NeurIPS 2026 à Sydney le 6 décembre (aucun prix annoncé dans la période), et Mistral Vibe (lancé en mai). Les accords énergétiques de Google (plus de 6 GW) datent d'octobre, hors période. Sujets peu couverts : la robotique, la recherche académique (arXiv non exploré), l'Inde et le reste de l'Asie, la régulation au Royaume-Uni et dans les États américains. Accès à X : seulement indirect (pages tendances fournies, un post isolé) ; les niveaux x_buzz s'appuient surtout sur ces pages tendances."
+}

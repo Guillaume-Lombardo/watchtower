@@ -1,0 +1,716 @@
+{
+  "items": [
+    {
+      "title": "Amazon ouvre les poids d’Ergo, son modèle de programmation",
+      "summary": "Ergo 1.0 est un modèle à mélange d’experts de 1 100 milliards de paramètres, dont 55 milliards actifs par jeton. AWS le propose sur Bedrock à 1 dollar par million de jetons d’entrée et 3 dollars en sortie, et publie ses poids sur Hugging Face sous licence Amazon Ergo.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "AWS",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+      "other_urls": [
+        "https://www.itpro.com/artificial-intelligence/generative-ai/aws-unveils-amazon-ergo-a-new-open-weight-ai-model-for-agentic-coding-tasks",
+        "https://x.com/i/trending/2127833397968154707"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur la combinaison de poids téléchargeables, de tarifs bas et d’une génération rapide sur Trainium."
+    },
+    {
+      "title": "Alibaba publie Qwen4-35B-A3B sous licence Apache 2.0",
+      "summary": "Le modèle accepte du texte, des images et des vidéos et génère du texte sur une fenêtre de contexte de 1 048 576 jetons. Sa fiche indique 35 milliards de paramètres principaux, dont 3 milliards actifs, auxquels s’ajoutent 20 milliards pour les embeddings n-grammes et 2 milliards pour la prédiction de plusieurs jetons.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Alibaba Qwen",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "other_urls": [
+        "https://huggingface.co/blog/qwen4",
+        "https://www.itmedia.co.jp/aiplus/article/2612/04/2000003731/",
+        "https://x.com/i/trending/2128678719241773347"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges se concentrent sur l’inférence locale et sur la mémoire nécessaire aux différentes versions quantifiées."
+    },
+    {
+      "title": "MiniMax met son modèle multimodal M4 à disposition par API",
+      "summary": "M4 compte 2 740 milliards de paramètres, dont 66 milliards actifs par jeton, et accepte un contexte d’un million de jetons. MiniMax affiche un tarif de 0,80 dollar par million de jetons d’entrée et 3,10 dollars en sortie. Le rapport technique est public et la société prévoit de publier les poids.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "MiniMax",
+      "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+      "other_urls": [
+        "https://code.minimax.io/tools/minimax-m4",
+        "https://ai-oriens.com/en/news/minimax-m4-official/"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les publications relayées mettent en avant le tarif par jeton et la promesse de publier les poids."
+    },
+    {
+      "title": "Z.ai lance GLM-5.4 avec des couches exécutées en boucle",
+      "summary": "GLM-5.4 reprend une base d’environ 750 milliards de paramètres et exécute deux fois 28 couches pour chaque jeton. Le modèle accepte un contexte d’un million de jetons et sort d’abord par API, avec une publication des poids prévue après des travaux de sûreté. Sur son propre banc d’essai d’analyse de données, Plotly mesure 39 réussites sur 43 et un temps médian de 21 secondes par question.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Z.ai",
+      "url": "https://z.ai/blog/glm-5.4",
+      "other_urls": [
+        "https://verda.com/blog/glm-5-4",
+        "https://plotly.com/blog/glm-5-4-plotly-data-analytics-bench/"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Google accélère les conversations et la traduction vocales avec Gemini 4",
+      "summary": "Selon Google, Gemini 4 Live réduit de plus d’un facteur trois le délai avant le premier son par rapport à Gemini 3.8 Live. Gemini 4 Live Translate réduit presque de moitié le délai de démarrage de la traduction et couvre plus de 70 langues. Google déploie les deux modèles dans AI Studio et dans l’API Gemini Live.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Anthropic repousse d’au moins six semaines le préentraînement de son prochain modèle",
+      "summary": "Dario Amodei annonce que le préentraînement, initialement prévu en novembre, est repoussé au moins jusqu’en janvier pour renforcer la protection des poids et améliorer l’alignement du modèle. Il propose aussi un délai réglementaire initial de 60 à 90 jours avant d’utiliser un nouveau modèle de pointe pour accélérer le développement de ses successeurs.",
+      "category": "modeles",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Dario Amodei",
+      "url": "https://darioamodei.com/post/we-must-pace-the-frontier-part-2",
+      "other_urls": [
+        "https://apnews.com/article/anthropic-amodei-ai-slowdown-ef0593546fb705014b86591e35887f81",
+        "https://www.axios.com/2026/11/30/amodei-new-essay-pacing-ai-delay"
+      ],
+      "importance": 5,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Ai2 ouvre Molmo 3 pour la vision et le raisonnement spatial",
+      "summary": "Ai2 publie les poids des variantes de 4 et 8 milliards de paramètres, leurs données d’entraînement et le code associé. Dans ses évaluations, la variante 4B atteint 79,9 de score F1 sur RefDepth-Eval, qui combine la localisation d’un objet décrit et l’estimation de sa profondeur.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "Ai2",
+      "url": "https://allenai.org/blog/molmo3",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "AWS présente Trainium3SR pour accélérer la génération de jetons",
+      "summary": "Le système associe Trainium3 pour le traitement du contexte initial à une puce à mémoire SRAM spécialisée dans le décodage. AWS revendique jusqu’à 2 200 jetons de sortie par seconde avec Ergo, contre plus de 400 sur Trainium3 seul. La préversion est proposée à un nombre limité de clients.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-01",
+      "source": "Amazon",
+      "url": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+      "other_urls": [
+        "https://www.datacenterknowledge.com/data-center-chips/aws-fills-ai-chip-gap-with-trainium3sr",
+        "https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates",
+        "https://x.com/i/trending/2128250697670111595"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le bilan de re:Invent relayé sur X met en avant les annonces de calcul et d’infrastructure pour l’IA."
+    },
+    {
+      "title": "Nvidia et quatre opérateurs prévoient plus de 200 000 GPU en Israël",
+      "summary": "Crusoe, Highrise AI, Nebius et SDS AI prévoient de déployer des GPU Blackwell et Rubin dans des centres de calcul qui entreront en service par étapes jusqu’en 2030. Nvidia indique que Nebius a contractualisé plus de 200 MW dans le pays.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Nvidia",
+      "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-and-Partners-Power-Israels-AI-Infrastructure-Buildout/",
+      "other_urls": [
+        "https://computestacker.com/insights/insights-nvidia-israel-200000-gpu-buildout/",
+        "https://x.com/i/trending/2127457249576530016"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, le volume de GPU annoncé a suscité des commentaires sur les relations entre Nvidia et les autorités américaines."
+    },
+    {
+      "title": "Nvidia et SpaceX annoncent un système Vera Rubin pour l’orbite",
+      "summary": "Kyber Galaxy adapte le système Vera Rubin NVL72, avec 72 GPU Rubin et 36 processeurs Vera, à des satellites en orbite basse. Les partenaires visent un premier lancement en 2027 et prévoient une alimentation solaire ainsi qu’un refroidissement par liquide et radiateurs déployables.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-01",
+      "source": "Nvidia",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-launches-vera-rubin-nvl72-space-computing-platform-in-partnership-with-spacex",
+      "other_urls": [
+        "https://developer.nvidia.com/blog/nvidia-space-computing-platform-expands-computing-in-orbit-and-accelerates-geospatial-agents/?type=Enterprise",
+        "https://x.com/i/trending/2127746936942084506"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion porte sur la possibilité d’exploiter un système à 72 GPU dans un satellite et sur le traitement des données en orbite."
+    },
+    {
+      "title": "SiPearl et Axelera AI associent leurs puces dans un serveur européen",
+      "summary": "Le serveur associe le processeur Rhea1 du français SiPearl, doté de 80 cœurs Arm Neoverse V1, à l’accélérateur Europa du néerlandais Axelera AI. Les partenaires annoncent de premières livraisons en décembre dans le cadre d’une offre de plateforme souveraine, puis une commercialisation plus large en 2027.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-03",
+      "source": "SiPearl et Axelera AI",
+      "url": "https://sipearl.com/wp-content/uploads/2026/12/PR_SiPearl_Axelera_Ai_first_AI_European_server_VEN.pdf",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "AWS et Anthropic proposent Claude dans les centres de données des clients",
+      "summary": "Claude est servi via Amazon Bedrock sur une infrastructure AWS AI Factories installée dans le centre de données du client. L’inférence s’exécute sur place, où restent aussi les requêtes et les réponses. AWS déploie et exploite cette infrastructure dédiée.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-12-02",
+      "source": "Anthropic",
+      "url": "https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories",
+      "other_urls": [
+        "https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/?type=ai",
+        "https://thenextweb.com/news/claude-on-premises-aws-ai-factories"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Cursor devient Grok Build et refond son interface pour les agents",
+      "summary": "SpaceX rassemble Cursor et son outil de programmation sous la marque Grok Build. L’équipe annonce une fenêtre d’agents trois fois plus réactive et des projets partagés où plusieurs personnes peuvent travailler avec les agents. La réorganisation des sites redirige aussi x.ai vers SpaceXSI, tandis que le changement des mentions d’intégration de @Cursor vers @Build est prévu le 7 décembre.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "SpaceXSI",
+      "url": "https://grok.com/news/cursor-is-now-grok-build?full=1",
+      "other_urls": [
+        "https://i10x.ai/news/x-ai-redirects-spacexsi-com-grok-api-docs-what-changed",
+        "https://x.com/i/trending/2127446729956176159",
+        "https://x.com/i/trending/2127511379557204095"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions se partagent entre l’intérêt pour la refonte de l’outil et l’attachement au nom Cursor."
+    },
+    {
+      "title": "Anthropic ouvre les nouveaux projets Claude aux offres Team et Enterprise",
+      "summary": "La bêta étend aux organisations un espace où Claude coordonne un projet depuis une conversation et répartit les tâches entre plusieurs fils parallèles. Les fils héritent des instructions du projet et ceux exécutés dans le cloud peuvent utiliser sa mémoire. Un propriétaire peut activer la bêta, avec une activation par défaut annoncée pour Team le 9 décembre.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Anthropic",
+      "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
+      "other_urls": [
+        "https://claudecodereview.ai/a/anthropic-opens-claude-code-projects-beta-to-team-and-enterprise-plans-b-4093d6/",
+        "https://x.com/i/trending/2127521330883076469"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur la délégation en parallèle pour des travaux longs comme les migrations de code et les réponses aux appels d’offres."
+    },
+    {
+      "title": "Claude Code ajoute l’édition des instructions du projet sur ordinateur",
+      "summary": "Claude peut rédiger le fichier CLAUDE.md, que les abonnés payants peuvent modifier directement dans l’application avec la mémoire et les paramètres des dossiers locaux. Anthropic annonce également des comparaisons avant-après pour les images modifiées et la possibilité d’envoyer un message à un sous-agent en cours d’exécution.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Anthropic",
+      "url": "https://x.com/ClaudeDevs/status/2128934718662172914",
+      "other_urls": [
+        "https://ai-oriens.com/en/news/claude-code-desktop-improvements/",
+        "https://x.com/i/trending/2128969337709203461"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les développeurs discutent de l’édition de la mémoire du projet et du pilotage des sous-agents depuis l’application."
+    },
+    {
+      "title": "AWS Quick se dote d’un traitement de texte, d’un tableur et de présentations",
+      "summary": "Quick Docs, Quick Sheets et Quick Slides sont conçus pour permettre aux équipes et aux agents de modifier les mêmes fichiers et de les relier à des données d’entreprise. AWS prévoit la préversion de Docs en décembre, puis celles de Sheets et de Slides en janvier 2027. Amazon indique que plus de 150 000 de ses employés utilisent chaque mois la technologie sous-jacente à Quick Docs.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Amazon",
+      "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work",
+      "other_urls": [
+        "https://www.cbsnews.com/news/aws-quick-docs-sheets-slides-tools/",
+        "https://x.com/i/trending/2127393507111477423"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges comparent la suite collaborative d’AWS aux outils de Microsoft et de Google."
+    },
+    {
+      "title": "Microsoft vend Copilot aux entreprises sans abonnement Microsoft 365",
+      "summary": "Les entreprises peuvent désormais acheter Copilot séparément, avec accès à Chat, Cowork, Code et Autopilot. Copilot Business est proposé à 21 dollars par utilisateur et par mois avec engagement annuel, avec un tarif promotionnel de lancement de 18 dollars. L’intégration directe aux applications de la suite et l’ancrage dans les données de travail restent liés à Microsoft 365.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "Microsoft",
+      "url": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/expanding-the-availability-of-copilot/4578077?trk=public_post_comment-text",
+      "other_urls": [
+        "https://www.techradar.com/pro/microsoft-will-now-sell-business-copilot-without-you-needing-a-microsoft-365-subscription",
+        "https://x.com/i/trending/2127452070450200931",
+        "https://x.com/i/trending/2127740569770193334"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions portent sur l’achat séparé de Copilot et sur l’intérêt pratique des tâches prises en charge par Autopilot."
+    },
+    {
+      "title": "OpenAI étend les agents Dots aux abonnés Plus et à l’Europe",
+      "summary": "OpenAI étend Dots à ChatGPT Plus dans le monde et élargit l’accès dans l’Espace économique européen, au Royaume-Uni et en Suisse. Les agents peuvent suivre des tâches et avancer entre deux conversations. L’accès couvre aussi Pro et les deux offres Business, avec activation par défaut sur Enterprise.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+      "other_urls": [
+        "https://9to5mac.com/2026/12/02/openai-just-made-chatgpt-dots-way-more-affordable-while-vastly-expanding-availability/",
+        "https://cincodias.elpais.com/smartlife/lifestyle/2026-12-02/los-dots-de-chatgpt-llegan-a-europa-asi-funciona-la-ia-que-puede-trabajar-por-ti-las-24-horas.html",
+        "https://x.com/i/trending/2128143549111918705"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "L’arrivée sur Plus et en Europe relance les échanges sur les tâches de veille que les agents peuvent suivre en arrière-plan."
+    },
+    {
+      "title": "Gemini 4 Neon arrive dans le mode IA de Google Search",
+      "summary": "Google ajoute Neon au sélecteur de modèles du mode IA pour les abonnés AI Pro et AI Ultra, sur ordinateur et sur mobile. Le modèle peut traiter les requêtes complexes en plusieurs étapes avec des liens vers le web. Gemini 4 Hydrogen reste le modèle sélectionné par défaut.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "9to5Google",
+      "url": "https://9to5google.com/2026/12/04/gemini-4-neon-now-available-for-ai-mode-in-google-search/",
+      "other_urls": [
+        "https://x.com/i/trending/2128703215151788051"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Sur X, la discussion porte sur la disponibilité de Neon dans la recherche et son intérêt pour les questions en plusieurs étapes."
+    },
+    {
+      "title": "Google précise les règles d’accès à Antigravity",
+      "summary": "Google autorise explicitement l’appel de l’environnement d’exécution Antigravity depuis d’autres outils d’agents, sous réserve d’utiliser le composant prévu. L’équipe précise qu’une infraction à ces conditions peut entraîner une suspension d’Antigravity avec possibilité d’appel, tandis que le compte Google conserve son accès aux autres services.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "Google DeepMind",
+      "url": "https://x.com/_mohansolo/status/2127598572006744189",
+      "other_urls": [
+        "https://www.techradar.com/ai-platforms-assistants/im-not-risking-my-gmail-account-google-gemini-users-are-worried-that-a-single-ai-mistake-could-delete-20-years-of-gmail",
+        "https://x.com/i/trending/2127940268649529799"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des utilisateurs s’interrogent sur la portée des suspensions, notamment sur l’accès à Gmail et sur les recours."
+    },
+    {
+      "title": "Grok Bot 1.7.0 enrichit les routines et le suivi d’usage des équipes",
+      "summary": "Chaque routine dispose d’une fenêtre dédiée et peut, sur un bot personnel non partagé, renseigner des identifiants déjà enregistrés. La version ajoute deux indicateurs d’audience aux bots d’équipe et laisse l’application utilisable pendant qu’une mise à jour obligatoire est en attente.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "SpaceXSI",
+      "url": "https://grok.com/product/bot/changelog",
+      "other_urls": [
+        "https://botworksjapan.com/news/grok-bot-1-7-0",
+        "https://x.com/i/trending/2128574460966093107"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges montrent comment les utilisateurs répartissent des tâches récurrentes entre bots spécialisés."
+    },
+    {
+      "title": "Ora lève 75 millions de dollars pour adapter les sites aux agents",
+      "summary": "La société sort de sa phase de développement confidentiel avec un tour d’amorçage mené par Sequoia et Index Ventures, puis une série A menée par Bessemer. Son directeur général indique une valorisation de 435 millions de dollars après investissement. Ora analyse les obstacles que rencontrent les agents sur les sites et propose des mesures pour les réduire.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Sequoia Capital",
+      "url": "https://sequoiacap.com/article/partnering-with-ora-the-agentic-web",
+      "other_urls": [
+        "https://techcrunch.com/2026/12/02/sequoia-index-and-bessemer-back-oras-75m-bet-to-make-the-web-ready-for-ai-agents/",
+        "https://x.com/i/trending/2128133015205552128"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le financement alimente les échanges sur les changements à apporter aux sites pour que des agents puissent y accomplir des tâches."
+    },
+    {
+      "title": "Un nouvel accord maintient les modèles d’OpenAI dans Grok Build",
+      "summary": "OpenAI revient sur son projet de mettre fin à son contrat de fourniture avec l’ancien Cursor. L’accord prévoit de maintenir la famille GPT-6, dont Astra et Sol 6.2, dans Grok Build et élargit l’accès à Astra. OpenAI indique avoir obtenu des protections supplémentaires sur l’usage des modèles et de leurs sorties.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "Reuters",
+      "url": "https://www.investing.com/news/stock-market-news/openai-reverses-plan-to-cut-spacexowned-grok-build-access-to-its-models-5063024",
+      "other_urls": [
+        "https://ailately.com/articles/openai-spacex-peace-grok-build",
+        "https://x.com/i/trending/2128281000308568087"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur l’accès à Astra et sur le choix entre plusieurs fournisseurs dans le même outil de programmation."
+    },
+    {
+      "title": "L’action Anthropic repasse au-dessus de son cours d’ouverture",
+      "summary": "Reuters relève un cours de 112 dollars en séance le 1er décembre, en hausse de 5,3 % et légèrement supérieur aux 111,50 dollars du premier échange au Nasdaq. Le titre avait été proposé à 83 dollars lors de l’introduction de novembre et était ensuite passé sous ce prix.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "Reuters",
+      "url": "https://new.streetinsider.com/Reuters/Anthropic%2Bshakes%2Boff%2Bpost-IPO%2Bslump%2Bto%2Bbriefly%2Breclaim%2Bdebut%2Bopening%2Bprice/27420576.html",
+      "other_urls": [
+        "https://x.com/i/trending/2127553576008646657"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les commentaires relient le rebond à la demande pour les produits Claude et débattent du niveau de valorisation."
+    },
+    {
+      "title": "OpenAI serait en retard sur ses objectifs de revenus du quatrième trimestre",
+      "summary": "Selon le Wall Street Journal, qui cite des personnes au fait des chiffres internes, OpenAI a terminé novembre autour de 50 milliards de dollars de chiffre d’affaires annualisé, soit à peu près le niveau de la fin septembre et près de 20 % sous l’objectif interne du trimestre. Le journal attribue en partie cette stagnation au démarrage de GPT-6.2.",
+      "category": "societes",
+      "kind": "rumeur",
+      "date": "2026-12-04",
+      "source": "The Wall Street Journal",
+      "url": "https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56",
+      "other_urls": [
+        "https://www.streetinsider.com/Reuters/OpenAI%2Btrails%2Binternal%2Bfourth-quarter%2Brevenue%2Btargets%2C%2BWSJ%2Breports/27436410.html",
+        "https://x.com/i/trending/2128678589629427742"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion relie ces chiffres rapportés aux attentes autour de GPT-6.2 et aux engagements de calcul d’OpenAI."
+    },
+    {
+      "title": "Nvidia reporte le dépôt de son rapport trimestriel",
+      "summary": "Nvidia dépose auprès de la SEC un avis de retard pour le trimestre clos le 25 octobre. Le groupe dit avoir identifié des faiblesses significatives dans ses contrôles internes et avoir besoin de temps pour achever le rapport. Il indique que ces faiblesses n’ont pas entraîné d’inexactitude dans les états financiers déjà publiés.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Nvidia, dépôt auprès de la SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/nvidia-shares-slide-as-semafor-reports-company-expected-to-delay-10q-filing-5067502",
+        "https://x.com/i/trending/2128678589629427742"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions rapprochent le report du dépôt et le recul des valeurs technologiques en séance."
+    },
+    {
+      "title": "Business Insider annonce la suppression d’environ un quart de ses postes",
+      "summary": "L’éditeur annonce sa troisième vague de réductions d’effectifs de l’année, qui doit toucher environ 25 % des salariés. Il recentre la rédaction sur des domaines comme les marchés, les PME, le capital-risque et l’IA, dans un contexte de baisse du trafic de recherche que le groupe lie notamment aux outils d’IA.",
+      "category": "usages",
+      "kind": "annonce",
+      "date": "2026-12-02",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/media/2026/dec/02/business-insider-cut-staff-ai",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/business-insider-to-cut-25-of-staff-as-ai-reshapes-web-traffic-5061749",
+        "https://x.com/i/trending/2128148875789967470"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions mêlent témoignages de salariés et débat sur l’effet des assistants IA sur le trafic des médias."
+    },
+    {
+      "title": "Jio et Accenture s’associent pour automatiser des opérations d’entreprise",
+      "summary": "L’opérateur indien Jio Platforms et Accenture annoncent un accord pour créer une société qui déploiera des outils d’IA sur les systèmes d’entreprise existants. L’offre combinera les logiciels des deux partenaires, l’expérience opérationnelle de Reliance et des équipes d’intégration chez les clients. Senthil Ramani doit en prendre la direction à sa création.",
+      "category": "societes",
+      "kind": "annonce",
+      "date": "2026-12-02",
+      "source": "Accenture",
+      "url": "https://newsroom.accenture.com/news/2026/accenture-and-jio-to-establish-a-new-business-to-bring-autonomy-to-enterprises-worldwide",
+      "other_urls": [
+        "https://nsearchives.nseindia.com/corporate/POCL_02122026161729_SE02122026.pdf#page=1"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Replit choisit Gemini 4 Neon par défaut pour son usage interne",
+      "summary": "Le président de Replit, Michele Catasta, annonce que ses équipes utiliseront Neon par défaut pour développer et exploiter leurs produits, deux semaines après la sortie du modèle. Cette décision porte sur le travail interne de l’entreprise.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Michele Catasta, Replit",
+      "url": "https://x.com/pirroh/status/2128174767408889905",
+      "other_urls": [
+        "https://en.softonic.com/articles/replit-picks-gemini-4-neon-as-internal-default-within-two-weeks",
+        "https://www.advanceintelligence.ai/2026-12-02/all",
+        "https://x.com/i/trending/2128124389464162460"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le choix interne de Replit est repris dans les comparaisons entre Neon et Claude pour la programmation."
+    },
+    {
+      "title": "Anthropic publie les courbes de perte de préentraînement de Claude",
+      "summary": "Jared Kaplan publie des courbes couvrant des modèles Claude commercialisés et plusieurs modèles internes. Anthropic explique que les échelles de perte des deux laboratoires diffèrent et que les réglages de ses modèles internes et ceux des modèles publics d’OpenAI limitent les comparaisons directes. Kaplan propose d’inclure des évaluations de capacités qui captent aussi les gains obtenus après le préentraînement.",
+      "category": "recherche",
+      "kind": "analyse",
+      "date": "2026-12-04",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+      "other_urls": [
+        "https://x.com/i/trending/2128928364383838483",
+        "https://x.com/i/trending/2128946182043119726"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges débattent de la perte comme seuil réglementaire et des écarts de score entre modèles publics et internes."
+    },
+    {
+      "title": "Des agents de programmation améliorent des tâches de vision géométrique",
+      "summary": "Des chercheurs de Nvidia et de trois universités font écrire par un agent un programme différent pour chaque image ou vidéo, en réutilisant des outils de vision existants. Avec GPT-6 Astra dans cette configuration, la méthode dépasse la meilleure référence dans 15 des 16 conditions évaluées, avec un gain maximal de précision de 5,8 fois.",
+      "category": "recherche",
+      "kind": "analyse",
+      "date": "2026-12-03",
+      "source": "arXiv",
+      "url": "https://arxiv.org/abs/2612.06322",
+      "other_urls": [
+        "https://x.com/i/trending/2129280325779866066",
+        "https://x.com/i/trending/2129342559818547459"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des publications rapprochent les résultats de vision de spéculations sur une version d’Astra en test dans ChatGPT."
+    },
+    {
+      "title": "Xiaomi enrichit l’entraînement robotique avec des vues caméra synthétiques",
+      "summary": "Xiaomi-Robotics-U1 génère ou modifie de façon cohérente les vues des caméras de tête et de poignet d’un robot. Dans cinq tâches sur robot physique, les auteurs mesurent un taux de réussite hors distribution de 82,2 % avec les observations augmentées, contre 11,1 % avec les seules observations enregistrées.",
+      "category": "recherche",
+      "kind": "analyse",
+      "date": "2026-12-01",
+      "source": "arXiv",
+      "url": "https://arxiv.org/abs/2612.01730",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "L’Union européenne applique l’interdiction des applications de nudification",
+      "summary": "L’interdiction vise les systèmes destinés à générer des contenus intimes réalistes non consentis ou des contenus d’exploitation sexuelle d’enfants. Les autorités nationales et le Bureau européen de l’IA sont chargés de l’appliquer. Les sanctions peuvent atteindre 35 millions d’euros ou 7 % du chiffre d’affaires mondial annuel pour une entreprise.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Commission européenne",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply",
+      "other_urls": [
+        "https://cadenaser.com/nacional/2026/12/02/entra-en-vigor-la-prohibicion-de-generar-deepfakes-sexuales-y-pornografia-infantil-con-inteligencia-artificial-cadena-ser/",
+        "https://x.com/i/trending/2128143546075296165"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions soulignent le caractère genré des abus et interrogent le rôle des magasins d’applications dans leur diffusion."
+    },
+    {
+      "title": "L’UE arrive à l’échéance du marquage pour les générateurs d’IA existants",
+      "summary": "Le délai transitoire accordé aux fournisseurs de systèmes génératifs déjà commercialisés avant le 2 août 2026 prend fin le 2 décembre. L’article 50 de l’AI Act exige un marquage détectable par machine des contenus synthétiques concernés. Le règlement prévoit aussi des obligations distinctes de divulgation pour certains usages comme les hypertrucages.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "Le Monde",
+      "url": "https://www.lemonde.fr/pixels/article/2026/12/02/les-contenus-generes-par-ia-doivent-desormais-etre-marques-d-un-filigrane-dans-l-union-europeenne_6817488_4408996.html",
+      "other_urls": [
+        "https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Le Conseil d’État annule les municipales de Vars après un deepfake",
+      "summary": "Le Conseil d’État annule le scrutin de cette commune des Hautes-Alpes après la diffusion, juste avant le vote, d’une vidéo générée par IA qui ridiculisait le maire sortant. La vidéo a largement circulé par SMS et WhatsApp à l’échelle de la commune, où six voix séparaient les deux listes en tête.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-04",
+      "source": "Le Monde",
+      "url": "https://www.lemonde.fr/pixels/article/2026/12/04/dans-les-hautes-alpes-une-election-annulee-a-cause-d-un-deepfake_6818295_4408996.html",
+      "other_urls": [
+        "https://www.clubic.com/actualite-642910-la-justice-annule-les-municipales-de-vars-apres-un-deepfake.html"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Le Sénat américain interroge Nvidia sur le contrôle des exportations",
+      "summary": "La commission bancaire du Sénat auditionne publiquement Jensen Huang sur le détournement de serveurs équipés de puces Nvidia vers la Chine et sur les contrôles du groupe. Le président de la commission lui demande ensuite de conserver les documents pertinents à partir du 1er janvier 2023.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-03",
+      "source": "Commission bancaire du Sénat américain",
+      "url": "https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls",
+      "other_urls": [
+        "https://www.scott.senate.gov/wp-content/uploads/12.3.2026-Document-Preservation-Letter-NVIDIA.pdf#page=1",
+        "https://www.thedailybeast.com/gop-senator-warns-of-worrying-leaks-to-hostile-nation",
+        "https://x.com/i/trending/2128596264132423920"
+      ],
+      "importance": 4,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Des extraits des échanges tendus entre sénateurs et Jensen Huang ont largement circulé."
+    },
+    {
+      "title": "La Chambre américaine entend Jensen Huang à huis clos",
+      "summary": "Deux commissions de la Chambre des représentants interrogent le dirigeant de Nvidia le 1er décembre sur la conformité du groupe aux règles d’exportation et ses relations avec des revendeurs. Huang conteste toute violation de ces règles par Nvidia. Une version expurgée de la transcription est rendue publique le 4 décembre.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-01",
+      "source": "Commission spéciale de la Chambre des représentants sur la Chine",
+      "url": "https://chinaselectcommittee.house.gov/sites/evo-subsites/selectcommitteeontheccp.house.gov/files/evo-media-document/HFAC-SCC-HUANG-TI-TRANSCRIPT_R2.pdf#page=1",
+      "other_urls": [
+        "https://abcnews.com/Politics/transcript-nvidia-ceo-jensen-huangs-closed-door-testimony/story?id=138681086",
+        "https://x.com/i/trending/2127628331122344097"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions portent sur les dénégations de Huang et sur les questions des élus au sujet des exportations de puces."
+    },
+    {
+      "title": "Le ministre américain de la Justice précise la portée des enquêtes sur les puces Nvidia",
+      "summary": "Todd Blanche indique que son ministère ne dispose pas d’éléments établissant une infraction pénale commise par Nvidia ou Jensen Huang. Il dit que les enquêtes portent sur des acteurs en aval soupçonnés d’avoir détourné des serveurs vers la Chine et qu’elles se poursuivent.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-06",
+      "source": "CBS News",
+      "url": "https://www.cbsnews.com/news/todd-blanche-attorney-general-face-the-nation-transcript-12-06-2026/",
+      "other_urls": [
+        "https://abcnews.com/Politics/blanche-justice-department-absolutely-evidence-huang-nvidia-committed/story?id=138701442",
+        "https://x.com/i/trending/2129589976585338907"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion porte sur la distinction entre la situation de Nvidia et les enquêtes visant des intermédiaires."
+    },
+    {
+      "title": "Une juge fédérale de l’Illinois interdit l’IA pendant ses audiences",
+      "summary": "Dans l’affaire Huffman contre United States Steel, la juge Nancy Rosenstengel rapporte qu’un avocat a lu des réponses générées par IA durant une audience du 12 novembre. Dans son ordonnance du 30 novembre, elle interdit aux avocats et aux parties non représentées de recourir à l’IA pour présenter leurs arguments lors des plaidoiries et procès devant elle.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Tribunal fédéral du district sud de l’Illinois",
+      "url": "https://assets.alm.com/18/2b/1ff4c92640699dbc4ca55fe1481a/illinoisaicase.pdf",
+      "other_urls": [
+        "https://www.recordinglaw.com/news/southern-illinois-judge-bans-ai-oral-argument/",
+        "https://x.com/i/trending/2127810814463590428"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions discutent du jugement professionnel et du dialogue avec le juge quand un avocat utilise un chatbot en direct."
+    },
+    {
+      "title": "À Hong Kong, des chercheurs chinois contestent les appels à ralentir l’IA",
+      "summary": "Lors d’un forum de gouvernance à la HKUST, des chercheurs et conseillers chinois écartent l’idée d’un ralentissement général de l’entraînement des modèles de pointe. Les intervenants proposent notamment de cibler les risques liés à l’autonomie des systèmes et évoquent des mécanismes de contrôle inspirés de l’aviation.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-02",
+      "source": "The Dar Times",
+      "url": "https://thedartimes.com/article/chinese-ai-leaders-reject-openai-and-anthropic-slowdown-calls/",
+      "other_urls": [
+        "https://hkust.edu.hk/news/hkust-hosts-2026-international-ai-cooperation-and-governance-forum",
+        "https://www.info.gov.hk/gia/general/202612/02/P2026120200321.htm",
+        "https://x.com/i/trending/2128317451083386924"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les réactions portent sur les chances d’un accord international pour ralentir le développement des modèles les plus avancés."
+    },
+    {
+      "title": "OpenAI et Anthropic confirment des découvertes en cryptographie",
+      "summary": "Les deux laboratoires déclarent que des modèles internes ont aidé leurs chercheurs à identifier séparément des faiblesses dans certaines méthodes cryptographiques. Selon eux, les normes post-quantiques du NIST restent intactes et les découvertes ne constituent pas une menace immédiate pour le public. Ils avancent au premier semestre 2027 la migration de leurs propres systèmes.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-05",
+      "source": "OpenAI et Anthropic",
+      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+      "other_urls": [
+        "https://www.axios.com/2026/12/06/ai-encryption-nsa-slow-down-models",
+        "https://www.axios.com/2026/12/06/ai-encryption-scare-crypto-market-panic",
+        "https://x.com/i/trending/2129274604979970103"
+      ],
+      "importance": 5,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les rumeurs de compromission du chiffrement ont alimenté des débats sur Bitcoin et sur la portée des découvertes."
+    },
+    {
+      "title": "Ottawa signale une intrusion possiblement assistée par IA",
+      "summary": "Le gouvernement canadien annonce avoir détecté des activités non autorisées dans ses réseaux pendant plusieurs semaines. Il estime que les auteurs semblent avoir utilisé des outils d’IA et prévient que certains sites ou services publics pourraient être suspendus temporairement pendant les mesures de protection.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-11-30",
+      "source": "Gouvernement du Canada",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/news/2026/11/statement-from-the-office-of-the-chief-information-officer-of-the-government-of-canada-on-cyber-threat-activity.html",
+      "other_urls": [
+        "https://apnews.com/article/6414f4539cba0da4da2fa724f6e36a37"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "La Chine soumet certains robots à pattes à une licence d’exportation",
+      "summary": "Le ministère du Commerce et les douanes chinois annoncent que certains robots à pattes ou combinant roues et pattes seront soumis à une licence d’exportation. La décision couvre aussi certains composants, logiciels et savoir-faire associés. Elle doit s’appliquer à compter du 29 décembre.",
+      "category": "regulation",
+      "kind": "annonce",
+      "date": "2026-11-30",
+      "source": "Ministère du Commerce chinois et Administration générale des douanes",
+      "url": "https://www.mofcom.gov.cn/zfxxgk/gkml/art/2026/art_ab666c4987634b348266a49ced981fc8.html",
+      "other_urls": [
+        "https://apnews.com/article/5c50feae62b29f1343907cf921716242",
+        "https://robotoscope.com/chine-controles-exportation-robots-pattes-decembre-2026"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Ado demande à ses fans de préserver les créations originales",
+      "summary": "La chanteuse japonaise demande à ses fans de s’abstenir de publier des illustrations générées par IA, y compris des images ou GIF créés à partir d’œuvres d’autres artistes. Elle précise qu’elle utilise elle-même l’IA et motive sa demande par les effets de ces pratiques sur les créateurs.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-12-06",
+      "source": "Ado",
+      "url": "https://x.com/ado1024imokenp/status/2129608269371163028",
+      "other_urls": [
+        "https://x.com/ado1024imokenp/status/2129625120536998084",
+        "https://x.com/i/trending/2129636787790172334"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des fans reprennent sa demande et partagent leurs préoccupations sur la réutilisation des œuvres d’illustrateurs."
+    },
+    {
+      "title": "Sam Altman défend un plafond évolutif pour les capacités de l’IA",
+      "summary": "Dans un entretien avec a16z, le dirigeant d’OpenAI évoque des limites communes sur l’écart de capacités entre systèmes d’IA et humains, qui pourraient évoluer avec les progrès de la sûreté. L’hypothèse de condenser mille ans d’invention en une année apparaît dans une question de l’intervieweur Ben Horowitz.",
+      "category": "regulation",
+      "kind": "analyse",
+      "date": "2026-12-06",
+      "source": "a16z",
+      "url": "https://www.youtube.com/watch?v=oXqDllZfe5g",
+      "other_urls": [
+        "https://ulisten.ai/channels/a16z/sam-altman-on-why-the-future-is-getting-harder-to-predict_oXqDllZfe5g/transcript",
+        "https://x.com/i/trending/2129636790118003058"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La formule des mille ans d’invention en une année circule avec le débat sur le maintien du contrôle humain."
+    }
+  ],
+  "notes": "Période du 30 novembre au 6 décembre 2026 en heure de Paris. L’accès direct aux pages tendance X a échoué. Les liens du relevé fourni accompagnent les faits corroborés, et les appréciations du buzz s’appuient sur ce relevé et sur les publications ou réactions reproduites dans les sources consultées. T1 et T15 ont été écartées faute de fait daté et corroboré. Le lancement de Gemini 4 Neon évoqué dans T2 remonte au 18 novembre, et la première diffusion de The Everhalls dans T10 au 29 novembre. Les versions de Claude évoquées dans T14 et T24 restent insuffisamment corroborées. Pour T37 et T38, le papier de vision a été retenu et l’identification d’un test de GPT-6.3 ou 6.5 Astra reste non confirmée. T25 accompagne une annonce précise de re:Invent, dont les dates officielles vont du 30 novembre au 4 décembre. Pour T41, la transcription attribue l’hypothèse des mille ans à l’intervieweur. Les usages en Afrique et en Amérique latine restent peu couverts."
+}

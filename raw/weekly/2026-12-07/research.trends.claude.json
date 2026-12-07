@@ -1,0 +1,169 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2129636790118003058",
+      "subject": "Sam Altman affirme dans un podcast a16z que l'humanité est à la veille de la singularité, ce qui relance le débat sur le rythme des progrès de l'IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2129636787790172334",
+      "subject": "La chanteuse Ado demande à ses fans de ne plus publier de fan art de son avatar généré par IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2128281000308568087",
+      "subject": "Un accord entre OpenAI et SpaceX rétablit l'accès aux modèles d'OpenAI dans Grok Build."
+    },
+    {
+      "url": "https://x.com/i/trending/2128143549111918705",
+      "subject": "OpenAI étend ses agents IA Dots à tous les abonnés payants de ChatGPT dans le monde, y compris dans l'UE et au Royaume-Uni."
+    },
+    {
+      "url": "https://x.com/i/trending/2129342559818547459",
+      "subject": "OpenAI déploierait discrètement un modèle GPT-6.3 Astra amélioré, sans annonce officielle."
+    },
+    {
+      "url": "https://x.com/i/trending/2129280325779866066",
+      "subject": "Des utilisateurs de ChatGPT repèrent en test une version plus rapide du modèle Astra."
+    },
+    {
+      "url": "https://x.com/i/trending/2128254559814344934",
+      "subject": "Google ouvre gratuitement la fonction Tasks de Gemini dans 190 pays et territoires."
+    },
+    {
+      "url": "https://x.com/i/trending/2128703215151788051",
+      "subject": "Google déploie Gemini 4 Neon dans le monde entier pour ses abonnés IA, y compris dans le mode IA de la recherche."
+    },
+    {
+      "url": "https://x.com/i/trending/2128124389464162460",
+      "subject": "Gemini 4 Neon est comparé à Claude Opus 5.5 sur le coût et les capacités en programmation."
+    },
+    {
+      "url": "https://x.com/i/trending/2127317553366126647",
+      "subject": "Gemini 4 Neon séduit les développeurs grâce à ses compétences en programmation."
+    },
+    {
+      "url": "https://x.com/i/trending/2127940268649529799",
+      "subject": "Gemini 4 Neon est salué pour sa vitesse et ses outils d'agents."
+    },
+    {
+      "url": "https://x.com/i/trending/2127758753139396777",
+      "subject": "Anthropic laisse entrevoir des mises à jour de Claude alors que Gemini 4 Neon prend la tête des benchmarks."
+    },
+    {
+      "url": "https://x.com/i/trending/2128928364383838483",
+      "subject": "Anthropic publie des données sur la perte de pré-entraînement de Claude, en écho à une publication d'OpenAI."
+    },
+    {
+      "url": "https://x.com/i/trending/2128946182043119726",
+      "subject": "Anthropic dévoile ses courbes de perte de pré-entraînement de Claude après une publication comparable d'OpenAI."
+    },
+    {
+      "url": "https://x.com/i/trending/2129274604979970103",
+      "subject": "Anthropic et OpenAI annoncent que leurs modèles non publiés ont découvert des faiblesses dans la cryptographie d'Internet, signalées au gouvernement américain."
+    },
+    {
+      "url": "https://x.com/i/trending/2127521330883076469",
+      "subject": "Anthropic lance la bêta publique de Claude Code Projects pour les équipes."
+    },
+    {
+      "url": "https://x.com/i/trending/2128218092983492809",
+      "subject": "Des mises à jour de Claude Opus facilitent la création d'agents IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2128969337709203461",
+      "subject": "Des développeurs construisent des coéquipiers IA avancés avec Claude."
+    },
+    {
+      "url": "https://x.com/i/trending/2127179814801224115",
+      "subject": "Des développeurs saluent Claude Code pour l'apprentissage interactif et ses agents, en comparaison avec Codex et Cursor."
+    },
+    {
+      "url": "https://x.com/i/trending/2127787046395875395",
+      "subject": "Une analyse du code de onze agents de programmation montre que des configurations simples surpassent les montages complexes autour de Claude Code."
+    },
+    {
+      "url": "https://x.com/i/trending/2127553576008646657",
+      "subject": "L'action d'Anthropic (ANT), introduite en bourse en novembre, rebondit nettement au-dessus de 100 dollars."
+    },
+    {
+      "url": "https://x.com/i/trending/2128940286562783478",
+      "subject": "L'éditeur de Joy of Cooking reçoit un maigre chèque issu de l'accord d'Anthropic sur les livres piratés utilisés pour entraîner l'IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2128289384504123589",
+      "subject": "AWS annonce à re:Invent les AI Factories, qui permettent d'exécuter Claude dans les centres de données des clients."
+    },
+    {
+      "url": "https://x.com/i/trending/2128250697670111595",
+      "subject": "Dernier jour d'AWS re:Invent 2026 à Las Vegas, centré sur l'IA agentique et l'IA physique."
+    },
+    {
+      "url": "https://x.com/i/trending/2127393507111477423",
+      "subject": "AWS présente Quick Docs et d'autres outils de bureautique collaboratifs dopés à l'IA pour concurrencer Office."
+    },
+    {
+      "url": "https://x.com/i/trending/2127833397968154707",
+      "subject": "Amazon dévoile Ergo, un modèle à poids ouverts de 1 100 milliards de paramètres présenté par Jeff Bezos."
+    },
+    {
+      "url": "https://x.com/i/trending/2127457249576530016",
+      "subject": "Nvidia s'engage à déployer plus de 200 000 GPU dans de nouvelles usines d'IA en Israël d'ici 2030."
+    },
+    {
+      "url": "https://x.com/i/trending/2127628331122344097",
+      "subject": "Le projet de Nvidia de déployer 200 000 GPU en Israël suscite des théories du complot autour de Jensen Huang."
+    },
+    {
+      "url": "https://x.com/i/trending/2127746936942084506",
+      "subject": "Nvidia et SpaceX présentent Kyber Galaxy, une plateforme de calcul IA en orbite."
+    },
+    {
+      "url": "https://x.com/i/trending/2128596264132423920",
+      "subject": "Jensen Huang est interrogé au Sénat américain sur les exportations de puces IA vers la Chine."
+    },
+    {
+      "url": "https://x.com/i/trending/2129589976585338907",
+      "subject": "Le ministère américain de la Justice dit n'avoir aucune preuve de délit de Nvidia ou de Jensen Huang dans l'affaire du détournement de puces."
+    },
+    {
+      "url": "https://x.com/i/trending/2127873049772831097",
+      "subject": "Meta lance aux États-Unis Muse Charm, un petit appareil dédié à son agent IA Muse."
+    },
+    {
+      "url": "https://x.com/i/trending/2127740569770193334",
+      "subject": "Microsoft 365 Copilot est vendu seul à partir du 1er décembre, sans abonnement Microsoft 365 de base."
+    },
+    {
+      "url": "https://x.com/i/trending/2127452070450200931",
+      "subject": "Microsoft étend Copilot avec ses propres modèles et une tarification plus souple."
+    },
+    {
+      "url": "https://x.com/i/trending/2127238609631838614",
+      "subject": "Chez le laboratoire japonais Santen, les équipes ont créé 4 000 agents IA avec Copilot."
+    },
+    {
+      "url": "https://x.com/i/trending/2127446729956176159",
+      "subject": "Après son rachat par SpaceX, Cursor change de nom et devient Grok Build."
+    },
+    {
+      "url": "https://x.com/i/trending/2127511379557204095",
+      "subject": "SpaceXSI lance de nouveaux sites pour ses outils d'IA Grok, l'ancien domaine x.ai redirigeant vers spacexsi.com."
+    },
+    {
+      "url": "https://x.com/i/trending/2128574460966093107",
+      "subject": "La mise à jour Grok Bot 1.7.0 permet de faire travailler des équipes d'agents IA de façon fiable."
+    },
+    {
+      "url": "https://x.com/i/trending/2128317451083386924",
+      "subject": "Lors d'un forum à Hong Kong, des experts chinois de l'IA rejettent les appels américains à ralentir le développement des modèles de pointe."
+    },
+    {
+      "url": "https://x.com/i/trending/2127810814463590428",
+      "subject": "Un juge fédéral américain interdit l'usage de l'IA pendant les plaidoiries après qu'un avocat a lu les réponses d'un chatbot."
+    },
+    {
+      "url": "https://x.com/i/trending/2128148875789967470",
+      "subject": "Business Insider supprime 25 % de ses effectifs, en partie parce que les réponses des IA réduisent le trafic issu des moteurs de recherche."
+    }
+  ],
+  "notes": "X n'a pas été ouvert directement : toutes les pages viennent de résultats WebSearch (site:x.com/i/trending), qui sont des résumés agrégés non vérifiés. J'ai calculé la date de chaque page à partir de l'identifiant Snowflake. Bornes de la période en heure de Paris : ~2127175773… (30/11 00:00) à ~2129712488… (07/12 00:00). Les pages hors bornes ont été écartées, par exemple les rumeurs sur la cryptographie (2126416454706991190, 29/11), Muse au Royaume-Uni et la fréquentation de re:Invent. La page Claude Code 2127179814801224115 se situe tout juste dans la période (30/11 vers 00:16). Volontairement écartées : les mèmes sur les ongles de Jensen Huang après son audition (vie privée) et le sketch de SNL sur cette audition (satire). Inclusions limites : l'action ANT (titre boursier d'une société d'IA) et Business Insider (effet de l'IA sur le trafic). Requêtes sans résultat dans la période : NeurIPS, Mistral, DeepSeek/Qwen/Alibaba, robots/Optimus, deepfakes, recherches en français (« IA », « intelligence artificielle »), modèles à poids ouverts/Hugging Face, xAI/Grok seul. Plusieurs pages citent des noms de modèles ou des chiffres invérifiables (GPT-6.3 Astra, Ergo, 200 000 GPU) : à confirmer à l'étape des sources."
+}
