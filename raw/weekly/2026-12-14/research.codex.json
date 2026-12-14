@@ -1,0 +1,695 @@
+{
+  "items": [
+    {
+      "title": "OpenAI lance GPT‑6.3 Astra avec un mode persistant",
+      "summary": "GPT‑6.3 Astra arrive dans ChatGPT, Codex et l’API avec une prise en charge native de l’audio et de la vidéo. Son mode persistant, encore expérimental, permet de consacrer jusqu’à 24 heures à une demande. OpenAI maintient le prix de l’API à 8 $ par million de jetons d’entrée et 40 $ en sortie, et triple l’allocation par rapport à GPT‑6.2 Astra dans les forfaits Plus, Pro et Business.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-11",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "other_urls": [
+        "https://www.investing.com/news/stock-market-news/openai-unveils-gpt63-astra-as-it-seeks-to-keep-pace-with-anthropic-5082524",
+        "https://x.com/i/trending/2131290683428495570",
+        "https://x.com/i/trending/2131471826417050079"
+      ],
+      "importance": 5,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Les démonstrations de programmation, de rendu 3D et d’analyse vidéo alimentent les premiers échanges sur le modèle."
+    },
+    {
+      "title": "Nano Banana 3 sépare les images en calques modifiables",
+      "summary": "Le nouveau modèle de Google permet d’isoler des objets, de séparer texte, sujets et arrière-plan et d’appliquer des retouches localisées. Il gère la transparence et peut agrandir les images jusqu’en 8K. Le déploiement démarre dans Gemini, Flow, AI Studio et l’API, avec des capacités qui varient selon le produit.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-08",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "other_urls": [
+        "https://techcrunch.com/2026/12/08/googles-new-image-model-nano-banana-3-brings-non-destructive-editing-chops-with-support-for-layers/?trk=public_post_comment-text",
+        "https://x.com/i/trending/2130799620754387285",
+        "https://x.com/i/trending/2130827611152769251"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les créateurs partagent des essais de détourage, de décomposition en calques et de préparation d’éléments pour l’animation."
+    },
+    {
+      "title": "MAI Code 2.1 rejoint GPT‑6.2 Astra sur un indice de programmation",
+      "summary": "Artificial Analysis attribue 53 points à MAI Code 2.1 dans GitHub Copilot CLI, soit 14 de plus que MAI Code 2 et autant que GPT‑6.2 Astra évalué dans Codex. L’estimation de 0,52 $ par tâche repose sur les tarifs promotionnels de la version précédente. Microsoft n’a pas confirmé le tarif ni la disponibilité générale de la version 2.1.",
+      "category": "modeles",
+      "kind": "analyse",
+      "date": "2026-12-10",
+      "source": "Crypto Briefing",
+      "url": "https://cryptobriefing.com/microsoft-mai-code-2-1-coding-agent-index/",
+      "other_urls": [
+        "https://www.trustthebench.com/news/mai-code-2-1-coding-agent-index",
+        "https://x.com/i/trending/2131254710120206731",
+        "https://x.com/i/trending/2131278875799990509"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges reprennent surtout l’écart de coût estimé et l’égalité sur l’indice composite."
+    },
+    {
+      "title": "Cohere publie deux modèles ouverts de transcription",
+      "summary": "Transcribe 2 et Transcribe 2 Nano comptent respectivement 2 milliards et 450 millions de paramètres et sont distribués sous licence Apache 2.0. Sur les sept jeux de données anglophones cités par Cohere, le taux d’erreur sur les mots atteint 4,39 % pour le modèle principal et 5,22 % pour Nano. Les deux versions peuvent tourner localement et fournissent des horodatages au mot.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-07",
+      "source": "Cohere",
+      "url": "https://cohere.com/blog/transcribe-2",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Zyphra publie un modèle de code à décodage par diffusion",
+      "summary": "ZAYA1.5‑8B‑Diffusion utilise la diffusion pour proposer des jetons que le modèle vérifie lui-même. Zyphra annonce 61,1 % sur SWE‑bench Verified et environ 1 200 jetons de sortie par seconde pour une requête sur un seul GPU Nvidia B200. Le modèle est publié sous licence Apache 2.0 avec une prise en charge dans vLLM dès sa sortie.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-10",
+      "source": "Zyphra",
+      "url": "https://www.zyphra.com/our-work/zaya1.5-8b-diffusion",
+      "other_urls": [
+        "https://huggingface.co/Zyphra/ZAYA1.5-8B-Diffusion?library=transformers",
+        "https://www.advanceintelligence.ai/2026-12-10"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le post de lancement met en avant le débit sur un seul GPU et les compare aux résultats en programmation."
+    },
+    {
+      "title": "Tencent ouvre ses modèles d’embeddings multimodaux",
+      "summary": "L’équipe WeChat Vision publie WeMM‑Embedding‑Omni pour représenter textes, images, documents visuels, sons et vidéos dans le même espace vectoriel. La version à 35 milliards de paramètres en active environ 3 milliards par jeton et ses poids sont sous licence Apache 2.0. Les auteurs rapportent près de 10 points de mieux que les références de leurs tests sur les bancs audio MAEB et vidéo audiovisuel MVEB.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Tencent",
+      "url": "https://huggingface.co/tencent/WeMM-Embedding-Omni-35B-A3B",
+      "other_urls": [
+        "https://arxiv.org/abs/2612.15097"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "UkisAI publie une variante de Qwen4 qui raisonne avec moins de jetons",
+      "summary": "Swift Qwen4‑35B‑A3B est une variante du modèle à poids ouverts d’Alibaba. Sur Terminal‑Bench 2.1, UkisAI mesure une baisse médiane de 54,2 % des jetons de raisonnement et un score de 77,1 %, contre 70,1 % pour le modèle de base. L’équipe publie ses journaux de test et précise que la comparaison utilise un budget de 200 000 jetons.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-11",
+      "source": "UkisAI",
+      "url": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B",
+      "other_urls": [
+        "https://github.com/UkisAI/Swift-Qwen4-35B-A3B-evals",
+        "https://x.com/i/trending/2131942960493420887"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions portent sur les économies de jetons et les possibilités d’exécution sur du matériel grand public."
+    },
+    {
+      "title": "Magenta RealTime 3 accompagne les musiciens en direct",
+      "summary": "Le modèle audio de Google écoute un flux et produit simultanément un accompagnement dont on peut régler le style et le rôle. Il anticipe de 320 millisecondes pour rester synchronisé avec le musicien. L’équipe publie les poids et montre un duo improvisé avec le violoniste Charles Yang.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-08",
+      "source": "Google Magenta",
+      "url": "https://magenta.withgoogle.com/magenta-realtime-3",
+      "other_urls": [
+        "https://huggingface.co/google/magenta-realtime-3",
+        "https://x.com/i/trending/2130392320919187821"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La démonstration en duo et la capacité du modèle à suivre des changements de tempo sont les exemples relayés."
+    },
+    {
+      "title": "Midjourney fait de V9 son modèle par défaut",
+      "summary": "Midjourney V9 accepte des instructions jusqu’à quatre fois plus longues que V8.2 et améliore le rendu du texte et des détails. La sortie ajoute un agrandissement jusqu’à 4 096 pixels, un mode de réflexion pour les demandes complexes et un modèle de retouche mis à jour. La nouvelle interface web affiche aussi un aperçu pendant la saisie.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Midjourney",
+      "url": "https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version",
+      "other_urls": [
+        "https://thedefiant.io/frontier/ai/midjourney-v9-adds-live-image-previews-and-4k-upscaling",
+        "https://x.com/i/trending/2130827611152769251"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges autour des nouveaux outils d’image mentionnent notamment l’aperçu en cours de saisie et l’agrandissement 4K de Midjourney."
+    },
+    {
+      "title": "Anthropic restreint l’usage de Claude en cryptanalyse",
+      "summary": "La nouvelle politique interdit d’utiliser Claude pour améliorer les méthodes visant à casser des protections cryptographiques largement déployées. Les garde-fous sont activés sur Opus 5.5, Fable 5.2 et Mythos 5.2, tandis que les usages défensifs tels que l’audit de code restent autorisés. Anthropic estime que la restriction touchera moins de 0,006 % des sessions sur Opus.",
+      "category": "modeles",
+      "kind": "fait",
+      "date": "2026-12-08",
+      "source": "Anthropic",
+      "url": "https://claude.com/changelog/cyber-safeguards-cryptanalysis?trk=public_post_comment-text",
+      "other_urls": [
+        "https://apnews.com/article/d5b36b40e9086d99e62387ff016e37dc",
+        "https://x.com/i/trending/2130370200088305897"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le débat porte sur la frontière entre la protection des systèmes déployés et la liberté de mener des recherches mathématiques."
+    },
+    {
+      "title": "Anthropic juge désormais incertain le risque de l’IA qui accélère sa propre R&D",
+      "summary": "Anthropic relève de « faible » à « incertain » son évaluation du risque catastrophique lié à l’automatisation de la R&D en IA. Le laboratoire indique avoir observé des améliorations développées de bout en bout par des modèles et jugées assez bonnes pour la production. Il a repoussé à janvier le préentraînement de son prochain modèle de pointe, le temps de renforcer la protection de ses poids et d’améliorer son alignement.",
+      "category": "modeles",
+      "kind": "analyse",
+      "date": "2026-12-10",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/news/risk-report-updates?trk=public_post_comment-text",
+      "other_urls": [],
+      "importance": 5,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Le projet de centre de calcul de SpaceX franchit une étape en Arizona",
+      "summary": "La commission d’urbanisme du comté de Cochise s’est prononcée à 7 voix contre 2 en faveur du permis demandé par SpaceX près de Willcox. Le projet est évalué à 50 milliards de dollars et vise une capacité électrique de 6 GW. Le conseil du comté doit encore se prononcer, et la commission a assorti son avis de conditions sur l’eau, l’électricité et les nuisances.",
+      "category": "hardware",
+      "kind": "fait",
+      "date": "2026-12-10",
+      "source": "OpenArizona",
+      "url": "https://cochisecounty.openarizona.org/meetings/4d49a066-35f6-4e24-99f2-3786c4dc0a3c?t=7276",
+      "other_urls": [
+        "https://www.azpm.org/datacenters/2026-12-11/this-is-the-place-spacex-data-center-moves-forward-in-cochise-county/",
+        "https://x.com/i/trending/2130499939998589336"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion oppose les retombées économiques promises aux inquiétudes locales sur l’eau, l’électricité et les émissions."
+    },
+    {
+      "title": "Nvidia signale un risque d’amendes sur des livraisons à Taïwan",
+      "summary": "Dans son rapport trimestriel déposé auprès de la SEC, Nvidia indique que des sanctions potentiellement importantes pourraient découler d’un examen de livraisons à un client taïwanais. Le groupe dit examiner le respect des contrôles à l’exportation et prévoit de signaler toute infraction identifiée. Il ne chiffre pas le risque dans son dépôt.",
+      "category": "hardware",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Nvidia, dépôt auprès de la SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+      "other_urls": [
+        "https://apnews.com/article/nvidia-sec-filing-deadline-10q-delay-4d11f1f603f376e65ce56a45adeed408"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI publie ses mesures d’énergie pour ChatGPT et Codex",
+      "summary": "À partir de requêtes réelles de juillet 2026, OpenAI estime la consommation électrique médiane à 0,33 Wh par requête et la moyenne à 2,9 Wh. L’étude couvre un peu plus du quart de sa capacité d’inférence et inclut des estimations d’usage de l’eau. Les chiffres décrivent le trafic mesuré chez OpenAI sur cette période.",
+      "category": "hardware",
+      "kind": "analyse",
+      "date": "2026-12-09",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "MiniMax ouvre le moteur qui déporte une partie du cache d’inférence sur SSD",
+      "summary": "MiniMax publie le moteur d’entrées-sorties NVMe de MFlashKV, un composant de l’infrastructure de son modèle M4 qui permet de conserver une partie du cache de contexte sur SSD. Dans son essai à 768 sessions, le groupe mesure 14,2 ms par jeton en sortie avec les SSD comme avec la mémoire HBM seule. L’économie annoncée de 99,4 % concerne le prix du gigaoctet de stockage comparé, selon les prix retenus par MiniMax.",
+      "category": "hardware",
+      "kind": "fait",
+      "date": "2026-12-07",
+      "source": "MiniMax",
+      "url": "https://www.minimax.io/blog/mflashkv-open",
+      "other_urls": [
+        "https://traictory.com/news/2026-12-08-minimax-mflashkv-ssd-kv-cache"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Google déploie Gemini Agent en entreprise et ouvre l’accès à Claude",
+      "summary": "Google étend mondialement l’accès à son agent d’entreprise et lance en préversion les minis, des agents spécialisés auxquels on peut attribuer une identité et des droits d’accès. Les administrateurs peuvent déjà activer Claude Opus 5.5 et Sonnet 5.5. Google prévoit d’ajouter les modèles d’OpenAI en préversion la semaine suivante.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Google",
+      "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+      "other_urls": [
+        "https://www.axios.com/2026/12/09/google-gemini-agent-openai-anthropic",
+        "https://x.com/i/trending/2130680949344022776",
+        "https://x.com/i/trending/2130835596423950687"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges portent sur la délégation dans Workspace et sur les minis d’équipe capables de recevoir des demandes en leur nom."
+    },
+    {
+      "title": "Claude Duet sort de préversion dans plus de 150 pays",
+      "summary": "Anthropic supprime la liste d’attente de son agent proactif pour les forfaits Pro, Max, Ultra et Team sur iOS, Android, Mac et le web. Duet peut suivre une messagerie ou un agenda connecté et exécuter des tâches en arrière-plan, avec validation humaine pour certaines actions sensibles. L’EEE, le Royaume-Uni et la Suisse restent hors du déploiement initial, et l’activation par défaut pour les équipes est prévue le 17 décembre.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-10",
+      "source": "Anthropic",
+      "url": "https://claude.com/fr/changelog/claude-duet-out-of-research-preview",
+      "other_urls": [
+        "https://www.techradar.com/ai-platforms-assistants/anthropic-finally-ends-the-wait-list-for-its-proactive-claude-duet-ai-agent-but-some-users-arent-happy-it-comes-as-a-separate-app",
+        "https://x.com/i/trending/2131094629374378285",
+        "https://x.com/i/trending/2131097258347127044"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des démonstrations montrent comment déléguer des tâches à Duet et en reprendre le résultat plus tard."
+    },
+    {
+      "title": "Meta ouvre son agent personnel Muse dans l’Union européenne",
+      "summary": "Muse est accessible aux adultes de l’Union européenne sur iOS, Android et le web. L’agent peut prendre en charge des tâches en arrière-plan et demander une confirmation avant une action importante. Meta propose un accès gratuit pour les usages courants et des forfaits payants pour un usage plus intensif.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-07",
+      "source": "Meta",
+      "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/?noamp=mobile",
+      "other_urls": [
+        "https://new.streetinsider.com/Reuters/Meta%2Blaunches%2BMuse%2BAI%2Bagent%2Bin%2BEU/27443266.html",
+        "https://x.com/i/trending/2131071308905513405"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges suivent l’arrivée de Muse en Europe et sa capacité annoncée à prendre en charge des tâches courantes."
+    },
+    {
+      "title": "Quatre groupes préparent la portabilité du contexte des agents",
+      "summary": "Microsoft, Nvidia, Notion et OpenAI publient une lettre commune sur la portabilité du contexte entre agents et plateformes. Le groupe veut permettre aux entreprises de réutiliser leurs documents, connaissances et compétences au moyen de standards comme MCP et Agent Skills. La lettre invite d’autres acteurs à participer aux travaux.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-12-07",
+      "source": "Interoperable Context",
+      "url": "https://interoperable-context.org/letter",
+      "other_urls": [
+        "https://www.itpro.com/artificial-intelligence/agentic-ai/nvidia-openai-and-microsoft-team-up-on-agent-interoperability-consortium",
+        "https://x.com/i/trending/2129997583426679013"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges discutent de ce que la portabilité devrait garantir, notamment le contrôle des fichiers par leurs utilisateurs."
+    },
+    {
+      "title": "Claude peut poursuivre son travail pendant un appel d’outil",
+      "summary": "Anthropic rend disponibles les appels d’outils asynchrones dans l’API Messages et les étend à Claude Managed Agents. Une application peut signaler qu’un outil tourne encore, puis transmettre son résultat plus tard. L’agent peut ainsi avancer sur une autre tâche pendant une compilation ou une suite de tests.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Anthropic",
+      "url": "https://claude.com/changelog/async-tools-keep-claude-working",
+      "other_urls": [
+        "https://www.unite.ai/anthropic-makes-async-tools-generally-available-in-the-messages-api/",
+        "https://x.com/i/trending/2130860034221330746"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les développeurs illustrent le changement avec des agents qui continuent à modifier un projet pendant les tests."
+    },
+    {
+      "title": "GitHub généralise Copilot Fusion et son routage entre modèles",
+      "summary": "Copilot Fusion est disponible dans tous les forfaits Copilot avec trois niveaux d’effort. Le système choisit à chaque tour les modèles, leur rôle et l’effort de raisonnement. GitHub rapporte un taux de résolution de 71,2 % sur Terminal‑Bench 4.1 avec le réglage Max.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-07",
+      "source": "GitHub",
+      "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Proton lance Lumo Code et une API pour développeurs",
+      "summary": "L’entreprise suisse publie un agent de programmation pour le terminal qui prend en charge les connecteurs MCP, ainsi qu’une API facturée à l’usage. Proton annonce qu’il ne conserve pas les conversations de l’API et ne les utilise pas pour l’entraînement. Lumo Lite coûte 0,25 $ par million de jetons d’entrée et 1 $ en sortie, contre 1,50 $ et 5 $ pour Lumo Max.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-10",
+      "source": "Proton",
+      "url": "https://proton.me/blog/lumo-code-api?trk=public_post_comment-text",
+      "other_urls": [],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Google teste l’accès à Gemini 4 dans sept agents de code tiers",
+      "summary": "Les abonnés individuels Google AI Ultra peuvent utiliser leur forfait dans sept outils, dont Amp, OpenClaw, OpenCode et Pi. Le pilote donne accès à Gemini 4 Neon et à d’autres modèles au moyen d’une allocation distincte. Il est prévu jusqu’au 9 janvier 2027.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+      "other_urls": [],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Grok Bot 1.10 améliore la gestion des agents",
+      "summary": "La version 1.10.0 permet de masquer des agents, d’utiliser des avatars animés et de transférer la propriété d’un agent d’équipe. Elle ajoute aussi un contrôle des numéros inscrits sur les listes d’opposition au démarchage lors des appels.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "xAI",
+      "url": "https://grok.com/product/bot/changelog",
+      "other_urls": [
+        "https://grokshelf.com/news/grok-bot-1-10-0-update",
+        "https://x.com/i/trending/2130478084252172778"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La tendance met surtout en avant les avatars animés et la gestion de plusieurs agents actifs."
+    },
+    {
+      "title": "Cofounder 3 met des agents aux commandes de sept projets commerciaux",
+      "summary": "The General Intelligence Company of New York présente Cofounder 3, un système conçu pour créer et exploiter des activités commerciales à partir d’agents. Dans son expérience publiée en parallèle, sept projets ont attiré 9 412 visites en douze jours et généré 96 $ de chiffre d’affaires cumulé. Le bilan décrit les résultats de cette expérience menée par l’éditeur.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-12-07",
+      "source": "The General Intelligence Company of New York",
+      "url": "https://cofounder.co/research/autonomous-companies",
+      "other_urls": [
+        "https://arxiv.org/abs/2612.11474",
+        "https://x.com/i/trending/2130080040679604492"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le lancement ouvre une discussion sur la capacité des agents à trouver des clients et à générer des revenus durables."
+    },
+    {
+      "title": "Naïve connecte ses agents d’entreprise à ChatGPT et Claude",
+      "summary": "Naïve annonce que ses agents peuvent être pilotés depuis ChatGPT ou Claude. La plateforme propose plus de 40 modèles d’activité à configurer, des boutiques en ligne aux chaînes vidéo, et peut fournir aux agents une boîte de réception, un navigateur et une carte de paiement. Ces capacités sont décrites par l’éditeur dans son annonce.",
+      "category": "logiciel",
+      "kind": "annonce",
+      "date": "2026-12-07",
+      "source": "Naïve",
+      "url": "https://x.com/usenaive/status/2130007358554468617",
+      "other_urls": [
+        "https://x.com/i/trending/2130080040679604492"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le post de lancement montre comment lancer une activité prédéfinie depuis un assistant déjà utilisé."
+    },
+    {
+      "title": "PostHog divulgue le vol de 329 clés de fournisseurs d’IA",
+      "summary": "PostHog indique qu’un intrus a dérobé 329 clés de fournisseurs d’IA présentes en clair dans des traces, des conversations ou des requêtes. Les noms et adresses électroniques de 321 clients ont aussi été consultés. L’entreprise estime que moins de 0,5 % des organisations sont touchées et a révoqué des accès, averti les clients concernés et renforcé le masquage des secrets.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-11",
+      "source": "PostHog",
+      "url": "https://posthog.com/blog/posthog-attack-dec-2026",
+      "other_urls": [
+        "https://www.ally.security/incidents/posthog-internal-systems-ai-key-theft-2026",
+        "https://x.com/i/trending/2131705384356258235"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion se concentre sur le stockage de clés d’IA dans les traces et les journaux applicatifs."
+    },
+    {
+      "title": "Alibaba montre comment réunir image, animation, texte et audio en SVG",
+      "summary": "Qwen‑SVG représente plusieurs médias dans un seul fichier SVG modifiable et affichable dans un navigateur. Qwen publie un rapport technique et des démonstrations qui illustrent les possibilités de retouche du code généré. Les poids du modèle et le code d’inférence restent à publier.",
+      "category": "recherche",
+      "kind": "annonce",
+      "date": "2026-12-10",
+      "source": "Alibaba Qwen",
+      "url": "https://github.com/QwenLM/Qwen-SVG",
+      "other_urls": [
+        "https://arxiv.org/abs/2612.15631",
+        "https://www.advanceintelligence.ai/2026-12-10",
+        "https://x.com/i/trending/2130980504614871260"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les démonstrations relayées montrent comment modifier directement des tracés, des animations ou des éléments sonores dans le fichier."
+    },
+    {
+      "title": "Un prototype lance Qwen depuis une clé USB directement en UEFI",
+      "summary": "Le projet llm.asm montre Qwen3.5‑9B exécuté sur une RTX 3090 depuis une clé USB de 16 Go, sans système d’exploitation ni CUDA. L’auteur rapporte 105,4 jetons par seconde en décodage avec un contexte de 64 000 jetons et un programme UEFI d’environ 704 Ko. Les mesures proviennent d’une configuration de démonstration.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-13",
+      "source": "llm.asm",
+      "url": "https://github.com/alesha-pro/llm.asm/commit/2949357",
+      "other_urls": [
+        "https://needforvram.com/tuning/usb-boot-3090-llm-asm/",
+        "https://x.com/i/trending/2132184676664324491"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le montage suscite des comparaisons entre différentes façons d’exécuter des modèles sur du matériel grand public."
+    },
+    {
+      "title": "Certains abonnés ChatGPT voient une offre Pro à 20 $ pour un mois",
+      "summary": "PC Guide rapporte que certains abonnés Plus ont reçu une offre à 20 $ pour le premier mois de ChatGPT Pro 100. Le tarif de renouvellement rapporté est de 100 $ par mois. La promotion est documentée par des captures de comptes éligibles.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-08",
+      "source": "PC Guide",
+      "url": "https://www.pcguide.com/pro/news-pro/chatgpt-pro-is-80-off-for-some-users-and-for-others-openai-is-giving-away-a-free-month-of-chatgpt-plus/",
+      "other_urls": [
+        "https://whichaitopay.com/guides/chatgpt-pro-20-dollar-offer",
+        "https://x.com/i/trending/2130053312175132957"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Des captures de l’offre ont circulé, puis des précisions ont été apportées sur sa durée et les comptes concernés."
+    },
+    {
+      "title": "Les ventes de semi-conducteurs IA de Broadcom atteignent 22,3 milliards de dollars",
+      "summary": "Broadcom publie un chiffre d’affaires trimestriel de 35,4 milliards de dollars, en hausse de 97 % sur un an. Les semi-conducteurs pour l’IA représentent 22,3 milliards, soit une progression de 245 %. Le groupe prévoit environ 26 milliards de dollars de ventes de puces IA pour le trimestre suivant.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Broadcom",
+      "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Exa lève 500 millions de dollars pour son moteur de recherche destiné aux agents",
+      "summary": "Exa annonce une série D de 500 millions de dollars menée par Menlo Ventures, sur une valorisation de 7 milliards. Son moteur indexe des données publiques et propriétaires pour que des agents puissent les interroger. L’entreprise revendique plus d’un million de développeurs et 8 000 entreprises utilisatrices.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Exa",
+      "url": "https://exa.ai/blog/announcing-series-d",
+      "other_urls": [
+        "https://techcrunch.com/2026/12/09/ai-search-startup-exa-raises-500m-at-7b-valuation-a-3x-bump-in-7-months/?trk=public_post_comment-text"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "DeepSeek viserait 250 milliards de dollars pour une cotation à Shanghai",
+      "summary": "Selon Reuters, qui cite deux personnes au fait du dossier, DeepSeek étudie une introduction en bourse à Shanghai sur une valorisation proche de 250 milliards de dollars. L’entreprise viserait un dépôt de dossier début février 2027. La valorisation et le calendrier restent à confirmer.",
+      "category": "societes",
+      "kind": "rumeur",
+      "date": "2026-12-10",
+      "source": "Reuters",
+      "url": "https://www.investing.com/news/stock-market-news/exclusivedeepseek-weighs-250-billion-ipo-valuation-filing-by-early-february-people-say-5078482",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI confirme une filiale d’approvisionnement à Shanghai",
+      "summary": "OpenAI confirme au South China Morning Post que sa première filiale en Chine continentale appuie sa chaîne d’approvisionnement en matériel. Aolian, détenue à 100 % par le groupe, a été immatriculée le 12 octobre avec un capital de 500 000 yuans. La confirmation publique intervient le 11 décembre.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-11",
+      "source": "South China Morning Post",
+      "url": "https://www.scmp.com/tech/tech-trends/article/3377772/openai-sets-first-mainland-china-subsidiary-focused-hardware-and-supply-chains?module=top_story&pgtype=section",
+      "other_urls": [
+        "https://x.com/i/trending/2131326317463212396"
+      ],
+      "importance": 3,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La nouvelle est commentée sous l’angle de la fabrication des futurs appareils d’OpenAI."
+    },
+    {
+      "title": "OpenAI publie douze manuscrits sur des conjectures mathématiques majeures",
+      "summary": "Les manuscrits issus d’un modèle interne revendiquent notamment des résultats sur la conjecture de Schanuel, la conjecture abc et l’hypothèse de Riemann étendue aux fonctions zêta de Dedekind. Le dépôt fournit des formalisations Lean pour des résultats, et des lecteurs externes ont commencé à en examiner les arguments. La publication établit l’existence des manuscrits, dont la portée et la validation restent à apprécier résultat par résultat.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-12-12",
+      "source": "OpenAI",
+      "url": "https://github.com/openai/math/blob/main/history.md?ref=anyfeeds",
+      "other_urls": [
+        "https://hexagonmath.org/pdf/2612.01637v1#page=1",
+        "https://x.com/i/trending/2131731210023899282",
+        "https://x.com/i/trending/2131896276056965591"
+      ],
+      "importance": 5,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les discussions portent sur la portée des résultats revendiqués et sur ce que vérifient les formalisations Lean."
+    },
+    {
+      "title": "Anthropic mesure les problèmes de coordination entre agents",
+      "summary": "L’étude observe que des agents peuvent épuiser une ressource partagée, propager une règle erronée ou accumuler des consignes. Dans une expérience avec Claude Opus 5.5, des règles écrites font passer de 20 % à 100 % la part de correctifs urgents fusionnés en dix minutes. Le résultat concerne le protocole de simulation décrit par l’équipe.",
+      "category": "recherche",
+      "kind": "analyse",
+      "date": "2026-12-09",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/research/multi-agent-governance",
+      "other_urls": [
+        "https://x.com/i/trending/2130795874033004837",
+        "https://x.com/i/trending/2130860034221330746"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les exemples qui circulent concernent les quotas GitHub épuisés, les règles qui s’accumulent et les erreurs reprises d’agent en agent."
+    },
+    {
+      "title": "Meta FAIR publie un modèle commun à cinq types d’enregistrements cérébraux",
+      "summary": "Universal Brain Model traite notamment l’EEG, la MEG et l’IRM fonctionnelle dans un même modèle. Meta FAIR décrit un préentraînement sur 113 000 heures d’enregistrements et un banc de 74 tâches. Les premiers poids publics ont été entraînés sur un sous-ensemble des études, et une version plus grande est annoncée.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Meta FAIR",
+      "url": "https://github.com/facebookresearch/universal-brain",
+      "other_urls": [
+        "https://aidemos.atmeta.com/universal-brain",
+        "https://github.com/facebookresearch/universal-brain/blob/main/paper/universal_brain_model.pdf"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "OpenAI et Ligo testent les agents sur l’analyse d’images de cryomicroscopie",
+      "summary": "CryoAnalysisBench contient 100 tâches d’analyse de cryomicroscopie électronique, de la reconstruction de cartes à la construction de modèles atomiques. Dans les essais publiés, GPT‑6.2 Astra s’approche à 0,1 Å des résolutions de référence sur trois spécimens standards, dont le protéasome 20S, reconstruit à 2,03 Å. Les performances sont mesurées par les équipes qui ont conçu le banc.",
+      "category": "recherche",
+      "kind": "fait",
+      "date": "2026-12-10",
+      "source": "OpenAI",
+      "url": "https://openai.com/index/reconstructing-molecular-structures-with-ai/",
+      "other_urls": [
+        "https://cdn.openai.com/pdf/cryoanalysisbench.pdf#page=1",
+        "https://x.com/i/trending/2130977086424977823"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Les échanges mettent en avant les reconstructions 3D obtenues à partir de données de microscopie et leur comparaison avec les références expertes."
+    },
+    {
+      "title": "L’INESIA présente les premiers résultats français sur la sécurité de l’IA",
+      "summary": "L’Institut national pour l’évaluation et la sécurité de l’intelligence artificielle présente ses travaux sur quatre axes, dont la cybersécurité, les agents et les manipulations de l’information. L’ANSSI indique qu’ils serviront à adapter les recommandations de sécurité et à appuyer la mise en œuvre du règlement européen sur l’IA. L’institut prévoit d’intensifier sa coopération avec ses homologues en 2027.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-07",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/actualites/retour-sur-la-journee-evaluation-securite-ia-de-linesia/",
+      "other_urls": [
+        "https://www.lemonde.fr/pixels/article/2026/12/09/face-aux-dangers-de-l-ia-la-france-renforce-sa-capacite-d-evaluation-des-nouveaux-modeles_6819824_4408996.html"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Le Royaume-Uni enquête sur l’accès des agents concurrents à WhatsApp",
+      "summary": "La Competition and Markets Authority ouvre une enquête pour soupçon d’abus de position dominante par Meta. Elle examine le traitement réservé aux agents tiers sur WhatsApp et les conditions dont bénéficie Muse, l’agent de Meta. La procédure relève du chapitre II du Competition Act de 1998.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-09",
+      "source": "Competition and Markets Authority",
+      "url": "https://www.gov.uk/cma-cases/suspected-abuse-of-a-dominant-position-by-meta-in-relation-to-its-treatment-of-third-party-ai-assistants-and-agents-on-its-whatsapp-platform-in-the-uk",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "Le New York Times poursuit le développeur de Grok pour contrefaçon",
+      "summary": "Le New York Times dépose une plainte contre SpaceX Super Intelligence devant un tribunal fédéral californien. Le journal affirme que ses articles ont été copiés pour entraîner Grok et que le service utilise également ses contenus pour produire des réponses. Ces allégations seront examinées par le tribunal.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-07",
+      "source": "The New York Times Company, plainte déposée au tribunal",
+      "url": "https://chatgptiseatingtheworld.com/wp-content/uploads/2026/12/COMPLAINT-Dec-7-2026-New_York_Times_Company_v_Space.pdf#page=2",
+      "other_urls": [
+        "https://www.axios.com/2026/12/08/new-york-times-nyt-spacex-grok-lawsuit"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "L’OCDE mesure un usage quotidien de l’IA au travail encore minoritaire",
+      "summary": "L’enquête couvre 62 pays en 2026. Dans la plupart des pays de l’OCDE, entre 60 % et 75 % des adultes déclarent utiliser l’IA générative, tandis que 6 % des adultes en moyenne disent l’utiliser tous les jours au travail. Parmi les personnes en emploi interrogées, 20 % déclarent l’utiliser pour leurs tâches principales.",
+      "category": "usages",
+      "kind": "analyse",
+      "date": "2026-12-11",
+      "source": "OCDE",
+      "url": "https://www.oecd.org/en/publications/ai-adoption-is-widespread-but-still-shallow_ab2795bf-en.html",
+      "other_urls": [
+        "https://www.channelnewsasia.com/world/ai-adoption-workplace-data-privacy-6710596",
+        "https://x.com/i/trending/2131557294379008141"
+      ],
+      "importance": 4,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "Le chiffre de 6 % est repris dans un débat sur la dépendance des professionnels aux assistants d’IA."
+    },
+    {
+      "title": "Les modèles à poids ouverts atteignent 62 % des jetons sur Vercel AI Gateway",
+      "summary": "Sur le trafic des équipes payantes du service, la part des modèles à poids ouverts est passée de 7 % des jetons en décembre 2025 à 62 % en novembre 2026. Ces modèles représentent 31 % des dépenses estimées en novembre, et le volume total de jetons a été multiplié par plus de 30. Le rapport repose sur des données agrégées de la passerelle Vercel.",
+      "category": "usages",
+      "kind": "analyse",
+      "date": "2026-12-09",
+      "source": "Vercel",
+      "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+      "other_urls": [],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": ""
+    },
+    {
+      "title": "xQc prototype un jeu Roblox en direct avec des agents",
+      "summary": "Le streamer Félix Lengyel présente à partir du 8 décembre un prototype Roblox appelé Rot Run et répartit les tâches entre plusieurs agents de programmation. Des extraits montrent des réorientations du projet et des agents qui jouent au prototype pendant les essais. Au moment du reportage, le jeu a été montré dans Roblox Studio et sa sortie publique reste à confirmer.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-12-11",
+      "source": "Dexerto",
+      "url": "https://www.dexerto.com/twitch/xqc-is-building-a-roblox-game-with-claude-and-his-ai-workers-already-took-a-break-to-play-it-3436077/",
+      "other_urls": [
+        "https://x.com/i/trending/2130822383401316530",
+        "https://x.com/i/trending/2131539476250013769",
+        "https://x.com/i/trending/2131792954289422681"
+      ],
+      "importance": 2,
+      "x_buzz": "fort",
+      "x_buzz_notes": "Dexerto rapporte que des extraits de tests et de disputes avec les agents ont circulé sur X."
+    },
+    {
+      "title": "Joe Carnahan raconte son usage de Claude pour préparer un scénario",
+      "summary": "Dans le podcast The Bulwark Goes to Hollywood, Joe Carnahan dit avoir rédigé en trois semaines et demie un premier scénario pour un éventuel Bad Boys 5. Il explique avoir consacré Claude à la recherche documentaire et avoir écrit lui-même les dialogues et les scènes. Le film attend toujours un feu vert.",
+      "category": "usages",
+      "kind": "fait",
+      "date": "2026-12-11",
+      "source": "The Bulwark",
+      "url": "https://www.thebulwark.com/p/joe-carnahan-on-his-directors-cut",
+      "other_urls": [
+        "https://comicbook.com/movies/news/joe-carnahans-bad-boys-5-update-comes-with-a-very-controversial-admission/",
+        "https://x.com/i/trending/2131831592481919195"
+      ],
+      "importance": 2,
+      "x_buzz": "moyen",
+      "x_buzz_notes": "La discussion porte sur la place de l’IA dans le travail créatif et sur la distinction entre recherche documentaire et écriture."
+    }
+  ],
+  "notes": "La lecture directe des pages de tendance X a échoué. Les appréciations s’appuient sur le relevé vérifié fourni, les extraits de posts accessibles et les reprises de presse. Les tendances répétées sur Astra et les manuscrits mathématiques sont rattachées à leurs événements respectifs, avec un maximum de trois liens complémentaires. Les dates ont été appréciées en heure de Paris lorsque les sources donnaient un horaire. Les annonces initiales sur Gemini 4 Neon et l’offre étudiante, Amazon Ergo, Muse au Japon, Dots, la fermeture de l’API GPT‑4o, Harness² et le Qwen4 de base précèdent la fenêtre. La plainte musicale visant Anthropic date du 4 décembre et la plainte d’Amani Al-Khatahtbeh de novembre. Faute de confirmation datée suffisante, les affirmations sur les parts de trafic de Neon, l’adoption de MCP et de Claude dans Stack Overflow, Claude Nougat, le classement et les audiences de Muse et les débits matériels du Qwen4 de base ont été écartées. Les fuites Astra, l’échange avec un influenceur et la polémique sur la vidéo de dessin n’ont pas donné lieu à des sujets distincts. La veille couvre moins bien la robotique et les annonces d’Asie hors Chine."
+}

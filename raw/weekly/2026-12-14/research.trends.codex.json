@@ -1,0 +1,125 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2129997583426679013",
+      "subject": "Nvidia, OpenAI, Microsoft et Notion lancent une initiative pour transférer le contexte de travail entre agents IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2130031385926631754",
+      "subject": "Amazon présente Ergo, un modèle à poids ouverts destiné notamment à la programmation."
+    },
+    {
+      "url": "https://x.com/i/trending/2130058654695170439",
+      "subject": "L’adoption du protocole MCP relance les discussions sur les droits d’accès accordés aux agents IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2130080040679604492",
+      "subject": "General Intelligence Company présente Cofounder 3, un système conçu pour déléguer des opérations d’entreprise à des agents IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2130392320919187821",
+      "subject": "Magenta RealTime 3 de Google génère de la musique en direct en suivant le jeu et le tempo d’un musicien."
+    },
+    {
+      "url": "https://x.com/i/trending/2130478084252172778",
+      "subject": "Les utilisateurs de Grok Bot partagent leurs équipes d’agents spécialisés et les nouveautés de l’outil."
+    },
+    {
+      "url": "https://x.com/i/trending/2130499939998589336",
+      "subject": "La commission d’urbanisme du comté de Cochise donne son feu vert au projet de centre de calcul Colossus 3 en Arizona."
+    },
+    {
+      "url": "https://x.com/i/trending/2130680946177245458",
+      "subject": "Des éditeurs de musique accusent Anthropic d’avoir utilisé des données issues de LibGen pour entraîner ses modèles."
+    },
+    {
+      "url": "https://x.com/i/trending/2130680949344022776",
+      "subject": "Google déploie des agents Gemini capables d’enchaîner des tâches dans les outils Workspace des entreprises."
+    },
+    {
+      "url": "https://x.com/i/trending/2130795874033004837",
+      "subject": "Les expériences d’Anthropic montrent que des équipes d’agents IA peuvent accumuler les règles et mal gérer leurs ressources communes."
+    },
+    {
+      "url": "https://x.com/i/trending/2130799620754387285",
+      "subject": "Les utilisateurs de Nano Banana 3 partagent leurs créations et leurs premiers usages du modèle d’image de Google."
+    },
+    {
+      "url": "https://x.com/i/trending/2130822354309898399",
+      "subject": "La fondatrice de Muslim Girl poursuit l’entreprise derrière Grok après la diffusion d’images truquées qui la représentaient sans hijab."
+    },
+    {
+      "url": "https://x.com/i/trending/2130822365294784939",
+      "subject": "Des indices repérés dans Codex alimentent les spéculations sur un mode de raisonnement prolongé pour GPT-6.3 Astra."
+    },
+    {
+      "url": "https://x.com/i/trending/2130827611152769251",
+      "subject": "Google lance Nano Banana 3, qui permet d’isoler des objets et de modifier une image par calques."
+    },
+    {
+      "url": "https://x.com/i/trending/2130860034221330746",
+      "subject": "Anthropic ajoute des appels d’outils asynchrones pour que Claude puisse poursuivre son travail pendant leur exécution."
+    },
+    {
+      "url": "https://x.com/i/trending/2130977086424977823",
+      "subject": "Des résultats de tests attribués à GPT-6.3 Astra circulent sur X avant l’annonce du modèle."
+    },
+    {
+      "url": "https://x.com/i/trending/2130980476747755998",
+      "subject": "Des utilisateurs repèrent dans Codex Enterprise une référence à GPT-6.3 Astra et à un mode de raisonnement persistant."
+    },
+    {
+      "url": "https://x.com/i/trending/2130980504614871260",
+      "subject": "L’équipe Qwen d’Alibaba présente Qwen-SVG, un modèle qui génère des graphismes vectoriels modifiables."
+    },
+    {
+      "url": "https://x.com/i/trending/2131014395698233795",
+      "subject": "Le nom de code Claude Nougat, repéré dans une version de développement de Cursor, alimente les spéculations sur Claude Opus 5.6."
+    },
+    {
+      "url": "https://x.com/i/trending/2131066947928498508",
+      "subject": "Les utilisateurs mobilisés sous le mot-dièse #Keep4o demandent à OpenAI de maintenir GPT-4o dans son API."
+    },
+    {
+      "url": "https://x.com/i/trending/2131094629374378285",
+      "subject": "Anthropic ouvre Claude Duet à ses abonnés payants dans plus de 150 pays pour automatiser des tâches liées aux courriels et aux calendriers."
+    },
+    {
+      "url": "https://x.com/i/trending/2131254710120206731",
+      "subject": "Microsoft présente MAI Code 2.1, dont le score en programmation agentique égale celui de GPT-6.2 Astra dans un benchmark."
+    },
+    {
+      "url": "https://x.com/i/trending/2131278875799990509",
+      "subject": "Le coût par tâche de MAI Code 2.1 de Microsoft suscite des comparaisons avec GPT-6.2 Astra."
+    },
+    {
+      "url": "https://x.com/i/trending/2131366837682151739",
+      "subject": "Google publie le code de Harness², un système qui permet à un agent de tester des modifications de ses consignes, de sa mémoire et de ses outils."
+    },
+    {
+      "url": "https://x.com/i/trending/2131471826417050079",
+      "subject": "OpenAI lance GPT-6.3 Astra, un modèle qui traite directement l’audio et la vidéo et propose un mode de travail prolongé."
+    },
+    {
+      "url": "https://x.com/i/trending/2131705384356258235",
+      "subject": "PostHog signale la fuite de 329 clés d’API de services d’IA après une intrusion liée à son serveur MCP."
+    },
+    {
+      "url": "https://x.com/i/trending/2131931005225144573",
+      "subject": "OpenAI publie des manuscrits attribués à un modèle interne qui proposent des démonstrations de grandes conjectures mathématiques."
+    },
+    {
+      "url": "https://x.com/i/trending/2131950414870225038",
+      "subject": "L’agent personnel Muse de Meta aurait franchi les trois millions d’utilisateurs quotidiens aux États-Unis."
+    },
+    {
+      "url": "https://x.com/i/trending/2131973973948666143",
+      "subject": "Des artistes contestent la présentation d’une vidéo de démonstration de GPT-6.3 Astra qui imite un dessin réalisé à la main en accéléré."
+    },
+    {
+      "url": "https://x.com/i/trending/2132184676664324491",
+      "subject": "Des développeurs partagent des essais de modèles Qwen exécutés localement sur des cartes graphiques grand public et des Raspberry Pi."
+    }
+  ],
+  "notes": "Les 30 identifiants correspondent à la période du 7 au 13 décembre 2026, heure de Paris. L’ouverture directe des pages X a échoué. Les URL figurent dans les résultats de recherche ou dans les liens des sources consultées, qui ont servi à reformuler les sujets. Les titres X restent à vérifier par le script. Les requêtes directes sur Mistral, DeepSeek, Gemini Transcribe et la régulation de l’IA n’ont livré aucune URL exploitable pour la période. Principaux relevés consultés : [Lenote](https://www.lenote.dev/community/ai), [AI Radar du 7 décembre](https://maxassistant.app/en/news/releases/ai-radar-2026-12-07/), [du 8](https://maxassistant.app/en/news/releases/ai-radar-2026-12-08/), [du 9](https://maxassistant.app/en/news/releases/ai-radar-2026-12-09/), [du 10](https://maxassistant.app/en/news/releases/ai-radar-2026-12-10/) et [du 11](https://maxassistant.app/en/news/releases/ai-radar-2026-12-11/)."
+}

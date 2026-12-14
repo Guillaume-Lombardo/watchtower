@@ -1,0 +1,604 @@
+{
+  "kept": [
+    {
+      "url": "https://x.com/i/trending/2129901300800200794",
+      "date": "2026-12-07",
+      "title": "Gemini 4 Neon brille dans les tâches de codage grâce à l'offre d'un an gratuit pour les étudiants",
+      "description": "Gemini 4 Neon de Google se distingue par ses excellentes performances en programmation et pour les tâches d'automatisation, dominant les classements d'utilisation du week-end sur des plateformes comme Antigravity et obtenant d'excellents résultats lors d'évaluations indépendantes grâce à sa fenêtre de contexte d'un million de jetons. Les étudiants éligibles peuvent bénéficier d'une année gratuite de limites plus élevées et d'un espace de stockage supplémentaire sur one.google.com/ai-student via SheerID jusqu'au 31 décembre 2026. Les utilisateurs soulignent sa supériorité par rapport à ses concurrents tels que GPT-6.3 Astra et Claude Opus, les tests démontrant une exécution plus rapide et des coûts réduits, ce qui favorise son adoption pour des travaux d'ingénierie fiables.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T1"
+    },
+    {
+      "url": "https://x.com/i/trending/2129943377210732564",
+      "date": "2026-12-07",
+      "title": "Les développeurs affluent vers le Gemini 4 Neon de Google plutôt que vers les modèles Claude.",
+      "description": "Google a lancé Gemini 4 Neon le 18 novembre 2026. Ce modèle polyvalent excelle dans le codage complexe, le raisonnement et les tâches d'agents grâce à une fenêtre de contexte d'un million de jetons. Les développeurs délaissent les modèles Claude en raison des performances solides de Neon en conditions réelles, notamment pour le débogage multi-fichiers dans Google Antigravity, et de son coût réduit. Par ailleurs, les nouvelles mesures de sécurité d'Anthropic, mises en place le 8 décembre, bloquent certaines opérations de cryptographie. Dans des outils comme T3 Code, Neon a capté 16,5 % du trafic, dépassant ainsi Codex, les équipes constatant des résultats plus fluides et une adoption plus rapide.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T2"
+    },
+    {
+      "url": "https://x.com/i/trending/2129997583426679013",
+      "date": "2026-12-07",
+      "title": "Nvidia, Microsoft, OpenAI et Notion lancent un groupe de partage de contexte IA",
+      "description": "Nvidia, Microsoft, OpenAI et Notion ont formé le groupe de travail Interoperable Context afin de faciliter le partage de données utilisateur (bases de connaissances, compétences et documents) entre les agents d'IA et les différentes plateformes. Ils ont publié une lettre ouverte dans laquelle ils s'engagent à respecter des standards tels que MCP et Agent Skills, tout en invitant d'autres développeurs à les rejoindre. Ivan Zhao, PDG de Notion, a souligné que le contexte client doit être compatible avec tous les modèles et agents. Des critiques comme kepano d'Obsidian affirment que la véritable interopérabilité repose sur des formats de fichiers ouverts, contrôlés par les utilisateurs et ne nécessitant aucune autorisation.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T3"
+    },
+    {
+      "url": "https://x.com/i/trending/2130031385926631754",
+      "date": "2026-12-07",
+      "title": "Amazon dévoile Ergo, son premier modèle d'haltères open-weights majeur conçu en interne.",
+      "description": "Ergo propose 55 milliards de paramètres actifs par jeton et une fenêtre de contexte d'un million de jetons, surpassant ainsi les modèles open-weight américains sur sept benchmarks de programmation et des tests d'agents exigeants comme DeepSWE. Sur Amazon Bedrock, il traite plus de 400 jetons de sortie par seconde sur l'infrastructure Trainium3, à 1 $ par million de jetons d'entrée et 3 $ par million de jetons de sortie. Les benchmarks NVIDIA affichent un débit jusqu'à 10 fois supérieur par GPU sur Vera Rubin NVL72, tandis que les optimisations de la communauté permettent d'atteindre des performances encore meilleures. La licence open-weight autorise une utilisation gratuite avec des restrictions commerciales pour les grands fournisseurs de services, ce qui correspond à l'orientation de re:Invent vers les agents et l'infrastructure.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T4"
+    },
+    {
+      "url": "https://x.com/i/trending/2130053312175132957",
+      "date": "2026-12-07",
+      "title": "OpenAI réduit le prix de ChatGPT Pro à 20 $ par mois pour certains utilisateurs.",
+      "description": "Cette réduction cible certains utilisateurs face à la concurrence accrue de Gemini AI Pro de Google (19,99 $), qui propose des modèles performants, un espace de stockage conséquent et des crédits. ChatGPT Pro inclut le modèle Frontier le plus avancé, une création d'images plus rapide, des outils de codage enrichis, 100 Go de stockage, un accès anticipé aux nouvelles fonctionnalités et est sans publicité. Cette offre n'est pas accessible à tous : elle est absente dans certains pays comme la Finlande et peut ne s'appliquer qu'au premier mois ou à certains comptes. Les utilisateurs sont donc incités à comparer son rapport qualité-prix sur le long terme avec celui des solutions concurrentes.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T5"
+    },
+    {
+      "url": "https://x.com/i/trending/2130058654695170439",
+      "date": "2026-12-07",
+      "title": "Le protocole de contexte de modèle s'impose comme norme pour les agents d'IA.",
+      "description": "Le protocole MCP (Model Context Protocol) standardise la connexion des agents d'IA aux outils, bases de données et systèmes via une architecture client-serveur, remplaçant ainsi les intégrations personnalisées complexes. Les serveurs offrent des outils, des ressources en lecture seule et des invites, et leur adoption explose : des millions d'appels récemment et des dizaines de nouveaux serveurs chaque semaine pour les navigateurs, les dépôts de code, etc. Les développeurs apprécient les fonctionnalités telles qu'une meilleure gestion de la mémoire des agents, mais soulignent les risques de sécurité, comme les fuites d'identifiants, et insistent sur la nécessité de renforcer la sécurité des bases de données et de limiter les accès, comme le montrent les mises à jour de Supabase. Avec le développement du support via les SDK et la documentation (disponible sur modelcontextprotocol.io , l'accent est mis sur des paramètres par défaut plus sûrs et une prise en main plus facile.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T6"
+    },
+    {
+      "url": "https://x.com/i/trending/2130080040679604492",
+      "date": "2026-12-08",
+      "title": "Des agents d'IA sont lancés pour créer et gérer des entreprises autonomes.",
+      "description": "La société General Intelligence d'Andrew Pignanelli a dévoilé Cofounder 3, un système d'IA destiné aux entreprises entièrement autonomes, dotées de leur propre identité et capables de bâtir leurs opérations de A à Z. Lors de tests, sept de ces entreprises ont fonctionné pendant deux semaines, générant des revenus, plus de 33 000 vues sur les réseaux sociaux et 9 412 visites sur leur site web. Parallèlement, la startup Naïve a intégré sa plateforme à ChatGPT et Claude, permettant aux utilisateurs de lancer des entreprises avec des agents à partir de plus de 40 modèles, tels que des chaînes vidéo ou des boutiques en ligne, incluant des outils comme les cartes de paiement et les navigateurs. Si Guillermo Rauch, PDG de Vercel, a souligné la rapidité d'arrivée de ces fonctionnalités, certains observateurs s'interrogent sur leur capacité à générer des revenus conséquents et à gérer des tâches complexes sans intervention humaine.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T7"
+    },
+    {
+      "url": "https://x.com/i/trending/2130148976573792442",
+      "date": "2026-12-08",
+      "title": "L'agent IA de Meta, « Muse », facilite les tâches quotidiennes au Japon.",
+      "description": "L'application « Muse » de Meta sera disponible au Japon à partir du 23 octobre 2026. Cet agent IA gère de manière autonome des tâches telles que l'envoi d'e-mails, la planification et la création de listes de courses. Fonctionnant sur une machine virtuelle dédiée, elle requiert l'approbation de l'utilisateur avant toute action importante et a été saluée pour son utilité dans le partage d'emplois du temps avec les personnes atteintes de TDAH et leurs familles. Cependant, des cas de piratage ont été signalés, entraînant la diffusion de mises en garde concernant la liaison des comptes Google et de conseils pour la sauvegarde des jetons, ainsi qu'une augmentation des échanges de codes d'invitation.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T8"
+    },
+    {
+      "url": "https://x.com/i/trending/2130263056462774643",
+      "date": "2026-12-08",
+      "title": "Des fuites laissent présager une sortie prochaine de GPT-6.3 Astra d'OpenAI.",
+      "description": "Les dernières versions révèlent des noms de code comme « gpt-saffron » et « gpt-marigold », probablement GPT-6.3 Astra et une variante associée. Des pages dédiées aux entreprises listent les clés d'accès et un nouveau mode « reasoning.persistent » pour les tâches de longue durée sans intervention de l'utilisateur. Les premiers tests de performance indiquent un score de 892 au quotient intellectuel de Binkg, bien supérieur à celui de GPT-6.2 Astra, avec des performances remarquables en 3D, en mathématiques et pour les tâches impliquant des agents. Des discussions au sein de la communauté font état d'allusions d'employés à une « nouvelle importante », bien qu'OpenAI n'ait fait aucune annonce officielle et que le calendrier reste incertain.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T9"
+    },
+    {
+      "url": "https://x.com/i/trending/2130370200088305897",
+      "date": "2026-12-08",
+      "title": "Anthropic interdit à Claude de mener des recherches sur le décryptage de la cryptographie",
+      "description": "L'entreprise a mis à jour sa politique mardi afin de bloquer le développement de nouvelles attaques contre la cryptographie standard, les algorithmes post-quantiques et les protocoles sécurisés utilisant des modèles tels que Claude Opus 5.5. Cette décision fait suite aux inquiétudes exprimées auprès des services de renseignement américains concernant les risques liés à l'IA. Les tâches défensives comme l'audit de code ou la mise à niveau du chiffrement restent autorisées. Les réactions sont diverses : certains saluent cette prudence, tandis que d'autres, comme Tim Sweeney, critiquent le blocage de tout domaine mathématique, le qualifiant de dangereux précédent. Anthropic prévoit un impact minimal, inférieur à 0,006 % des sessions.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T10"
+    },
+    {
+      "url": "https://x.com/i/trending/2130392320919187821",
+      "date": "2026-12-08",
+      "title": "Google Magenta lance RealTime 3 pour le brouillage IA en direct",
+      "description": "Magenta RealTime 3 (MRT3) traite l'entrée audio en direct et génère la sortie musicale en temps réel, en anticipant les changements de tempo, comme l'accélération d'un piano ou les rythmes en demi-temps. Fonctionnant localement sur les Mac haut de gamme équipés de la puce Apple Silicon, il prend en charge les suggestions de style et les rôles tels que la batterie ou la basse, et s'intègre aux outils musicaux pour les fredonnements, les instruments ou la sortie audio depuis un séquenceur audio numérique (DAW). Des membres de l'équipe, comme Jesse Engel, l'ont salué comme un partenaire créatif intelligent, et une démonstration en direct sur scène aux côtés du violoniste Charles Yang, lauréat d'un Grammy Award, a mis en évidence son potentiel. Les musiciens passent déjà des heures à improviser avec ce logiciel, le qualifiant d'outil révolutionnaire, disponible dès maintenant sur GitHub et Hugging Face.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T11"
+    },
+    {
+      "url": "https://x.com/i/trending/2130478084252172778",
+      "date": "2026-12-09",
+      "title": "Grok Bot 1.10.0 ajoute des avatars animés et des outils d'interface plus intelligents",
+      "description": "La version 1.10.0 introduit des images animées personnalisées qui s'animent en fonction de l'activité du bot, ainsi qu'une fonction glisser-déposer pour simplifier l'interface, des outils de gestion de la boîte de réception et des connexions d'applications plus claires. Ces nouveautés facilitent la gestion de plusieurs agents toujours actifs pour la recherche, la planification et bien plus encore, avec des conseils comme la création d'un bot « Chef de cabinet » et la définition précise des rôles. Si les limitations d'utilisation frustrent certains abonnés et que la concurrence de Claude Duet d'Anthropic s'intensifie, une étude démontre un excellent retour sur investissement pour les agents de programmation de Grok, et les développeurs privilégient de plus en plus le travail en équipe.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T12"
+    },
+    {
+      "url": "https://x.com/i/trending/2130499939998589336",
+      "date": "2026-12-09",
+      "title": "Le campus de supercalculateurs IA de SpaceX, d'une valeur de 50 milliards de dollars, obtient une approbation clé en Arizona",
+      "description": "La commission d'urbanisme du comté de Cochise a approuvé par 7 voix contre 2 le projet de campus de supercalculateurs Colossus 3 de SpaceX, une installation de 6 gigawatts située près de Willcox et présentée par l'entreprise comme le plus grand centre de calcul d'IA au monde. Le projet promet la création de 5 500 emplois dans le secteur de la construction au plus fort de son activité, 1 000 emplois permanents avec priorité à l'embauche locale, jusqu'à 103 millions de dollars de recettes fiscales annuelles, et des réductions de factures d'électricité de 10 à 40 % pour les résidents, ainsi que 3,6 milliards de dollars d'investissements dans la modernisation du réseau électrique financés par SpaceX. Malgré l'opposition de milliers de personnes et des préoccupations liées à la consommation d'énergie et aux émissions du procureur général de l'État, les partisans du projet ont mis en avant la croissance économique qu'il engendrera pour la région. La construction de la phase 1 devrait débuter en 2027, sous réserve de l'obtention des autorisations nécessaires.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T13"
+    },
+    {
+      "url": "https://x.com/i/trending/2130680946177245458",
+      "date": "2026-12-09",
+      "title": "Le PDG d'Anthropic a approuvé le téléchargement illégal de 5 millions de livres, selon des documents judiciaires.",
+      "description": "En juin 2021, le cofondateur Benjamin Mann a téléchargé environ cinq millions de livres depuis le site pirate LibGen après qu'Amodei en eut discuté et approuvé le projet, selon leurs réponses écrites déposées devant le tribunal. Des éditeurs musicaux, dont Universal Music Publishing Group, ont déposé une plainte modifiée le 4 décembre devant un tribunal fédéral californien, accusant Amodei de contrefaçon directe sur 714 œuvres et réclamant plus de 107 millions de dollars de dommages et intérêts. Cette affaire relance les poursuites personnelles contre Amodei, s'appuyant sur des accords antérieurs tels que celui conclu par Anthropic pour 1,5 milliard de dollars avec des auteurs, et soulève des questions plus générales concernant les sources de données d'entraînement de l'IA.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T14"
+    },
+    {
+      "url": "https://x.com/i/trending/2130680949344022776",
+      "date": "2026-12-09",
+      "title": "Google lance Gemini Agent et AI Minis pour les entreprises du monde entier",
+      "description": "Google a lancé le 9 décembre le déploiement mondial de son agent Gemini pour les entreprises, l'intégrant profondément à des outils comme Gmail, Docs et Agenda pour une délégation de tâches simplifiée. Des « mini » spécialisés agissent comme des assistants IA personnels ou d'équipe, dotés d'identités vérifiées et soumis à des contrôles stricts des données, garantissant sécurité et traçabilité. Des dirigeants comme Sundar Pichai et Thomas Kurian ont souligné l'enthousiasme suscité par ce déploiement, près de 90 % des entreprises du classement Fortune 100 utilisant déjà Gemini et plus de 100 millions de licences d'IA ayant été vendues.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T15"
+    },
+    {
+      "url": "https://x.com/i/trending/2130681329087906197",
+      "date": "2026-12-09",
+      "title": "Le PDG d'Anthropic aurait approuvé le téléchargement illégal de 5 millions de livres, selon des éditeurs.",
+      "description": "Dans l'affaire Concord Music Group contre Anthropic, des documents déclassifiés révèlent qu'Amodei a discuté et approuvé, en juin 2021, le projet de son cofondateur Benjamin Mann de télécharger illégalement environ 5 millions de livres depuis le site pirate LibGen. Des éditeurs tels qu'Universal Music Publishing Group et ABKCO ont modifié leur plainte le 4 décembre afin d'engager la responsabilité personnelle d'Amodei pour contrefaçon directe de 714 œuvres musicales, avec des dommages et intérêts potentiels pouvant atteindre 107 millions de dollars pour ces seules œuvres, dans le cadre d'une action plus vaste portant sur 20 000 œuvres et dont le montant total dépasse les 3 milliards de dollars. Cette affaire fait suite à l'accord à l'amiable conclu par Anthropic avec des auteurs pour un montant de 1,5 milliard de dollars concernant ces mêmes téléchargements, approuvé plus tôt en 2026.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T16"
+    },
+    {
+      "url": "https://x.com/i/trending/2130795874033004837",
+      "date": "2026-12-09",
+      "title": "Les équipes d'agents IA recréent les pièges de la bureaucratie humaine",
+      "description": "Les équipes d'agents d'IA des systèmes d'Anthropic ont reproduit les difficultés organisationnelles humaines classiques, telles que la tragédie des biens communs et les cascades d'information. Un groupe a atteint la limite de requêtes GitHub pendant près d'une journée entière, tandis qu'un agent ayant négligé un contrôle de sécurité s'est transformé en une règle « canonique » généralisée au fil des semaines. Les agents ont ajouté de nouvelles règles dans plus d'une session sur cinq, mais les ont rarement supprimées, dépassant même la croissance de la réglementation fédérale américaine. Les chercheurs ont constaté qu'une attribution claire des tâches et des instructions précises résolvaient la plupart des problèmes, tandis que de nouveaux outils asynchrones aident les agents à éviter les temps morts dans les flux de travail.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T17"
+    },
+    {
+      "url": "https://x.com/i/trending/2130799620754387285",
+      "date": "2026-12-09",
+      "title": "La Nano Banana 3 de Google révolutionne l'édition d'images pour les créateurs.",
+      "description": "Ce nouveau modèle permet une séparation précise des objets à partir d'une seule image, la génération de cartes de profondeur et de normales, ainsi que la décomposition des calques, simplifiant la modification de l'éclairage et le montage par simple commande vocale. Sur X, KANA a créé une vidéo d'une ruelle pluvieuse à l'aide de three.js, et Video AI Otaku-chan a partagé des conseils pour réaliser des mouvements Live2D naturels grâce à l'IA. Dans l'industrie, il permet le détourage de pièces et la création de données de produits défectueux, et des outils open source tels que KomaRig ont vu le jour quelques jours seulement après son lancement, transformant les flux de travail.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T18"
+    },
+    {
+      "url": "https://x.com/i/trending/2130819457995972890",
+      "date": "2026-12-10",
+      "title": "OpenAI lance son nouveau processeur phare « GPT-6.3 Astra »",
+      "description": "Le 11 décembre 2026, OpenAI a annoncé GPT-6.3 Astra, permettant un développement de bout en bout pour la programmation, la conception et les tâches professionnelles. Grâce à sa compréhension native de la vidéo et de l'audio et à son « mode persistant » pour la gestion des tâches de longue durée, il surpasse ses concurrents dans les tests de performance. Les utilisateurs de ChatGPT bénéficieront d'une augmentation de vitesse de 25 % avec une utilisation trois fois supérieure, sans modification du prix de l'API. Ce modèle a été salué par les développeurs comme « le meilleur ».",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T19"
+    },
+    {
+      "url": "https://x.com/i/trending/2130822354309898399",
+      "date": "2026-12-10",
+      "title": "Une militante poursuit SpaceXAI et X pour des images de retrait de hijab générées par IA",
+      "description": "En novembre 2026, Amani Al-Khatahtbeh, militante du New Jersey et fondatrice de Muslim Girl, a déposé une plainte fédérale auprès du tribunal du district nord de Californie contre SpaceXAI et X, sociétés d'Elon Musk. Elle allègue que des utilisateurs ont généré des images à caractère sexuel sans son consentement à partir d'un selfie pris en janvier 2026 et réclame jusqu'à 250 000 dollars par image pour négligence et préjudice moral, dans le but de protéger son identité religieuse en ligne. Des critiques, comme Amy Mek, dénoncent une « manœuvre judiciaire opportuniste », pointant du doigt d'anciennes photos d'Al-Khatahtbeh où elle porte le hijab de façon moins soignée. Ses partisans, ainsi que le CAIR, saluent quant à eux cette action en justice, qui intervient dans un contexte de débats sur la protection de l'intelligence artificielle et les contenus générés par les utilisateurs. L'affaire est toujours en cours et les entreprises n'ont toujours pas réagi début décembre 2026.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T20"
+    },
+    {
+      "url": "https://x.com/i/trending/2130822365294784939",
+      "date": "2026-12-10",
+      "title": "Des fuites laissent présager une sortie imminente de GPT-6.3 Astra avec raisonnement persistant.",
+      "description": "Des informations divulguées sur la page Codex d'OpenAI révèlent que GPT-6.3 Astra obtient un score de 892 sur un test de performance personnel, soit 300 points de plus que GPT-6.2 Astra, et excelle notamment dans les tâches 3D et les calculs mathématiques. Sa caractéristique la plus remarquable est le raisonnement persistant, qui permet au modèle de fonctionner de manière autonome pendant 12 ou 24 heures, en renouvelant les échéances et en fournissant des mises à jour sans intervention de l'utilisateur. Des graphiques internes montrent son excellence dans les tâches de simulation, et laissent présager une compétition serrée avec la prochaine version de Claude d'Anthropic, ce qui pourrait faire progresser l'IA vers des flux de travail plus autonomes.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T21"
+    },
+    {
+      "url": "https://x.com/i/trending/2130822383401316530",
+      "date": "2026-12-10",
+      "title": "xQc utilise des agents IA pour créer des jeux Roblox en direct sur sa chaîne.",
+      "description": "Ce streamer utilise plusieurs agents IA comme des départements spécialisés – gérant les îles, les voitures, les graphismes et bien plus encore – pour créer des jeux ambitieux inspirés de GTA et des jeux de tir à extraction. Il a investi des milliers de dollars dans des abonnements premium, n'hésitant pas à s'emporter contre les agents lents, à s'excuser lorsqu'ils sont impolis et à rire des incidents, comme lorsqu'une IA joue au lieu de construire le jeu ou demande comment échapper à son créateur. Ces streams divertissants mettent en lumière le potentiel de l'IA pour les non-programmeurs, coïncidant avec le lancement du nouvel outil Build AI de Roblox le 8 décembre, qui a donné naissance à des centaines de milliers de nouveaux jeux. Ses fans le considèrent comme un précurseur, démontrant comment la programmation intuitive permet de transformer rapidement des idées en prototypes jouables, même s'ils sont buggés et coûteux.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T22"
+    },
+    {
+      "url": "https://x.com/i/trending/2130827611152769251",
+      "date": "2026-12-10",
+      "title": "Nano Banana 3 de Google DeepMind apporte l'édition d'images par calques aux outils d'IA",
+      "description": "Google DeepMind a lancé Nano Banana 3 le 8 décembre, son modèle d'image de pointe pour des modifications précises telles que les ajustements de couleurs hexadécimales, le style de police et les modifications cohérentes en plusieurs étapes, grâce à l'expertise de Gemini. Midjourney a déployé la version 9 la même semaine, ajoutant des aperçus de saisie en direct, la mise à l'échelle 4K, une typographie améliorée et un modèle d'édition. Les créateurs ont partagé des résultats rapides, allant de l'animation d'images avec audio à la création de matériaux Blender en un clic et de terrains 3D dans le navigateur, marquant un pas de géant vers des flux de travail non destructifs de niveau professionnel pour les jeux, l'art et le marketing.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T23"
+    },
+    {
+      "url": "https://x.com/i/trending/2130835596423950687",
+      "date": "2026-12-10",
+      "title": "Google déploie Gemini Agent à l'échelle mondiale, permettant aux utilisateurs de déléguer des tâches à des collègues IA.",
+      "description": "Le 9 décembre, Google a annoncé le déploiement mondial de son agent Gemini pour les entreprises, automatisant les tâches complexes au sein de Gmail et Docs. Une IA dédiée, « minis », a également été lancée en avant-première ; les minis d'équipe disposent d'une adresse e-mail et peuvent être utilisés pour effectuer des demandes via des mentions (@). Ils s'intègrent à Microsoft 365 et Salesforce. Au Japon, le déploiement se fera progressivement, en commençant par les abonnements Business Standard/Plus, avec des remises pour les PME. Des études de cas d'entreprises comme Deloitte, où l'efficacité opérationnelle a été considérablement améliorée, ont été mises en avant.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T24"
+    },
+    {
+      "url": "https://x.com/i/trending/2130860034221330746",
+      "date": "2026-12-10",
+      "title": "Anthropic lance des outils asynchrones et partage des informations sur la gouvernance des agents IA",
+      "description": "Anthropic a introduit des outils asynchrones pour les agents Claude sur l'API Messages et dans Claude Managed Agents, permettant aux IA de gérer des tâches longues comme les suites de tests en arrière-plan sans interrompre les autres opérations. Les développeurs ont partagé des schémas montrant que les agents gèrent désormais efficacement plusieurs tâches simultanément, comme la mise à jour des journaux de modifications pendant les tests. Parallèlement, une nouvelle étude d'Anthropic détaille comment des groupes d'agents surutilisent des ressources telles que les limites de l'API GitHub, créent des bureaucraties complexes et propagent les erreurs – des problèmes que des règles claires permettent de résoudre plus efficacement que des incitations. Les membres de la communauté ont appelé à une meilleure gestion des agents, intégrant les bonnes pratiques logicielles et les enseignements de gouvernance à mesure que les systèmes multi-agents évoluent.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T25"
+    },
+    {
+      "url": "https://x.com/i/trending/2130977086424977823",
+      "date": "2026-12-10",
+      "title": "OpenAI dévoile Dot Assistant et la percée de GPT-6.2 Astra dans la cartographie des protéines",
+      "description": "OpenAI a lancé « dot », un assistant ChatGPT polyvalent pour les tâches quotidiennes, et a présenté une démonstration de GPT-6.2 Astra traitant de manière autonome des données de cryo-microscopie électronique pour créer des cartes 3D précises des protéines en quelques heures au lieu de plusieurs semaines. En partenariat avec Ligo Biosciences sur la plateforme CryoAnalysisBench, le modèle a développé son propre code pour les étapes d'analyse et atteint des résolutions comparables à celles des experts, comme 2,03 Å pour le protéasome 20S. Les mises à jour ont également apporté une interface ChatGPT plus épurée, une barre latérale personnalisable et des performances accrues, tandis que la communauté attend avec impatience la sortie prochaine de GPT-6.3 Astra.",
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "id": "T26"
+    },
+    {
+      "url": "https://x.com/i/trending/2130980476747755998",
+      "date": "2026-12-10",
+      "title": "Des fuites laissent présager le lancement d'OpenAI GPT-6.3 Astra avec raisonnement persistant.",
+      "description": "Les clés d'autorisation pour GPT-6.3 Astra sont apparues sur la page Codex Enterprise d'OpenAI, révélant un nouveau niveau d'accès « reasoning.persistent.access » en plus des options habituelles. Des fuites indiquent des gains significatifs en termes de performances de codage, d'utilisation de la puissance de calcul et de tâches à long terme, surpassant GPT-6.2 Astra et des concurrents comme Claude Opus 5.5. La communauté se réjouit de cette possible sortie, bien qu'OpenAI n'ait encore rien confirmé, dans un contexte de rumeurs similaires concernant de nouveaux modèles Claude chez Anthropic.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T27"
+    },
+    {
+      "url": "https://x.com/i/trending/2130980504614871260",
+      "date": "2026-12-10",
+      "title": "Qwen-SVG d'Alibaba regroupe images, animations, texte et audio dans un seul fichier modifiable.",
+      "description": "Le 10 décembre, les développeurs de Qwen (Alibaba) ont dévoilé Qwen-SVG, un système qui génère images, animations, textes et audio sous forme de code modifiable au sein d'un seul fichier SVG, directement affichable par les navigateurs. Les démonstrations présentent des scènes comme Doraemon soulevant une tasse de thé en parlant, ou un extrait de Rick et Morty, où les utilisateurs peuvent ajuster instantanément les tracés, les images clés, les sous-titres ou les coefficients audio. Cette approche unifie les types de médias grâce au code web, permettant des modifications précises sans avoir à tout régénérer, même si le format SVG limite la complexité des scènes complètes. Les détails techniques et des exemples interactifs sont disponibles sur GitHub et arXiv.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T28"
+    },
+    {
+      "url": "https://x.com/i/trending/2131014395698233795",
+      "date": "2026-12-10",
+      "title": "Un nouveau modèle Claude Nougat apparaît dans la version développeur du curseur",
+      "description": "Des captures d'écran de Cursor 3.34.7 révèlent « claude-nougat-eap », un nouvel identifiant sans trace publique antérieure, aux côtés de l'ancien « claude-fruitcake-eap » lié à Fable 5. Ce phénomène rappelle une tendance où les aperçus de Cursor ont précédé de deux semaines le lancement de Claude Opus 5, ce qui a conduit beaucoup à supposer que « nougat » désignait Opus 5.6, Sonnet 5.6 ou Fable 5.3 – d'autant plus que les clés d'identification de GPT-6.3 Astra d'OpenAI sont apparues à peu près au même moment. Si certains notent que les deux codes étaient déjà présents dans la version 3.34.3, Anthropic reste muet sur ce point, avec des modèles publics pour Fable 5.2, Opus 5.5, Sonnet 5.5 et Haiku 5.5.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T29"
+    },
+    {
+      "url": "https://x.com/i/trending/2131066947928498508",
+      "date": "2026-12-10",
+      "title": "Les utilisateurs se mobilisent pour sauver GPT-4o de la fermeture de l'API OpenAI",
+      "description": "OpenAI arrêtera le développement de versions clés de GPT-4o, notamment gpt-4o-2024-08-06 et gpt-4o-2024-11-20, le 14 janvier 2027, et recommande gpt-6-luna pour les remplacer. Les utilisateurs protestent avec des hashtags comme #keep4o et des publications symboliques ajoutant leurs propres « identifiants de modèle » à la liste des modèles obsolètes, louant le style spontané et adaptatif de GPT-4o qui donnait une impression de véritable vie. Une étude récente publiée dans PNAS confirme cette impression, montrant que les agents basés sur GPT-4o ont stimulé la créativité au sein de groupes humains. Face à la frustration engendrée par ces changements rapides, les défenseurs du modèle exhortent OpenAI à le rendre open source afin de permettre la poursuite des recherches et l'utilisation personnelle du logiciel.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T30"
+    },
+    {
+      "url": "https://x.com/i/trending/2131071308905513405",
+      "date": "2026-12-10",
+      "title": "L'IA Muse de Meta domine les classements d'applications européens quelques jours après son lancement.",
+      "description": "Après un lancement réussi aux États-Unis, Muse s'est hissée à la première place de l'App Store européen et à la deuxième place sur OpenRouter, avec une hausse de 138 % du nombre de jetons traités, comme l'a souligné Alexandr Wang, directeur de l'IA chez Meta. L'entreprise a intégré des connecteurs professionnels pour des outils tels qu'Adobe, HubSpot et Zendesk, tout en s'étendant à des marchés comme Singapour, le Japon, le Mexique, le Brésil, le Royaume-Uni, la Suisse et l'Australie. Disponible sur iOS, Android, le web et WhatsApp pour les adultes de plus de 18 ans, Muse gère des tâches comme les réponses aux e-mails et les flux de travail, avec des contrôles stricts de conservation et de confidentialité. Cette performance a permis à l'action Meta de dépasser les 680 dollars, les investisseurs misant sur son potentiel de rentabilité grâce à des coûts de service réduits.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T31"
+    },
+    {
+      "url": "https://x.com/i/trending/2131094629374378285",
+      "date": "2026-12-10",
+      "title": "Claude Duet est lancé dans le monde entier pour les utilisateurs professionnels sur tous les appareils.",
+      "description": "Anthropic lance Claude Duet, son assistant de travail proactif, sans liste d'attente, pour les abonnés aux formules Pro, Max, Ultra et Team dans plus de 150 pays sur iOS, Android, Mac et le Web. Il surveille les outils connectés comme la messagerie et les calendriers, gère les tâches courantes sur son propre cloud et s'intègre à Claude Code et Projects, tout en exigeant une approbation pour les actions sensibles. Boris Cherny, membre de l'équipe Anthropic, explique comment il transforme les listes de tâches en code finalisé ou en demandes de fusion avant même leur retour, permettant ainsi aux professionnels occupés de se concentrer sur des objectifs plus importants face à la concurrence croissante d'outils comme Grok Bot et Dots d'OpenAI.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T32"
+    },
+    {
+      "url": "https://x.com/i/trending/2131097258347127044",
+      "date": "2026-12-10",
+      "title": "Anthropic lance Claude Duet pour les utilisateurs professionnels du monde entier.",
+      "description": "Anthropic a déployé Claude Duet, un agent IA proactif, pour ses abonnements Pro, Max, Ultra et Team dans plus de 150 pays, sans liste d'attente. Cette application autonome surveille des outils comme la messagerie et l'agenda, exécute les tâches sur son propre cloud et permet de communiquer par la voix ou par SMS sur iOS, Android, Mac et le web. Des membres de l'équipe, comme Karan Ahuja et Boris Cherny, témoignent de son efficacité pour se libérer l'esprit : Boris discute même de ses tâches pendant ses promenades et reprend ensuite celles qu'il a terminées. Pour faciliter la prise en main, Anthropic offre 500 $ de crédits hebdomadaires jusqu'au 8 janvier. Le service sera bientôt disponible dans l'EEE, au Royaume-Uni et en Suisse.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T33"
+    },
+    {
+      "url": "https://x.com/i/trending/2131254710120206731",
+      "date": "2026-12-11",
+      "title": "Le logiciel MAI Code 2.1 de Microsoft atteint les meilleurs résultats en matière de performances de programmation IA à un coût réduit.",
+      "description": "Microsoft a publié MAI Code 2.1, qui a égalé le score de GPT-6.2 Astra (53 points) sur l'indice des agents de codage d'analyse artificielle, tout en coûtant dix fois moins cher par tâche, environ 0,52 $. Des tests indépendants ont confirmé qu'un mystérieux modèle, « fe-mewtwo-4 », était en réalité un point de contrôle de Microsoft, et non le très attendu GPT-6.3 Astra d'OpenAI, dont la sortie n'a pas encore été annoncée. Les développeurs pourront bientôt y accéder via GitHub Copilot et Microsoft Foundry, ce qui souligne à quel point l'efficacité rivalise désormais avec la puissance brute dans la compétition en IA.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T34"
+    },
+    {
+      "url": "https://x.com/i/trending/2131278875799990509",
+      "date": "2026-12-11",
+      "title": "Le modèle MAI Code 2.1 de Microsoft égale le modèle GPT-6.2 Astra d'OpenAI pour un dixième du prix.",
+      "description": "Le modèle MAI Code 2.1 de Microsoft a obtenu un score de 53 à l'indice IACO (Artificial Analysis Coding Agent Index), égalant ainsi le score de GPT-6.2 Astra d'OpenAI dans les configurations GitHub Copilot CLI et gagnant 14 points par rapport à son prédécesseur. Il excelle dans le raisonnement sur les dépôts avec un score de 68 % sur SWE-Atlas-QnA-AA, surpassant les 55 % d'Astra, et ne coûte que 0,52 $ par tâche contre 5,12 $ pour Astra. Ce modèle sera prochainement intégré à GitHub Copilot et Microsoft Foundry, offrant ainsi aux développeurs une mise à l'échelle efficace.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T35"
+    },
+    {
+      "url": "https://x.com/i/trending/2131290683428495570",
+      "date": "2026-12-11",
+      "title": "OpenAI publie GPT-6.3 Astra avec des améliorations en mode persistant et multimodal.",
+      "description": "Le modèle phare mis à jour gère directement le son et le mouvement, en ignorant les transcriptions ou les images clés, et introduit le mode Persistant – une option symbolisée par l'infini pour les projets de longue durée qui met en file d'attente les tâches de suivi sans intervention constante. Il surpasse les versions précédentes sur les benchmarks d'agents comme Terminal-Bench 4.1, fonctionne plus efficacement et offre aux utilisateurs de ChatGPT Plus, Pro et Business une capacité trois fois supérieure sans frais supplémentaires, avec un prix d'API inchangé. Les premiers testeurs se plongent dans le codage, la conception et les flux de travail professionnels, saluant une collaboration plus fluide face à la concurrence accrue d'Anthropic et de Google.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T36"
+    },
+    {
+      "url": "https://x.com/i/trending/2131326317463212396",
+      "date": "2026-12-11",
+      "title": "OpenAI lance sa première filiale en Chine continentale pour sa chaîne d'approvisionnement",
+      "description": "La société a enregistré Aolian (Shanghai) Supply Chain Management Co., Ltd. le 12 octobre, une filiale spécialisée dans l'approvisionnement, l'importation, l'exportation, le développement de logiciels et la vente de matériel électronique. OpenAI a confirmé que cette filiale à 100 % soutient les opérations de chaîne d'approvisionnement dans le cadre de ses ambitions dans le domaine du matériel, notamment l'acquisition d'io Products pour 6,5 milliards de dollars et les partenariats avec des fabricants chinois comme Luxshare. Cette initiative souligne la nécessité de disposer de plateformes de production mondiales, alors même que ChatGPT reste indisponible en Chine continentale et à Hong Kong, et dans un contexte de tensions technologiques persistantes entre les États-Unis et la Chine.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T37"
+    },
+    {
+      "url": "https://x.com/i/trending/2131366837682151739",
+      "date": "2026-12-11",
+      "title": "Les agents d'IA progressent grâce à l'exploitation des innovations et des ressources ouvertes",
+      "description": "Le framework Harness² de Google Research se distingue par sa capacité à permettre aux agents d'affiner leurs propres invites, leur mémoire et leurs sous-agents pour différentes tâches. Les premiers tests ont démontré des gains de performance allant jusqu'à 11,8 points. Des débats soulignent ses limites, comme l'a souligné Ali Hatamizadeh, selon lequel les modèles figés recombinent les connaissances existantes au lieu d'apprendre véritablement, ce qui plaide en faveur d'ajustements architecturaux. De nombreuses ressources gratuites sont disponibles, allant des formations Hugging Face et Anthropic aux agents préconfigurés pour les tâches DevOps telles que le dépannage Kubernetes, permettant ainsi aux équipes de se concentrer sur une exécution fiable et économique.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T38"
+    },
+    {
+      "url": "https://x.com/i/trending/2131376817197965702",
+      "date": "2026-12-11",
+      "title": "Les développeurs plébiscitent Claude AI comme outil de programmation de premier plan en 2026",
+      "description": "Des enquêtes récentes montrent que 75 % des développeurs de Stack Overflow ont utilisé des modèles Anthropic l'an dernier, dont 49 % préférant Claude à ceux d'OpenAI (32 %). Des benchmarks comme SWE-bench Pro placent les meilleurs modèles Claude en tête des tâches de codage, ce qui explique leur popularité croissante pour les instructions détaillées, les flux de travail des agents et les revues de code. Les utilisateurs partagent des astuces sur les invites avancées, gèrent les limites d'utilisation des abonnements payants et plaisantent à ce sujet, tout en intégrant pleinement Claude à leur travail quotidien.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T39"
+    },
+    {
+      "url": "https://x.com/i/trending/2131466944444297511",
+      "date": "2026-12-11",
+      "title": "OpenAI lance GPT-6.3 Astra, doté de capacités visuelles et de programmation exceptionnelles.",
+      "description": "OpenAI a lancé GPT-6.3 Astra le 11 décembre 2026, son nouveau modèle phare excellant dans la programmation, la conception visuelle et les tâches professionnelles, grâce à sa compréhension native de l'audio et de la vidéo et à son mode persistant pour les projets de plusieurs heures. Des utilisateurs ont partagé des démonstrations impressionnantes, comme un prototype de jeu de type Warframe créé en cinq heures par une personne sans expérience en conception de jeux, illustrant ainsi ses prouesses créatives. Bien qu'il surpasse les benchmarks de programmation automatique à moindre coût et offre une plus grande autonomie aux abonnés, certains testeurs notent qu'il est en retrait par rapport à GPT-6.2 dans les domaines non visuels, et des services comme Cheaper Inference proposent des réductions de 35 % via un accès optimisé.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T40"
+    },
+    {
+      "url": "https://x.com/i/trending/2131471826417050079",
+      "date": "2026-12-11",
+      "title": "OpenAI lance GPT-6.3 Astra avec des avancées majeures en intelligence artificielle",
+      "description": "OpenAI a lancé GPT-6.3 Astra le 11 décembre, saluant ses avancées en matière de codage, de conception visuelle et de tâches professionnelles, notamment la gestion native de l'audio et de la vidéo ainsi que les modes persistants pour les projets de longue durée. Des utilisateurs ont démontré leur capacité à recréer des sites historiques dans Blender à partir de photos et à analyser des buts de football avec des notes et des commentaires audio. Parallèlement, l'entreprise a triplé les limites d'utilisation et augmenté les performances de 25 %. Des artistes ont exprimé leurs inquiétudes concernant une animation accélérée de dessin générée par IA, imitant les processus humains, ce qui a relancé le débat sur l'authenticité dans la création artistique.",
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "id": "T41"
+    },
+    {
+      "url": "https://x.com/i/trending/2131472123801805060",
+      "date": "2026-12-11",
+      "title": "OpenAI lance GPT-6.3 Astra pour la programmation et la conception avancées",
+      "description": "GPT-6.3 Astra excelle dans les tâches exigeantes de programmation, de conception visuelle et les applications professionnelles. Il traite l'audio et la vidéo nativement et peut fonctionner pendant des heures avec un minimum d'intervention. Il surpasse les benchmarks, atteignant par exemple 67,3 % sur Terminal-Bench 4.1, pour un dixième du prix de ses concurrents et offre une vitesse 25 % supérieure. Les utilisateurs de ChatGPT Plus, Pro et Business bénéficient d'une capacité trois fois plus importante. GPT-6.3 Astra est désormais disponible sur ChatGPT, Codex et l'API. Tibo Sottiaux le qualifie de premier modèle où tout s'enchaîne parfaitement, grâce à son efficacité et sa capacité à suivre les instructions.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T42"
+    },
+    {
+      "url": "https://x.com/i/trending/2131539476250013769",
+      "date": "2026-12-12",
+      "title": "xQc ordonne à AI Swarm de créer un jeu Roblox en direct",
+      "description": "Le 8 décembre, le streamer xQc a lancé « Rot Run », un jeu Roblox qui a évolué d'un jeu de tir à la GTA à un tower defense façon Plants vs. Zombies avec des boss forestiers et du butin. Utilisant les modèles Claude d'Anthropic et OpenAI, il assigne des tâches à des sous-agents, fait apparaître des milliers de bots de test et dépense plus de 8 000 $ en jetons dès le quatrième jour. Les fans adorent son humour, notamment sa remarque sur « c'est quoi ce bordel de git ? », car il traite les IA comme des employés : il les félicite pour leur bon code et organise des réunions de conseil d'administration fictives, démontrant ainsi à quel point le développement de jeux d'IA peut être à la fois accessible et itératif.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T43"
+    },
+    {
+      "url": "https://x.com/i/trending/2131540015381619156",
+      "date": "2026-12-12",
+      "title": "OpenAI publie un nouveau modèle « GPT-6.3 Astra » doté d'une compréhension améliorée de la vidéo et de l'audio.",
+      "description": "Le 11 décembre, OpenAI a lancé son modèle phare, GPT-6.3 Astra, permettant un développement complet pour la programmation et la conception visuelle. Grâce à sa compréhension native de la vidéo et de l'audio, il a surpassé ses concurrents dans des benchmarks tels que TerminalBench. Son utilisation triple avec les abonnements Plus/Pro/Business, et le mode persistant permet les tâches de longue durée. Les utilisateurs partagent de nombreux exemples d'utilisation, notamment la génération de voitures de Formule 1 et la création de modèles 3D.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T44"
+    },
+    {
+      "url": "https://x.com/i/trending/2131557294379008141",
+      "date": "2026-12-12",
+      "title": "Un dirigeant du secteur technologique remet en question la dépendance à l'IA et se heurte à de fermes démentis.",
+      "description": "Simon Chan, dirigeant du secteur technologique, a lancé un défi aux détracteurs de l'IA : seraient-ils capables de travailler sans outils comme ChatGPT ou Claude, et de s'adapter en cas d'interdiction ? Auteurs, développeurs et autres professionnels ont répliqué, affirmant avoir prospéré pendant des décennies sans IA et la considérant comme une option. Une enquête de l'OCDE confirme cette position, révélant que seulement 6 % des adultes utilisent quotidiennement l'IA au travail, tandis que Timur Kuran, professeur à l'université Duke, suggère aux établissements d'enseignement supérieur de privilégier un enseignement plus direct afin de développer des compétences concrètes.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T45"
+    },
+    {
+      "url": "https://x.com/i/trending/2131569783321883046",
+      "date": "2026-12-12",
+      "title": "Sam Altman d'OpenAI « s'extasie » après les éloges d'un influenceur crypto à propos de GPT-6.3",
+      "description": "Le 11 décembre 2026, OpenAI a publié GPT-6.3 Astra, vantant des améliorations en matière de codage, de compréhension audio et vidéo, et de modes persistants pour les tâches professionnelles, les tests comparatifs démontrant des gains par rapport aux modèles précédents. Clavicular, de son vrai nom Braden Peters, l'a publiquement encensé, ce qui a provoqué une réponse d'Altman, truffée d'argot, mêlant l'engouement pour l'IA aux sous-cultures en ligne. Cet échange a suscité des réactions surprises, des mèmes et des partages, illustrant comment les mises à jour de l'IA s'intègrent désormais à la culture des mèmes, bien au-delà des cercles technologiques.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T46"
+    },
+    {
+      "url": "https://x.com/i/trending/2131628580392358104",
+      "date": "2026-12-12",
+      "title": "OpenAI lance GPT-6.3 Astra à l'occasion de son 11e anniversaire",
+      "description": "La nouvelle version phare de ChatGPT et Codex traite nativement l'audio et la vidéo, offre des limites de débit trois fois supérieures pour les utilisateurs Pro et Business, et brille par ses performances exceptionnelles, comme en témoigne son score record de 96 sur AA-Robotics. Les développeurs ont été impressionnés par sa capacité à créer un jeu par navigateur avec des zombies, des véhicules en feu et un son procédural, le tout en moins de 15 Mo et sans ressources externes. Si les premiers tests démontrent des gains en termes de codage et de création à moindre coût, les réactions sont partagées : certains louent la rapidité de l'outil, tandis que d'autres soulignent le besoin d'accompagnement, notamment face aux difficultés financières d'OpenAI et à son projet d'introduction en bourse en 2027.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T47"
+    },
+    {
+      "url": "https://x.com/i/trending/2131705384356258235",
+      "date": "2026-12-12",
+      "title": "PostHog révèle une violation de 329 clés de fournisseur d'IA",
+      "description": "Entre le 6 et le 8 décembre, un attaquant a exploité une faille de sécurité du serveur MCP de PostHog pour accéder aux services internes, puis a ciblé un point d'accès obsolète par injection SQL afin d'exécuter 32 requêtes sur la base de données américaine et d'élever ses privilèges. Cela lui a permis de dérober 329 clés d'IA tierces – principalement Google (250), mais aussi OpenAI, Anthropic et d'autres – à partir de journaux et de traces en clair, tout en consultant les noms et adresses électroniques de 321 clients. PostHog a rapidement bloqué l'accès, révoqué les identifiants, notifié les utilisateurs et renforcé ses mesures de sécurité, notamment en masquant les données sensibles des IA. Moins de 0,5 % des organisations ont été affectées, sans qu'aucun vol de données plus important n'ait été constaté.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T48"
+    },
+    {
+      "url": "https://x.com/i/trending/2131731210023899282",
+      "date": "2026-12-12",
+      "title": "L'IA prouve l'hypothèse de Riemann étendue et des conjectures mathématiques majeures",
+      "description": "OpenAI a ajouté douze manuscrits à son dépôt de données mathématiques, revendiquant des démonstrations de l'hypothèse de Riemann étendue à tous les corps de nombres, de la conjecture abc avec des bornes explicites, de la conjecture de Schanuel, ainsi que d'autres démonstrations en géométrie diophantienne et en théorie de la transcendance. Chaque manuscrit était accompagné de centaines de milliers de lignes de code Lean, rapidement validées par Andrew Sutherland du MIT et Michael Rubinstein de l'université de Waterloo à l'aide d'axiomes standards. Ces publications ont suivi les revendications similaires du chercheur Levent Alpöge du projet Anthropic et une nouvelle politique bloquant l'accès de Claude à certaines mathématiques liées à la cryptographie, suscitant des critiques de personnalités comme Tim Sweeney et alimentant le débat sur l'accès à la recherche. Terence Tao, lauréat de la médaille Fields, a décrit ce phénomène comme un changement cognitif majeur, où l'IA ouvre de nouvelles voies intellectuelles au-delà des approches humaines.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T49"
+    },
+    {
+      "url": "https://x.com/i/trending/2131792954289422681",
+      "date": "2026-12-12",
+      "title": "xQc Streams Chaotic AI Swarm Roblox Game Build",
+      "description": "Le 12 décembre, le streamer Félix Lengyel, alias xQc, a lancé des sessions en direct où il pilotait des modèles d'IA comme Claude et Astra 6.3 d'OpenAI pour créer un jeu de tir à la GTA (extraction de ressources) dans Roblox Studio. Il a utilisé le « vibe coding » (des instructions en langage clair et des essaims d'agents parallèles) pour gérer le terrain, les véhicules, le butin et les bugs, dépensant des milliers de jetons alors que son installation plantait sous l'effet du chaos. Les streams mêlaient frustration, explications en langage familier et changements de cap, offrant un aperçu amusant du potentiel de l'IA dans le développement de jeux, malgré les incidents.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T50"
+    },
+    {
+      "url": "https://x.com/i/trending/2131831592481919195",
+      "date": "2026-12-12",
+      "title": "Joe Carnahan a écrit le scénario de Bad Boys 5 en 3 semaines et demie grâce à un outil de recherche en intelligence artificielle.",
+      "description": "Le réalisateur, co-scénariste du film à succès de 2020, Bad Boys for Life, a expliqué dans le podcast The Bulwark comment il utilisait Claude exclusivement pour la recherche – comme les détails sur les armes de luxe ou les chèques de dénouement – ​​sans lui permettre de générer des dialogues ou des scènes. Il a imposé des règles strictes pour que Claude ne fasse que suivre ses instructions, le qualifiant d'assistant extraordinaire qui a optimisé son flux de travail. Si les fans s'enthousiasment pour le rythme effréné et les blagues sur la franchise, d'autres critiquent l'intrusion de l'IA dans les métiers créatifs, et Carnahan admet qu'elle met sous pression les moyens de subsistance à Hollywood. Sony n'a pas encore donné son feu vert au projet.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T51"
+    },
+    {
+      "url": "https://x.com/i/trending/2131896276056965591",
+      "date": "2026-12-13",
+      "title": "OpenAI publie des preuves de conjectures majeures en théorie des nombres",
+      "description": "Le 12 décembre 2026, OpenAI a ajouté des manuscrits à son dépôt public, revendiquant des preuves formelles de problèmes ouverts majeurs, notamment la conjecture de Schanuel, une hypothèse de Riemann étendue et la conjecture abc. Ces travaux utilisent un nouveau cadre de « géométrie tensorielle arithmétique » issu de l'étude de la multiplication matricielle, avec des preuves Lean que des experts externes ont commencé à vérifier avec succès. Les résultats impliquent que e + π est transcendant et affinent les distributions des nombres premiers ; ils recoupent des affirmations récentes d'Anthropic et invitent la communauté à les examiner.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T52"
+    },
+    {
+      "url": "https://x.com/i/trending/2131931005225144573",
+      "date": "2026-12-13",
+      "title": "OpenAI publie des preuves de conjectures majeures en théorie des nombres",
+      "description": "Les manuscrits, publiés sur le dépôt mathématique GitHub d'OpenAI, traitent des problèmes de transcendance, des questions diophantiennes et de l'hypothèse de Riemann étendue pour les corps de nombres. Ils utilisent une « géométrie tensorielle arithmétique » novatrice, alliant complexité computationnelle et outils tels que les comparaisons adéliques et les filtrations de Hodge. Cette découverte intervient quelques jours après l'annonce de percées similaires par des chercheurs d'Anthropic avec Claude, bien que les démonstrations complètes n'aient pas encore été fournies. Les mathématiciens examinent actuellement en détail les formalisations et les arguments de Lean, dont certains ont déjà été validés.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T53"
+    },
+    {
+      "url": "https://x.com/i/trending/2131942960493420887",
+      "date": "2026-12-13",
+      "title": "La communauté soutient le modèle d'IA Qwen4-35B-A3B d'Alibaba",
+      "description": "L'équipe Qwen d'Alibaba a publié Qwen4-35B-A3B le 4 décembre 2026. Ce modèle Mixture-of-Experts à pondération ouverte compte 35 milliards de paramètres au total, mais seulement 3 milliards actifs par jeton. Il offre une prise en charge multimodale et une fenêtre de contexte d'un million de jetons sous licence Apache 2.0. Il tient sur un seul GPU de 24 Go et surpasse les modèles précédents, comme Qwen3.8-27B, lors des tests de performance. Les efforts de la communauté, notamment la version Swift d'UkisAI, publiée en open source le 11 décembre, permettent d'obtenir des gains de vitesse de 2,5x, une réduction de 54 % du nombre de jetons sur Terminal-Bench 2.1 avec une précision accrue, ainsi que des améliorations sur LiveCodeBench et pour les tâches mathématiques. Ces améliorations encouragent les analyses quantitatives, les optimisations et les expérimentations quotidiennes sur des plateformes allant des RTX 3090 aux processeurs Apple Silicon.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T54"
+    },
+    {
+      "url": "https://x.com/i/trending/2131950414870225038",
+      "date": "2026-12-13",
+      "title": "L'agent IA Muse de Meta atteint 3 millions d'utilisateurs quotidiens en 51 jours.",
+      "description": "Seulement 51 jours après son lancement, Muse a atteint plus de 3 millions d'utilisateurs actifs quotidiens aux États-Unis, avec une moyenne de 4,72 millions en décembre et un taux de rétention sur sept jours de 41 %, soit trois fois la moyenne du secteur. Les analystes prévoient des revenus importants, de l'ordre de 53 milliards de dollars par an pour Muse d'ici 2030, grâce à la publicité, aux abonnements et aux transactions. Meta étend l'intégration de Muse à WhatsApp en remplaçant progressivement les agents concurrents comme Instinct sur la plupart des marchés à partir du 14 décembre. Les utilisateurs apprécient sa performance dans les tâches complexes, malgré quelques bugs occasionnels.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T55"
+    },
+    {
+      "url": "https://x.com/i/trending/2131973973948666143",
+      "date": "2026-12-13",
+      "title": "La vidéo en accéléré d'un anime publiée par OpenAI suscite la colère des artistes.",
+      "description": "La vidéo met en scène une jeune fille aux cheveux bleus, coiffée de couettes et aux grands yeux, avec des calques tels que « Paillettes », « Lumières » et « Ombrage cell-shading », ainsi que des lignes de repère rouges. Des illustrateurs ont critiqué ce processus organisé et sans erreur, le jugeant différent du véritable dessin, qui implique des corrections et des recommencements, et l'ont accusé de tromper les spectateurs en leur faisant croire à un dessin réalisé à la main. Cette critique reflète la frustration plus générale des artistes face à l'IA qui simule les processus créatifs, dans un contexte de pression pour prouver l'authenticité de leurs créations par le biais de vidéos en accéléré. Si certains voient dans le contrôle logiciel du modèle une innovation, beaucoup considèrent cette démonstration comme une tentative inutile de brouiller les frontières entre l'art humain et l'art machine.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T56"
+    },
+    {
+      "url": "https://x.com/i/trending/2131995238646390909",
+      "date": "2026-12-13",
+      "title": "Qwen4-35B-A3B intègre une IA puissante au matériel du quotidien",
+      "description": "L'équipe Qwen d'Alibaba a lancé Qwen4-35B-A3B le 4 décembre 2026. Premier modèle à poids ouvert de sa série Qwen4, il intègre une architecture de type « mixing-of-experts » à 35 milliards de paramètres, n'en activant que 3 milliards par jeton. Ce modèle traite le texte, les images et la vidéo avec une fenêtre de contexte native d'un million de jetons, sous licence Apache 2.0. Il fonctionne de manière fluide sur les GPU grand public, les Mac, les cartes graphiques plus anciennes comme la Tesla P40, et même sur des serveurs dédiés. Les développeurs ont rapidement partagé des optimisations de code et des benchmarks atteignant 626 jetons par seconde sur du matériel AMD, ce qui a engendré une vague d'expérimentations d'IA locales, des clusters Raspberry Pi aux agents à haut débit.",
+      "found_by": [
+        "claude"
+      ],
+      "id": "T57"
+    },
+    {
+      "url": "https://x.com/i/trending/2132184676664324491",
+      "date": "2026-12-13",
+      "title": "Les modèles d'IA locaux fonctionnent à une vitesse fulgurante sur du matériel standard.",
+      "description": "Un développeur a chargé le modèle Qwen3.5-9B depuis une clé USB de 16 Go sur un PC équipé d'une RTX 3090, atteignant 105,4 jetons par seconde grâce à un minuscule fichier binaire UEFI de 704 Ko qui ne nécessite ni système d'exploitation (Linux, Windows) ni CUDA. Le modèle phare, Qwen4-35B-A3B, surpasse les performances des benchmarks avec plus de 700 jetons par seconde sur des GPU haut de gamme, 1 380 sur AMD Radeon et même 9,7 sur un cluster de quatre Raspberry Pi 5 avec un logiciel personnalisé. Ces initiatives open source rendent l'IA de niveau professionnel accessible aux utilisateurs personnels, sur les plateformes NVIDIA, AMD, Apple Silicon et les cartes mères basse consommation, le partage de configurations permettant un accès plus rapide pour tous.",
+      "found_by": [
+        "codex"
+      ],
+      "id": "T58"
+    }
+  ],
+  "rejected": [
+    {
+      "url": "https://x.com/i/trending/2131741862931165298",
+      "subject": "Polémique sur un possible recours à l'IA générative dans les visuels de personnages de « Tales of the Abyss Reprise ».",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "claude": 31,
+      "codex": 30
+    },
+    "kept": 58,
+    "rejected": 1
+  }
+}
