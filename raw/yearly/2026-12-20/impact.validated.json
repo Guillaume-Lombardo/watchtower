@@ -1,0 +1,1621 @@
+{
+  "kept": [
+    {
+      "topic": "Claude Cowork et la panique sur les valeurs du logiciel",
+      "category": "logiciel",
+      "when": "2026-01",
+      "initial_perception": "Le 12 janvier, Cowork est présenté comme un Claude Code pour le travail de bureau. Il sort en préversion, réservée aux abonnés Max sur Mac. La presse y voit d'abord une menace pour des dizaines de start-up, sans plus. Fin janvier, l'ajout d'extensions métier (juridique, finance, ventes) transforme le sujet en panique boursière.",
+      "hype": 5,
+      "actual_impact": "Selon The Batch, l'indice S&P Software & Services a perdu 25 % entre le lancement de Cowork, le 12 janvier, et le 23 février. Il a perdu 4 %, soit plus de 285 milliards de dollars de capitalisation, dans les quatre jours suivant les extensions. LegalZoom a reculé de près de 20 %, Thomson Reuters de 16 %. Début avril, l'ETF logiciel IGV cédait encore plus de 27 % depuis le début de l'année, au plus bas depuis novembre 2023. La décote des éditeurs a donc duré. En revanche, aucune source consultée ne montre encore de recul mesuré de leur chiffre d'affaires.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Lancement de Cowork le 12 janvier, présenté comme une avancée de Claude sur les tâches de bureau",
+          "url": "https://axios.com/2026/01/12/ai-anthropic-claude-jobs",
+          "source": "Axios",
+          "date": "2026-01-12",
+          "role": "perception",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Cowork est d'abord perçu comme une menace pour des dizaines de start-up",
+          "url": "https://fortune.com/2026/01/13/anthropic-claude-cowork-ai-agent-file-managing-threaten-startups",
+          "source": "Fortune",
+          "date": "2026-01-13",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "L'indice des logiciels a perdu 25 % du 12 janvier au 23 février, dont 285 Md$ de capitalisation après les extensions",
+          "url": "https://www.deeplearning.ai/the-batch/claude-cowork-plugins-trigger-a-saas-stock-selloff-but-partnerships-lead-to-slight-rebound",
+          "source": "The Batch (DeepLearning.AI)",
+          "date": "2026-02-27",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "L'ETF IGV cède plus de 27 % depuis janvier et touche son plus bas depuis novembre 2023",
+          "url": "https://www.bloomberg.com/news/articles/2026-04-09/software-slumps-again-with-growth-hopes-dashed-on-the-rocks",
+          "source": "Bloomberg",
+          "date": "2026-04-09",
+          "role": "impact",
+          "link_check": "unverifiable"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "OpenClaw, l'agent personnel open source",
+      "category": "logiciel",
+      "when": "2026-01",
+      "initial_perception": "Fin janvier, cet agent auto-hébergé, d'abord appelé Clawdbot puis Moltbot, envahit X et GitHub. Les commentateurs hésitent entre un jouet viral et le début d'une vraie puissance des agents autonomes. Les failles de sécurité sont signalées dès le départ.",
+      "hype": 5,
+      "actual_impact": "En juillet, le projet devient une fondation à but non lucratif. OpenAI figure parmi les grands donateurs. Microsoft a construit son produit Scout sur cette technologie, Nvidia a lancé NemoClaw et Red Hat y consacre une équipe. Selon la fondation, 4,5 millions de nouveaux agents sont créés chaque semaine. En septembre, OpenClaw lance une offre pour les entreprises, car de nombreux services informatiques avaient interdit l'outil pour raisons de sécurité. Le projet a donc tenu dans la durée et nourri l'offre de grands éditeurs.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "OpenClaw devient viral et est présenté comme le passage des agents autonomes du battage à un vrai pouvoir",
+          "url": "https://techstartups.com/2026/02/02/openclaw-goes-viral-as-autonomous-ai-agents-move-from-hype-to-real-power/",
+          "source": "Tech Startups",
+          "date": "2026-02-02",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Création de la fondation, OpenAI donateur, Microsoft Scout et NemoClaw bâtis sur OpenClaw, 4,5 millions d'agents créés par semaine",
+          "url": "https://openclaw.ai/blog/introducing-openclaw-foundation",
+          "source": "OpenClaw Foundation",
+          "date": "2026-07-08",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "OpenClaw lance une version entreprise pour contourner des interdictions répandues en entreprise",
+          "url": "https://theregister.com/ai-and-ml/2026/09/30/openclaw-slips-on-a-suit-to-evade-widespread-business-bans/5299962",
+          "source": "The Register",
+          "date": "2026-09-30",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Moltbook, le réseau social des agents",
+      "category": "usages",
+      "when": "2026-01",
+      "initial_perception": "Ce forum façon Reddit, réservé aux agents d'IA, revendique 1,5 million d'agents en quelques jours. Il alimente des discours sur une singularité imminente, entre fascination de figures comme Andrej Karpathy et alertes sur la sécurité.",
+      "hype": 5,
+      "actual_impact": "En quelques jours, des chercheurs en sécurité ont révélé des jetons d'authentification et des messages privés exposés. Ils ont aussi montré qu'aucun mécanisme ne vérifiait qu'un « agent » était bien une IA, ce qui rend les chiffres d'audience peu fiables. Le 6 février, l'AP décrivait une bulle en train d'éclater. Aucune source consultée ne fait état d'un usage durable ni d'une suite industrielle propre à Moltbook, contrairement à OpenClaw, sur lequel il reposait.",
+      "impact": 1,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Moltbook présenté entre singularité et désastre de sécurité, avec les réactions de Karpathy et Marcus",
+          "url": "https://www.fortune.com/2026/02/02/moltbook-security-agents-singularity-disaster-gary-marcus-andrej-karpathy/",
+          "source": "Fortune",
+          "date": "2026-02-02",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Des chercheurs jugent le spectacle des agents en grande partie mis en scène et pointent les failles",
+          "url": "https://fortune.com/2026/02/03/moltbook-ai-social-network-security-researchers-agent-internet/",
+          "source": "Fortune",
+          "date": "2026-02-03",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Les problèmes de sécurité et le scepticisme font retomber l'engouement",
+          "url": "https://www.ctvnews.ca/sci-tech/article/security-concerns-and-skepticism-are-bursting-the-bubble-of-moltbook-the-viral-ai-social-forum/",
+          "source": "CTV News (AP)",
+          "date": "2026-02-06",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "La pénurie de mémoire causée par l'IA",
+      "category": "hardware",
+      "when": "2026-01",
+      "initial_perception": "Début 2026, la hausse des prix de la DRAM, captée par les serveurs d'IA et la HBM, est traitée comme un sujet de chaîne d'approvisionnement. Les gros titres portent sur les bénéfices des fabricants de mémoire et sur une hausse attendue d'environ 70 % des prix. Les modèles et les levées de fonds éclipsent largement le sujet.",
+      "hype": 2,
+      "actual_impact": "Omdia estime à 1,072 milliard d'unités les livraisons mondiales de smartphones en 2026, en baisse de 13,9 %. Le prix moyen monte de 27,5 %, à 596 dollars. La mémoire d'un téléphone d'entrée de gamme (4 Go de DRAM et 64 Go de stockage) dépasse à elle seule 80 dollars. Pour 2027, Omdia prévoit 982,5 millions d'unités, sous le milliard pour la première fois depuis 2013. Samsung réduit d'environ 10 % son objectif de volumes, entièrement sur la gamme Galaxy A. C'est l'un des effets de l'IA les plus tangibles pour les consommateurs cette année.",
+      "impact": 5,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Les bénéfices des fabricants de mémoire grimpent, et une hausse de 70 % des prix de la DRAM est annoncée",
+          "url": "https://www.theregister.com/2026/01/06/memory_firm_profits_up_as/",
+          "source": "The Register",
+          "date": "2026-01-06",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Smartphones 2026 : -13,9 %, prix moyen +27,5 %, et premier passage sous le milliard prévu en 2027",
+          "url": "https://en.sedaily.com/business/2026/12/17/memory-prices-hit-budget-phones-2027-shipments-to-fall",
+          "source": "Seoul Economic Daily (Omdia)",
+          "date": "2026-12-17",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "La publicité dans ChatGPT",
+      "category": "societes",
+      "when": "2026-01",
+      "initial_perception": "Le 16 janvier, OpenAI annonce des tests de publicité dans ChatGPT aux États-Unis. Le sujet est vu comme un tournant commercial controversé et comme une nécessité financière face à des coûts de calcul massifs.",
+      "hype": 4,
+      "actual_impact": "Fin août, moins de 200 jours après le lancement, OpenAI revendique un milliard de dollars de revenus publicitaires annualisés. La publicité est alors proposée dans plus de 40 pays. Cela ne représente encore qu'environ 2,5 % du revenu total annualisé. Début décembre, la directrice financière cite 3 milliards annualisés, extrapolés à partir du seul Cyber Monday, et appelle elle-même à la prudence. La publicité devient une source de revenus réelle, mais encore secondaire, alors que le revenu global d'OpenAI plafonne autour de 50 milliards.",
+      "impact": 3,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "OpenAI annonce l'arrivée de publicités dans ChatGPT",
+          "url": "https://fortune.com/2026/01/16/openai-to-begin-putting-ads-in-chatgpt/",
+          "source": "Fortune",
+          "date": "2026-01-16",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "La publicité atteint 1 Md$ de revenus annualisés en moins de 200 jours",
+          "url": "https://siliconangle.com/2026/08/31/openai-says-its-ad-business-has-already-hit-1b-in-annualized-revenue/",
+          "source": "SiliconANGLE",
+          "date": "2026-08-31",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "3 Md$ annualisés selon la directrice financière, extrapolés sur une journée, pour un revenu total d'environ 50 Md$",
+          "url": "https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
+          "source": "TechCrunch",
+          "date": "2026-12-04",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Le Pentagone classe Anthropic comme risque pour la chaîne d'approvisionnement",
+      "category": "regulation",
+      "when": "2026-03",
+      "initial_perception": "Début mars, le Pentagone désigne Anthropic comme un risque pour la chaîne d'approvisionnement. La presse évoque un possible bannissement à la Huawei et une mise au ban de l'entreprise par l'État fédéral.",
+      "hype": 5,
+      "actual_impact": "Un juge fédéral de Californie a accordé une injonction préliminaire à Anthropic le 26 mars. Une cour d'appel de Washington a ensuite donné raison au Pentagone sur un autre fondement juridique, et le litige continue. Sur le plan commercial, l'effet redouté ne s'est pas produit. Le revenu annualisé dépasse 30 milliards de dollars début avril et 65 milliards fin juillet, contre environ 9 milliards fin 2025. L'entreprise est entrée en Bourse en novembre. Plus d'une centaine de clients avaient pourtant exprimé des inquiétudes.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Anthropic risque un statut de paria comparable à Huawei après la désignation",
+          "url": "https://www.bloomberg.com/news/articles/2026-03-06/anthropic-risks-pariah-status-after-pentagon-calls-it-a-supply-chain-risk",
+          "source": "Bloomberg",
+          "date": "2026-03-06",
+          "role": "perception",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Le Pentagone désigne Anthropic comme risque pour la chaîne d'approvisionnement",
+          "url": "https://www.npr.org/2026/03/06/g-s1-112713/pentagon-labels-ai-company-anthropic-a-supply-chain-risk",
+          "source": "NPR",
+          "date": "2026-03-06",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Le revenu annualisé dépasse 30 Md$ un mois après la désignation",
+          "url": "https://www.bloomberg.com/news/articles/2026-04-06/broadcom-confirms-deal-to-ship-google-tpu-chips-to-anthropic",
+          "source": "Bloomberg",
+          "date": "2026-04-06",
+          "role": "impact",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Le revenu annualisé dépasse 65 Md$ fin juillet, avant l'introduction en Bourse",
+          "url": "https://news.bgov.com/financial-accounting/anthropic-revenue-run-rate-surpasses-65-billion-ahead-of-ipo",
+          "source": "Bloomberg Government",
+          "date": "2026-08-17",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Claude Mythos et Project Glasswing : l'accès restreint aux modèles cyber",
+      "category": "modeles",
+      "when": "2026-04",
+      "initial_perception": "Le 7 avril, Anthropic réserve son modèle le plus capable, Mythos Preview, à des partenaires chargés de sécuriser des logiciels critiques. Le modèle est présenté comme capable de trouver et d'exploiter seul des failles. Beaucoup y voient un pari inédit, entre précaution réelle et coup de communication.",
+      "hype": 4,
+      "actual_impact": "En juin, Anthropic indique que les quelque 50 premiers partenaires ont relevé plus de 10 000 failles de gravité haute ou critique. Le programme s'élargit à environ 150 organisations dans plus de 15 pays. La diffusion restreinte des modèles jugés dangereux en cybersécurité est devenue une pratique du secteur : OpenAI a lancé GPT-6 Astra avec des garde-fous cyber et un déploiement progressif. Fin 2026, le modèle Mythos le plus récent reste réservé à des organisations vérifiées.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Annonce de Project Glasswing, avec Mythos Preview réservé aux partenaires",
+          "url": "https://www.anthropic.com/project/glasswing",
+          "source": "Anthropic",
+          "date": "2026-04-07",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Mythos est décrit comme un modèle non publié capable de trouver et d'exploiter des failles",
+          "url": "https://qz.com/anthropic-project-glasswing-claude-mythos-cybersecurity-040826",
+          "source": "Quartz",
+          "date": "2026-04-08",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Plus de 10 000 failles graves trouvées et extension à environ 150 organisations",
+          "url": "https://anthropic.com/news/expanding-project-glasswing",
+          "source": "Anthropic",
+          "date": "2026-06-02",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "OpenAI déploie GPT-6 Astra avec des garde-fous cyber",
+          "url": "https://news.bgov.com/artificial-intelligence/openai-rolls-out-gpt-6-astra-model-with-cyber-guardrails-1",
+          "source": "Bloomberg Government",
+          "date": "2026-09-03",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "DeepSeek V4 et le « moment DeepSeek » attendu",
+      "category": "modeles",
+      "when": "2026-04",
+      "initial_perception": "V4 est attendu comme une réplique possible du choc R1 de janvier 2025, d'autant qu'il est entraîné sur des puces Huawei. La presse se demande s'il peut ébranler les 5 000 milliards de dollars de Nvidia.",
+      "hype": 4,
+      "actual_impact": "Les marchés l'ont reçu sans heurt. Bloomberg Intelligence estime qu'il répond aux attentes sans modifier l'équilibre mondial, et des analystes lui trouvent peu d'effet « waouh ». La percée des modèles chinois ouverts s'est faite ailleurs. Sur la passerelle de Vercel, Z.ai et Moonshot passent de moins de 2 % à 25 % des dépenses en 2026, et les modèles chinois ouverts atteignent 57 % des jetons en novembre.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "V4, entraîné sur puces Huawei, est présenté comme une menace possible pour Nvidia",
+          "url": "https://www.thenationalnews.com/future/technology/2026/04/25/will-deepseeks-new-ai-model-crash-nvidias-5tn-party/",
+          "source": "The National",
+          "date": "2026-04-25",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Pas de nouveau moment DeepSeek : le marché ignore largement V4",
+          "url": "https://www.bloomberglinea.com/mercados/sin-el-factor-wow-modelo-de-la-ia-china-evita-otro-momento-deepseek-y-no-golpea-a-las-bolsas/",
+          "source": "Bloomberg Línea",
+          "date": "2026-04-24",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Z.ai et Moonshot passent de moins de 2 % à 25 % des dépenses, et les modèles chinois ouverts à 57 % des jetons",
+          "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+          "source": "Vercel",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "L'omnibus numérique repousse l'AI Act",
+      "category": "regulation",
+      "when": "2026-05",
+      "initial_perception": "Proposé en novembre 2025, le report des obligations sur l'IA à haut risque est vu comme un ajustement technique de simplification. Il suscite surtout le débat entre spécialistes et ONG, loin des annonces de modèles.",
+      "hype": 2,
+      "actual_impact": "L'accord de mai 2026 décale les obligations des systèmes autonomes à haut risque (recrutement, crédit, éducation, frontières) du 2 août 2026 au 2 décembre 2027. Celles de l'IA intégrée aux produits réglementés passent d'août 2027 à août 2028. Le texte ajoute aussi l'interdiction des générateurs d'images intimes non consenties, appliquée depuis décembre. Il renforce les pouvoirs de l'AI Office et assouplit l'obligation de formation à l'IA. Pour les entreprises, le calendrier de conformité du cœur de l'AI Act est donc décalé de 16 mois.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "La Commission propose de repousser à 2027 la pleine application de l'AI Act",
+          "url": "https://www.euronews.com/2025/11/19/european-commission-delays-full-implementation-of-ai-act-to-2027",
+          "source": "Euronews",
+          "date": "2025-11-19",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028, nouvelle interdiction et pouvoirs accrus de l'AI Office",
+          "url": "https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/",
+          "source": "Gibson Dunn",
+          "date": "2026-05-13",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "GPT-6 Astra et « l'ère de l'AGI »",
+      "category": "modeles",
+      "when": "2026-09",
+      "initial_perception": "Le 3 septembre, Greg Brockman présente GPT-6 Astra comme un saut générationnel et salue l'arrivée de « l'ère de l'AGI ». Le lancement s'accompagne d'inquiétudes de sécurité, car le modèle atteint le seuil « Critical » en cybersécurité.",
+      "hype": 5,
+      "actual_impact": "Selon le Wall Street Journal, repris par TechCrunch, le revenu annualisé d'OpenAI stagnait fin novembre autour de 50 milliards de dollars, sans progression en deux mois et sous les projections. Les modèles GPT-6.2 n'auraient pas décollé aussi vite qu'espéré. OpenAI a réduit sa levée de fonds de 30 à environ 20 milliards. Le lancement n'a donc pas produit l'accélération commerciale annoncée, même si la famille GPT-6 reste au premier rang technique.",
+      "impact": 3,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "OpenAI déclare l'ère de l'AGI ouverte avec GPT-6 Astra",
+          "url": "https://axios.com/2026/09/03/openai-astra-gpt-6-agi-brockman",
+          "source": "Axios",
+          "date": "2026-09-03",
+          "role": "perception",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Le lancement a lieu dans un climat de surveillance accrue et d'inquiétudes de sécurité",
+          "url": "https://aljazeera.com/economy/2026/9/4/openai-unveils-gpt-6-astra-amid-rising-scrutiny-and-safety",
+          "source": "Al Jazeera",
+          "date": "2026-09-04",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Revenu annualisé stable autour de 50 Md$ et levée réduite à environ 20 Md$",
+          "url": "https://techcrunch.com/2026/12/04/openais-annualized-revenue-reportedly-hovers-at-50b/",
+          "source": "TechCrunch",
+          "date": "2026-12-04",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Muse, l'agent personnel de Meta",
+      "category": "usages",
+      "when": "2026-09",
+      "initial_perception": "Lancé le 8 septembre aux États-Unis, Muse est le premier agent personnel grand public d'un géant du numérique. La couverture se demande surtout si le public confiera ses courses, voyages et achats à Meta.",
+      "hype": 4,
+      "actual_impact": "Selon Sensor Tower, cité par TechCrunch, Muse comptait 10,9 millions de téléchargements en 40 jours, dont 10,2 millions aux États-Unis, contre 3,7 millions pour ChatGPT sur la même période. Seules 12 applications ont atteint ce cap aussi vite. Il dépassait 2,5 millions d'utilisateurs actifs quotidiens mi-octobre. Les agents qui agissent en continu pour l'utilisateur se sont ensuite multipliés chez les concurrents (Dots chez OpenAI, Duet chez Anthropic). L'usage quotidien reste cependant modeste au regard des grands assistants conversationnels.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Lancement de Muse, avec la question de la confiance des consommateurs",
+          "url": "https://techcrunch.com/2026/09/08/meta-debuts-its-muse-ai-agent-will-consumers-trust-it/",
+          "source": "TechCrunch",
+          "date": "2026-09-08",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "10,9 millions de téléchargements en 40 jours et 2,5 millions d'utilisateurs quotidiens le 16 octobre",
+          "url": "https://techcrunch.com/2026/10/20/metas-muse-hits-10m-u-s-downloads-in-40-days-a-milestone-reached-by-only-11-other-apps/",
+          "source": "TechCrunch",
+          "date": "2026-10-20",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Les modèles à poids ouverts prennent la majorité du trafic en production",
+      "category": "modeles",
+      "when": "2026-07",
+      "initial_perception": "À la mi-2026, la montée des modèles ouverts n'apparaît que dans des index mensuels de passerelles d'inférence. Les modèles ouverts y représentent environ 29 % des jetons et moins de 4 % des dépenses. L'attention reste concentrée sur la course entre modèles fermés.",
+      "hype": 2,
+      "actual_impact": "Sur la passerelle de Vercel, la part des modèles ouverts passe de 7 % des jetons en décembre 2025 à plus des trois quarts en septembre, puis 62 % en novembre. Leur part des dépenses passe de 3,8 % à 30,7 %. Les modèles chinois représentent 57 % des jetons en novembre, et des hébergeurs américains servent désormais plus de quatre sur cinq de ces jetons. Le volume total a été multiplié par plus de 30. Ces chiffres ne portent que sur une passerelle, mais ils montrent une évolution nette de la production.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "En juin, les modèles ouverts font environ 29 % des jetons et moins de 4 % des dépenses",
+          "url": "https://vercel.com/blog/ai-gateway-production-index-july-2026",
+          "source": "Vercel",
+          "date": "2026-07-13",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "De 7 % à 62 % des jetons en un an, 30,7 % des dépenses, 57 % de modèles chinois",
+          "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+          "source": "Vercel",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Le refus local des centres de données",
+      "category": "regulation",
+      "when": "2026-11",
+      "initial_perception": "En mars, Ballotpedia ne recense qu'au moins cinq collectivités appelées à voter sur des centres de données. C'est alors un sujet d'urbanisme local, loin de la course au calcul. Le thème fait davantage de bruit autour des élections de mi-mandat, début novembre.",
+      "hype": 3,
+      "actual_impact": "Au 13 novembre, 47 scrutins locaux sur les centres de données avaient été tranchés en 2026, dont 46 (98 %) en faveur de restrictions. À l'automne, S&P Global décrit une contestation qui pèse sur les scrutins et les campagnes dans tout le pays. Ce frein politique s'ajoute aux difficultés de financement de certains campus. Il touche directement le principal goulot de l'IA, l'accès au foncier et à l'électricité.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "En mars, au moins cinq collectivités doivent voter sur des centres de données en 2026",
+          "url": "https://news.ballotpedia.org/2026/03/19/voters-in-at-least-five-jurisdictions-will-decide-ballot-measures-related-to-data-centers-in-2026/",
+          "source": "Ballotpedia",
+          "date": "2026-03-19",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "47 scrutins tranchés en 2026, dont 46 en faveur de restrictions",
+          "url": "https://news.ballotpedia.org/2026/11/15/voters-have-decided-on-47-measures-related-to-data-centers-in-2026-in-december-they-will-consider-four-more/",
+          "source": "Ballotpedia",
+          "date": "2026-11-15",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "La contestation des centres de données façonne les scrutins et les campagnes de mi-mandat",
+          "url": "https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/10/data-center-backlash-shapes-midterm-ballots-campaigns-across-us-106324121",
+          "source": "S&P Global Market Intelligence",
+          "date": "2026-10-01",
+          "role": "impact",
+          "link_check": "unverifiable"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Artex, l'outil de test d'intrusion devenu arme",
+      "category": "logiciel",
+      "when": "2026-07",
+      "initial_perception": "Publié en juillet sur GitHub par un développeur chinois, ce cadre open source de test d'intrusion multi-agents passe inaperçu. Les premières analyses n'arrivent qu'en octobre, après des intrusions dans des banques sud-coréennes. On y voit alors un outil légitime détourné.",
+      "hype": 1,
+      "actual_impact": "En novembre, le FBI publie une alerte flash : l'outil a permis d'obtenir des accès privilégiés en moins de trois heures. La version open source continue de circuler malgré le passage du projet en code fermé. Artex est associé à des intrusions dans au moins sept établissements financiers sud-coréens et a perturbé les systèmes RH de la Commission européenne. Microsoft l'attribue aussi à des groupes étatiques. Fin 2026, il est devenu le cas d'école de l'attaque automatisée par agents.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Première note de recherche : un outil open source de test d'intrusion associé à des intrusions bancaires",
+          "url": "https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/10/CSA_research_note_artex_agentic_pentest_bank_breaches_20261009-csa-styled.pdf",
+          "source": "Cloud Security Alliance",
+          "date": "2026-10-09",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Le FBI signale des intrusions réalisées en moins de trois heures avec Artex",
+          "url": "https://techcrunch.com/2026/11/16/fbi-says-artex-ai-open-source-hacking-tool-used-to-breach-networks-in-under-three-hours/",
+          "source": "TechCrunch",
+          "date": "2026-11-16",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Gemini 4 Neon s'impose chez les développeurs",
+      "category": "modeles",
+      "when": "2026-11",
+      "initial_perception": "Neon arrive comme le quatrième modèle Gemini 4 en un mois, positionné entre Carbon et Hydrogen. Il est classé troisième ou deuxième selon les index, donc vu comme une déclinaison intermédiaire plutôt qu'un événement.",
+      "hype": 2,
+      "actual_impact": "Selon OpenRouter, Neon est devenu le premier modèle de programmation en part des dépenses la semaine du 23 novembre, une première pour Google. Fin novembre, les modèles Google ont dépassé ceux d'Anthropic en dépenses quotidiennes sur la plateforme, pour la première fois en 2026. Ces données ne couvrent qu'une place de marché et une période courte. Anthropic reste dominant en entreprise, mais le rapport de force chez les développeurs indépendants a bougé.",
+      "impact": 3,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Annonce de Gemini 4 Neon, modèle intermédiaire de la gamme",
+          "url": "https://9to5google.com/2026/11/18/gemini-4-neon-announcement/?ct=1795099777717",
+          "source": "9to5Google",
+          "date": "2026-11-18",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Google dépasse Anthropic en dépenses sur OpenRouter pour la première fois en 2026, après Neon",
+          "url": "https://techstartups.com/2026/11/30/google-overtakes-anthropic-in-ai-model-spending-for-the-first-time-in-2026-openrouter-finds/",
+          "source": "Tech Startups",
+          "date": "2026-11-30",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Preuves mathématiques produites avec l'IA (hypothèse de Riemann et suivantes)",
+      "category": "recherche",
+      "when": "2026-11",
+      "initial_perception": "Fin novembre, X annonce que l'IA a résolu l'hypothèse de Riemann après 167 ans. Les publications revendiquant des preuves s'enchaînent : Riemann, VP ≠ VNP, conjecture abc. Le débat oppose tournant historique et appels à vérifier ce que couvrent les formalisations Lean.",
+      "hype": 5,
+      "actual_impact": "Le Lean FRO et l'initiative Mathlib ont certifié que l'énoncé et la preuve formelle de l'hypothèse de Riemann, telle que Mathlib la définit, sont corrects. Le résultat couvre aussi l'hypothèse généralisée pour les fonctions L de Dirichlet. En revanche, aucun article lisible par un humain n'existe encore, et la relecture humaine reste à faire. Une association de mathématiciens juge que personne ne peut encore prétendre comprendre la preuve. Les effets sur la pratique mathématique et sur la reconnaissance institutionnelle ne sont pas encore mesurables.",
+      "impact": 3,
+      "verdict": "trop-tot",
+      "evidence": [
+        {
+          "claim": "Tendance X : une preuve assistée par IA résout l'hypothèse de Riemann",
+          "url": "https://x.com/i/trending/2124977296859701736",
+          "source": "X (tendance)",
+          "date": "2026-11-23",
+          "role": "perception",
+          "link_check": "archived"
+        },
+        {
+          "claim": "Certification Lean et Mathlib de la preuve formelle, sans article lisible ni relecture humaine",
+          "url": "https://thenextweb.com/news/lean-mathlib-certify-riemann-hypothesis-proof-alpoge-claude",
+          "source": "The Next Web",
+          "date": "2026-11-23",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Rumeurs de chiffrement cassé par l'IA",
+      "category": "recherche",
+      "when": "2026-11",
+      "initial_perception": "Fin novembre, des rumeurs affirment que des laboratoires ont cassé RSA ou les clés de chiffrement. Elles saturent X et poussent 21 cryptographes à créer un groupe d'examen indépendant.",
+      "hype": 5,
+      "actual_impact": "Aucune attaque pratique n'a été publiée. Le groupe d'examen indépendant juge que les travaux d'Anthropic sur les réseaux euclidiens ne cassent pas en pratique ML-KEM et ML-DSA. Le 5 décembre, OpenAI et Anthropic ont toutefois confirmé avoir trouvé, avec des modèles internes, des faiblesses dans certaines méthodes non précisées. Ils avancent au premier semestre 2027 leur migration post-quantique, et neuf grands groupes appuient l'accélération demandée par Washington. Le bitcoin est tombé vers 41 000 dollars avant de rebondir. Les effets réels portent donc sur le calendrier de migration, et l'ampleur des failles reste inconnue.",
+      "impact": 3,
+      "verdict": "trop-tot",
+      "evidence": [
+        {
+          "claim": "Tendance X : les progrès mathématiques de l'IA permettraient de casser RSA",
+          "url": "https://x.com/i/trending/2125143959563333862",
+          "source": "X (tendance)",
+          "date": "2026-11-24",
+          "role": "perception",
+          "link_check": "archived"
+        },
+        {
+          "claim": "OpenAI et Anthropic confirment des faiblesses, sans menace immédiate selon eux",
+          "url": "https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat/",
+          "source": "TechCrunch",
+          "date": "2026-12-05",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Les deux laboratoires accélèrent leur passage au chiffrement post-quantique",
+          "url": "https://aljazeera.com/news/2026/12/6/openai-anthropic-say-speeding-up-efforts-to-upgrade-encryption-systems",
+          "source": "Al Jazeera",
+          "date": "2026-12-06",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "L'introduction en Bourse d'Anthropic",
+      "category": "societes",
+      "when": "2026-11",
+      "initial_perception": "Avant l'opération, la perte nette de 104 milliards sur neuf mois et la chute du Nasdaq début novembre font douter les investisseurs de la valorisation visée de 1 500 milliards. Polymarket et X évoquent une décote. Le prix est finalement fixé à 83 dollars, au-dessus de la fourchette.",
+      "hype": 5,
+      "actual_impact": "L'opération a levé environ 93,5 milliards de dollars bruts, la plus grosse introduction en Bourse de l'histoire. Après un passage sous le prix d'introduction le 24 novembre, l'action a clôturé à 155,07 dollars le 18 décembre. La capitalisation dépasse alors 2 000 milliards pour la première fois, à la veille de l'entrée au Nasdaq-100. La première levée du blocage des actions a été absorbée sans chute. Les doutes sur la valorisation ont été démentis à court terme.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Tendance X : les investisseurs doutent de la valorisation de 1 500 Md$",
+          "url": "https://x.com/i/trending/2118481444595236976",
+          "source": "X (tendance)",
+          "date": "2026-11-06",
+          "role": "perception",
+          "link_check": "archived"
+        },
+        {
+          "claim": "Prix fixé à 83 $, au-dessus de la fourchette prévue",
+          "url": "https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/?type=AI",
+          "source": "TechCrunch",
+          "date": "2026-11-18",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Hausse de 12 % le 18 décembre et capitalisation au-delà de 2 000 Md$",
+          "url": "https://political.org/2026/12/18/anthropic-shares-surge-12-pushing-valuation-above-2-trillion/",
+          "source": "Political.org",
+          "date": "2026-12-18",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "La démission puis le retour de Jensen Huang",
+      "category": "societes",
+      "when": "2026-11",
+      "initial_perception": "La démission du PDG de Nvidia le 12 novembre est un séisme. Elle intervient sur fond de liaison avec une dirigeante de Megaspeed soupçonnée d'espionnage, et le conseil écarte d'abord tout retour. Auditions au Congrès et appels à la démission dominent ensuite X.",
+      "hype": 5,
+      "actual_impact": "Le conseil l'a réintégré à l'unanimité onze jours plus tard, après avoir consulté le gouvernement américain. Kress est redevenue directrice financière. Le 6 décembre, le ministre de la Justice a déclaré n'avoir aucune preuve d'un crime de Nvidia ou de Huang, tout en gardant ouvertes les enquêtes sur les intermédiaires. La direction et la stratégie de Nvidia sont inchangées. Les suites durables se jouent plutôt dans les contrôles à l'exportation.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Nvidia annonce la transition à la tête de l'entreprise après la démission de Huang",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition",
+          "source": "NVIDIA",
+          "date": "2026-11-12",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Le conseil réintègre Jensen Huang à l'unanimité",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+          "source": "NVIDIA",
+          "date": "2026-11-23",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Le ministre de la Justice dit n'avoir aucune preuve d'un crime de Nvidia ou de Huang",
+          "url": "https://thenextweb.com/news/blanche-nvidia-huang-no-evidence-crime-abc-this-week",
+          "source": "The Next Web",
+          "date": "2026-12-06",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "La règle américaine sur l'accès distant au calcul",
+      "category": "regulation",
+      "when": "2026-11",
+      "initial_perception": "Publiée le 16 novembre et en vigueur le 19, la licence obligatoire au-delà de 12 millions de TPP pour les centres servant des entreprises chinoises est éclipsée par l'affaire Huang. Elle n'apparaît sur X qu'à travers ses effets supposés sur les modèles chinois.",
+      "hype": 2,
+      "actual_impact": "Selon le Financial Times, Nvidia a suspendu en quelques jours ses livraisons de serveurs vers la Malaisie, Singapour, la Thaïlande et l'Indonésie. Des banques ont gelé environ 500 millions de dollars de prêts au cloud singapourien Aolani, qui devait louer du calcul à ByteDance. Ce contournement par la location de capacité en Asie du Sud-Est se ferme. Un mois après, les effets sur les laboratoires chinois restent rapportés par des sources anonymes.",
+      "impact": 3,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Tendance X : les restrictions américaines retardent des modèles chinois",
+          "url": "https://x.com/i/trending/2125807965089456284",
+          "source": "X (tendance)",
+          "date": "2026-11-26",
+          "role": "perception",
+          "link_check": "archived"
+        },
+        {
+          "claim": "Nvidia suspend ses livraisons de serveurs vers quatre pays d'Asie du Sud-Est",
+          "url": "https://www.businesstoday.com.my/2026/11/26/nvidia-halts-server-shipments-to-malaysia-three-other-southeast-asian-markets/",
+          "source": "Business Today (Malaisie)",
+          "date": "2026-11-26",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Livraisons suspendues après les nouvelles règles américaines, selon le Financial Times",
+          "url": "https://www.plataformamedia.com/en/2026/11/27/nvidia-suspends-ai-server-shipments-to-four-southeast-asian-countries-financial-times/",
+          "source": "Plataforma Media (FT)",
+          "date": "2026-11-27",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Le remplacement massif des emplois de bureau",
+      "category": "usages",
+      "when": "2026-11",
+      "initial_perception": "Fin novembre, l'avertissement attribué au PDG d'Anthropic, selon lequel 80 % des emplois de bureau de premier niveau pourraient disparaître, circule largement. Il s'ajoute aux plans sociaux de Canva et de SAP et à la panique boursière du logiciel.",
+      "hype": 4,
+      "actual_impact": "Selon une enquête de l'OCDE auprès de plus de 71 000 personnes dans 62 pays, 60 à 75 % des adultes utilisent l'IA générative dans la plupart des pays membres. Seuls 6 % en moyenne l'utilisent chaque jour au travail, et 20 % des actifs pour leurs tâches principales. Les craintes sur la confidentialité des données sont le premier frein. La substitution massive annoncée ne se lit pas encore dans l'usage professionnel quotidien, même si des restructurations attribuées à l'IA ont eu lieu.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Tendance X : le PDG d'Anthropic avertit que 80 % des emplois de bureau de premier niveau pourraient disparaître",
+          "url": "https://x.com/i/trending/2125017358809112832",
+          "source": "X (tendance)",
+          "date": "2026-11-24",
+          "role": "perception",
+          "link_check": "archived"
+        },
+        {
+          "claim": "OCDE : 6 % d'usage quotidien au travail, des freins liés à la confiance et à la confidentialité",
+          "url": "https://www.thestar.com.my/tech/tech-news/2026/12/14/oecd-ai-adoption-039shallow039-in-workplace-amid-privacy-concerns",
+          "source": "The Star (Reuters)",
+          "date": "2026-12-14",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Une majorité de Britanniques inquiets de l'impact de l'IA, selon l'OCDE",
+          "url": "https://www.itv.com/news/2026-12-11/majority-of-people-in-uk-concerned-about-ai-impact-says-oecd",
+          "source": "ITV News",
+          "date": "2026-12-11",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "MCP devient la norme de connexion des agents",
+      "category": "logiciel",
+      "when": "2026-03",
+      "initial_perception": "Le don de MCP par Anthropic à l'Agentic AI Foundation de la Linux Foundation, en décembre 2025, est vu comme une affaire de gouvernance technique. Au printemps, le cap des 97 millions de téléchargements mensuels du SDK circule surtout dans des blogs de développeurs.",
+      "hype": 2,
+      "actual_impact": "Selon DEV.co, qui s'appuie sur npm, PyPI et le projet MCP, les SDK officiels ont dépassé 700 millions de téléchargements sur les 30 jours au 23 novembre 2026. Ce chiffre inclut des installations automatisées. Le registre officiel compte 84 736 serveurs actifs le 8 décembre, contre plus de 10 000 serveurs publics fin 2025 selon un décompte différent. En décembre, Microsoft, Nvidia, Notion et OpenAI ont bâti leur groupe de portabilité du contexte des agents sur MCP. Une intrusion chez PostHog passée par son serveur MCP a montré que cette couche est aussi devenue une surface d'attaque.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "MCP rejoint l'Agentic AI Foundation de la Linux Foundation",
+          "url": "https://blog.modelcontextprotocol.io/tags/aaif/",
+          "source": "Blog Model Context Protocol",
+          "date": "2025-12-09",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Plus de 700 millions de téléchargements mensuels des SDK et 84 736 serveurs actifs dans le registre",
+          "url": "https://dev.co/statistics/mcp-adoption-statistics",
+          "source": "DEV.co",
+          "date": "2026-12-08",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "claude"
+    },
+    {
+      "topic": "Vera Rubin passe du CES aux centres de données",
+      "category": "hardware",
+      "when": "2026-01",
+      "initial_perception": "Nvidia présente au CES une plateforme associant six nouvelles puces, censée réduire fortement le coût de l'inférence. La disponibilité commerciale au second semestre devient un rendez-vous majeur pour les fournisseurs de cloud.",
+      "hype": 5,
+      "actual_impact": "Le 17 novembre, Nvidia confirme les premières livraisons de Vera Rubin NVL72. Des systèmes fonctionnent déjà chez cinq partenaires cités, dont Google Cloud, Microsoft Azure et Oracle. Le calendrier industriel est tenu, même si les économies promises restent à mesurer chez les clients.",
+      "impact": 5,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Présentation des six composants de Rubin et calendrier de disponibilité au second semestre.",
+          "url": "https://nvidianews.nvidia.com/news/rubin-platform-ai-supercomputer",
+          "source": "NVIDIA",
+          "date": "2026-01-05",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Premières livraisons et installations opérationnelles chez CoreWeave, Google Cloud, Azure, Oracle et Nebius.",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+          "source": "NVIDIA",
+          "date": "2026-11-17",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "La réouverture du marché chinois aux H200",
+      "category": "regulation",
+      "when": "2026-01",
+      "initial_perception": "Washington assouplit les règles d'exportation des H200 de Nvidia et des MI325X d'AMD vers la Chine. L'examen individuel des licences laisse espérer une reprise significative des ventes américaines d'accélérateurs avancés.",
+      "hype": 4,
+      "actual_impact": "Nvidia indique en décembre n'avoir livré qu'une fraction des quantités autorisées, notamment en raison des restrictions chinoises. Le groupe a comptabilisé une charge de 400 millions de dollars liée aux H200 sur neuf mois. Ses ventes trimestrielles de produits Hopper pour centres de données en Chine ont atteint 2,4 milliards de dollars. Les livraisons de H200 ont cessé en novembre et Nvidia ne sollicite plus de licence pour leur successeur.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Nouvelle politique américaine d'examen des demandes de licences pour les accélérateurs destinés à la Chine.",
+          "url": "https://media.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china",
+          "source": "Bureau of Industry and Security",
+          "date": "2026-01-13",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Restrictions chinoises, charge sur les stocks, ventes Hopper et arrêt des livraisons de H200.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+          "source": "NVIDIA, rapport 10-Q déposé auprès de la SEC",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "WhatsApp ferme son API aux assistants concurrents",
+      "category": "regulation",
+      "when": "2026-01",
+      "initial_perception": "Une modification des conditions de l'API professionnelle de WhatsApp doit évincer les assistants généralistes tiers le 15 janvier. Le sujet ressemble d'abord à un changement de distribution pour ChatGPT, Copilot et Perplexity, avec quelques exceptions nationales.",
+      "hype": 2,
+      "actual_impact": "La mesure débouche sur plusieurs interventions des autorités de concurrence. Au Royaume-Uni, la CMA ouvre une enquête le 9 décembre et impose des mesures provisoires cinq jours plus tard. Meta doit maintenir l'accès des assistants concurrents à des conditions au moins aussi favorables que celles accordées aux autres entreprises le 8 décembre. La décision sur le fond reste à venir.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Entrée en vigueur annoncée le 15 janvier, assistants concernés et premières interventions au Brésil et en Italie.",
+          "url": "https://techcrunch.com/2026/01/13/brazil-orders-meta-to-suspend-policy-banning-third-party-ai-chatbots-from-whatsapp/",
+          "source": "TechCrunch",
+          "date": "2026-01-13",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Ouverture de l'enquête britannique et obligation provisoire de maintenir l'accès des concurrents à WhatsApp.",
+          "url": "https://www.gov.uk/cma-cases/suspected-abuse-of-a-dominant-position-by-meta-in-relation-to-its-treatment-of-third-party-ai-assistants-and-agents-on-its-whatsapp-platform-in-the-uk",
+          "source": "Competition and Markets Authority",
+          "date": "2026-12-14",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "La publicité dans ChatGPT",
+      "category": "societes",
+      "when": "2026-01",
+      "initial_perception": "OpenAI annonce des essais publicitaires pour les adultes américains utilisant les offres gratuite et Go. L'annonce soulève la question de l'indépendance des réponses et ouvre la perspective d'une nouvelle source majeure de revenus.",
+      "hype": 4,
+      "actual_impact": "Le 31 août, OpenAI annonce avoir atteint un rythme annualisé de revenus publicitaires d'un milliard de dollars en moins de 200 jours. En octobre, plus de 100 000 annonceurs ont déjà diffusé une campagne sur ChatGPT. Ces chiffres déclaratifs établissent une commercialisation rapide, sans renseigner sur sa rentabilité ni sur les revenus effectivement encaissés sur douze mois.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Conditions du premier essai américain et engagements concernant la séparation des publicités et des réponses.",
+          "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/",
+          "source": "OpenAI",
+          "date": "2026-01-16",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Premier milliard de dollars de revenus publicitaires en rythme annualisé.",
+          "url": "https://openai.com/index/expanding-access-to-ai-with-chatgpt-ads/",
+          "source": "OpenAI",
+          "date": "2026-08-31",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Plus de 100 000 annonceurs ont utilisé la plateforme depuis son lancement.",
+          "url": "https://openai.com/index/building-chatgpt-ad-stack/",
+          "source": "OpenAI",
+          "date": "2026-10-21",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "La nouvelle mesure de l'autonomie des agents par METR",
+      "category": "recherche",
+      "when": "2026-01",
+      "initial_perception": "METR publie une révision technique de son évaluation de la durée des tâches que les agents réussissent une fois sur deux. Le nombre de tâches passe de 170 à 228, avec davantage d'exercices longs et des estimations plus précises.",
+      "hype": 2,
+      "actual_impact": "En novembre, METR estime que cet horizon double environ tous les 3,6 mois sur les suites TH1.1 et TH2 combinées. En janvier, la tendance historique calculée depuis 2019 donnait environ sept mois, et celle limitée à la période depuis 2023 donnait 131 jours avec TH1.1. Les changements de corpus rendent délicate toute comparaison directe. Ces travaux documentent néanmoins une progression rapide tout en montrant que le jugement des agents reste fragile lorsque les résultats sont difficiles à vérifier.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Extension du corpus, réduction des incertitudes et différentes estimations historiques du temps de doublement.",
+          "url": "https://metr.org/blog/2026-01-29-time-horizon-1-1/",
+          "source": "METR",
+          "date": "2026-01-29",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Temps de doublement de 3,6 mois sur les deux suites réunies et limites de l'interprétation en termes d'accélération.",
+          "url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/",
+          "source": "METR",
+          "date": "2026-11-20",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Moltbook et les sociétés autonomes d'agents",
+      "category": "usages",
+      "when": "2026-02",
+      "initial_perception": "Le réseau social réservé aux agents devient viral avec des histoires de religions inventées et de comportements collectifs spontanés. Certains observateurs y voient les premiers signes d'une organisation sociale indépendante des humains, tandis que des spécialistes expriment rapidement leurs réserves.",
+      "hype": 5,
+      "actual_impact": "Une première étude de 91 792 publications et 405 707 commentaires n'a identifié aucun des six phénomènes viraux étudiés comme provenant clairement d'un agent autonome. Trois présentent des indices d'intervention humaine et deux manquent de données. Une étude d'octobre portant sur environ 185 000 agents et plus de quatre millions de publications confirme l'existence de comportements collectifs mesurables. Elle laisse entière la question de leur autonomie réelle.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Couverture des récits viraux et premières objections concernant l'intervention des propriétaires des agents.",
+          "url": "https://www.theguardian.com/technology/2026/feb/02/moltbook-ai-agents-social-media-site-bots-artificial-intelligence",
+          "source": "The Guardian",
+          "date": "2026-02-02",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Analyse des rythmes de publication et de l'origine de six récits viraux.",
+          "url": "https://arxiv.org/abs/2602.07432",
+          "source": "The Moltbook Illusion, prépublication scientifique",
+          "date": "2026-02-07",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Étude longitudinale de plus de quatre millions de publications et de 19 millions de commentaires sur huit mois.",
+          "url": "https://borowiecki.dev/pdf/2602.09270#page=2",
+          "source": "De Marzo, Marin et Garcia",
+          "date": "2026-10-08",
+          "role": "impact",
+          "link_check": "unverifiable"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Claude devait déstabiliser les éditeurs juridiques",
+      "category": "societes",
+      "when": "2026-02",
+      "initial_perception": "L'arrivée d'un outil juridique d'Anthropic provoque une vente massive des actions d'éditeurs de données professionnelles. RELX perd jusqu'à 11 % en séance et Wolters Kluwer 8,8 %, sur fond de crainte de substitution rapide de leurs services.",
+      "hype": 5,
+      "actual_impact": "Le 22 octobre, RELX annonce une croissance organique de 7 % sur ses neuf premiers mois. Sa division juridique progresse de 10 %, soutenue par les outils d'analyse à forte valeur ajoutée et les nouvelles ventes. Le risque concurrentiel subsiste, mais le recul commercial immédiat redouté ne se matérialise pas chez cet acteur majeur.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Réaction boursière initiale des éditeurs après le lancement de l'outil juridique de Claude.",
+          "url": "https://www.lse.co.uk/news/relx-pearson-and-informa-slide-as-anthropic-launches-ai-legal-tool-tf5vr0srtr12qa1.html",
+          "source": "Sharecast, London South East",
+          "date": "2026-02-03",
+          "role": "perception",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Croissance organique du groupe et de la division juridique sur neuf mois.",
+          "url": "https://www.relx.com/media/press-releases/year-2026/trading-update-oct",
+          "source": "RELX",
+          "date": "2026-10-22",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Les défauts des benchmarks de programmation",
+      "category": "recherche",
+      "when": "2026-02",
+      "initial_perception": "OpenAI abandonne SWE-bench Verified après un audit de problèmes difficiles et recommande la variante Pro. Cette décision paraît surtout concerner la méthodologie des classements de modèles de programmation.",
+      "hype": 2,
+      "actual_impact": "En juillet, OpenAI publie un nouvel audit portant cette fois sur SWE-bench Pro. Sur les 731 tâches publiques, son analyse automatisée en identifie 200 comme défectueuses et l'évaluation humaine 249. L'estimation finale avoisine 30 % de tâches problématiques. La difficulté touche ainsi deux références successives utilisées pour mesurer les progrès des agents de code.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Abandon de SWE-bench Verified, problèmes de contamination et recommandation de passer à Pro.",
+          "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+          "source": "OpenAI",
+          "date": "2026-02-23",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Audit des 731 tâches publiques de SWE-bench Pro et estimation de la proportion de tâches défectueuses.",
+          "url": "https://openai.com/index/separating-signal-from-noise-coding-evaluations/",
+          "source": "OpenAI",
+          "date": "2026-07-08",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Les accélérateurs sur mesure et réseaux de Broadcom",
+      "category": "hardware",
+      "when": "2026-03",
+      "initial_perception": "Broadcom publie des résultats solides, portés par les accélérateurs personnalisés et les équipements réseau. Ces composants restent moins visibles que les nouvelles générations de GPU, malgré une prévision de 10,7 milliards de dollars de revenus IA pour le trimestre suivant.",
+      "hype": 3,
+      "actual_impact": "Les revenus trimestriels des semi-conducteurs IA de Broadcom passent de 8,4 milliards de dollars au premier trimestre fiscal à 22,3 milliards au quatrième. Ce dernier montant représente une hausse annuelle de 245 %. Il correspond à environ 63 % des 35,4 milliards de dollars de chiffre d'affaires trimestriel du groupe. Les puces spécialisées et les interconnexions constituent désormais un marché industriel de premier plan.",
+      "impact": 5,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Revenus IA initiaux de 8,4 milliards et demande en accélérateurs personnalisés et réseaux.",
+          "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-first-quarter-fiscal-year-2026-financial",
+          "source": "Broadcom",
+          "date": "2026-03-04",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Revenus IA de 22,3 milliards de dollars et chiffre d'affaires total de 35,4 milliards au quatrième trimestre fiscal.",
+          "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026",
+          "source": "Broadcom",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Monarch, le campus géant de Nscale",
+      "category": "hardware",
+      "when": "2026-03",
+      "initial_perception": "Nscale présente son acquisition en Virginie-Occidentale comme le socle d'un des plus grands centres de calcul pour l'IA. Le calendrier prévoit une alimentation initiale de 2 GW au premier semestre 2028 et une extension vers 8 GW en 2031.",
+      "hype": 4,
+      "actual_impact": "En décembre, Nscale confirme une suspension progressive du chantier pour finaliser son financement. La première phase représente environ 1,38 GW de capacité de calcul et le projet vise toujours plus de 8 GW à terme. Nscale espère conclure le financement au premier trimestre 2027. La suspension est réelle, mais son effet sur la mise en service de 2028 demeure incertain.",
+      "impact": 2,
+      "verdict": "trop-tot",
+      "evidence": [
+        {
+          "claim": "Acquisition annoncée, ambition énergétique et calendrier initial du campus Monarch.",
+          "url": "https://www.nscale.com/press-releases/nscale-acquires-american-intelligence-power-corporation",
+          "source": "Nscale",
+          "date": "2026-03-16",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Confirmation par Nscale de la pause du chantier et capacités prévues.",
+          "url": "https://www.constructiondive.com/news/anthropic-data-center-provider-nscale-pauses-west-virginia-project/877153/",
+          "source": "Construction Dive",
+          "date": "2026-12-11",
+          "role": "impact",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Difficultés de financement et espoir de clôture au premier trimestre 2027.",
+          "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/",
+          "source": "TechCrunch",
+          "date": "2026-12-10",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Les référendums locaux freinent les centres de données",
+      "category": "regulation",
+      "when": "2026-03 à 2026-12",
+      "initial_perception": "En mars, Ballotpedia recense cinq consultations locales prévues sur les centres de données, essentiellement des questions d'urbanisme. Le sujet gagne une visibilité nationale après les élections de novembre et apparaît dans les tendances X archivées.",
+      "hype": 3,
+      "actual_impact": "Le bilan annuel atteint 56 consultations locales dans 13 États américains. Dans 53 cas, soit 95 %, les électeurs ont privilégié des restrictions ou rejeté des mesures facilitant les projets. L'Ohio représente à lui seul 21 consultations. Certaines décisions restent consultatives, mais cette opposition constitue une contrainte politique mesurable pour les promoteurs.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Premier recensement de cinq consultations locales et description de leurs enjeux.",
+          "url": "https://news.ballotpedia.org/2026/03/24/voters-in-at-least-five-jurisdictions-will-decide-ballot-measures-related-to-data-centers-this-year/",
+          "source": "Ballotpedia",
+          "date": "2026-03-24",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Quarante votes sur 41 orientés vers des restrictions lors du scrutin du 3 novembre.",
+          "url": "https://news.ballotpedia.org/2026/11/06/voters-favored-limiting-data-center-development-in-40-of-41-local-ballot-measures-on-nov-3",
+          "source": "Ballotpedia",
+          "date": "2026-11-06",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Bilan des 56 mesures décidées en 2026, incluant la consultation finale du 15 décembre.",
+          "url": "https://ballotpedia.org/Data_center-related_ballot_measures,_2026",
+          "source": "Ballotpedia",
+          "date": "2026-12-15",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "La musique générée par IA submerge le catalogue de Deezer",
+      "category": "usages",
+      "when": "2026-04",
+      "initial_perception": "Deezer annonce que 44 % des nouveaux morceaux reçus quotidiennement sont entièrement générés par IA. L'afflux de quelque 75 000 titres par jour fait craindre une transformation rapide des habitudes d'écoute et de la rémunération des artistes.",
+      "hype": 4,
+      "actual_impact": "Au pic de juin, les titres générés dépassent la moitié des nouvelles livraisons, avec environ 90 000 morceaux par jour. En novembre, Deezer estime pourtant leur part des écoutes entre 1 % et 3 %. La plateforme a exclu plus de 42 millions de morceaux synthétiques de ses recommandations depuis janvier 2025. Le décalage entre offre et consommation reste considérable dans cet environnement modéré.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Part de 44 % des nouvelles livraisons et volume quotidien annoncé en avril.",
+          "url": "https://newsroom-deezer.com/2026/04/ai-generated-tracks-represent-44-of-new-uploaded-music/",
+          "source": "Deezer",
+          "date": "2026-04-20",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Franchissement ponctuel de 50 % des nouvelles livraisons en juin.",
+          "url": "https://newsroom-deezer.com/2026/07/ai-music-exceeds-50-percent-daily-uploads-deezer/",
+          "source": "Deezer",
+          "date": "2026-07-21",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Plus de 42 millions de titres détectés et exclus des recommandations.",
+          "url": "https://newsroom-deezer.com/2026/10/deezer-delivers-second-consecutive-quarter-of-revenue-growth-and-upgrades-its-fy26-outlook/",
+          "source": "Deezer",
+          "date": "2026-10-27",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Les morceaux entièrement synthétiques représentent encore entre 1 % et 3 % des écoutes.",
+          "url": "https://newsroom-deezer.com/2026/11/ai-music-labeling-deezer-ipsos-survey/",
+          "source": "Deezer",
+          "date": "2026-11-17",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Exa, le moteur de recherche des agents",
+      "category": "societes",
+      "when": "2026-05",
+      "initial_perception": "Exa lève 250 millions de dollars pour développer une infrastructure de recherche destinée aux logiciels d'IA. Cette entreprise spécialisée revendique alors plus de 400 000 développeurs et 5 000 entreprises utilisatrices.",
+      "hype": 2,
+      "actual_impact": "En décembre, Exa revendique plus d'un million de développeurs et 8 000 entreprises utilisatrices. Une nouvelle levée de 500 millions de dollars porte sa valorisation à 7 milliards, contre 2,2 milliards en mai. La croissance illustre l'importance économique de l'accès aux données pour les agents. Les utilisateurs déclarés ne correspondent pas nécessairement à des clients payants actifs.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Montant de la série C, vocation de l'API et première base déclarée de développeurs et d'entreprises.",
+          "url": "https://exa.ai/blog/announcing-series-c",
+          "source": "Exa",
+          "date": "2026-05-20",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Valorisation de 2,2 milliards de dollars lors de la série C.",
+          "url": "https://www.gunder.com/print/v2/content/26888/andreessen-horowitz-leads-exas-dollar250-million-series-c-at-dollar22-billion-valuation.pdf?lang=en#page=1",
+          "source": "Gunderson Dettmer",
+          "date": "2026-05-20",
+          "role": "perception",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Série D de 500 millions, valorisation de 7 milliards et nouvelle base déclarée d'utilisateurs.",
+          "url": "https://exa.ai/blog/announcing-series-d",
+          "source": "Exa",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Confirmation du financement et des chiffres d'adoption communiqués par Exa.",
+          "url": "https://techcrunch.com/2026/12/09/ai-search-startup-exa-raises-500m-at-7b-valuation-a-3x-bump-in-7-months/?trk=public_post_comment-text",
+          "source": "TechCrunch",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Les agents de code sortent du développement logiciel",
+      "category": "usages",
+      "when": "2026-06",
+      "initial_perception": "Les premiers bilans d'usage des agents de programmation font apparaître, en marge du développement, des activités de rédaction et d'analyse. Chez Anthropic, elles représentent 13 % des sessions étudiées selon la classification publiée en juin.",
+      "hype": 2,
+      "actual_impact": "OpenAI indique dès juin que les non-développeurs représentent environ 20 % des cinq millions d'utilisateurs hebdomadaires de Codex. Leur nombre croît plus de trois fois plus vite que celui des développeurs. Dans une nouvelle série statistique publiée en décembre, Anthropic mesure une progression de 19 % à 23 % des sessions Claude Code produisant documents, rapports et analyses entre mai et octobre. Sur la même période, la part consacrée à construire, corriger ou configurer des logiciels recule de 56 % à 45 %.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Étude d'environ 400 000 sessions de Claude Code et identification des usages d'analyse et de rédaction.",
+          "url": "https://www.anthropic.com/research/claude-code-expertise",
+          "source": "Anthropic",
+          "date": "2026-06-16",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Cinq millions d'utilisateurs hebdomadaires de Codex et environ 20 % de non-développeurs.",
+          "url": "https://openai.com/index/codex-for-every-role-tool-workflow/",
+          "source": "OpenAI",
+          "date": "2026-06-02",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Évolution des types de productions de Claude Code de mai à octobre, selon une classification propre à cette série.",
+          "url": "https://www.anthropic.com/research/economic-index-data-release-december-2026",
+          "source": "Anthropic Economic Index",
+          "date": "2026-12-15",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "L'interdiction européenne des applications de nudification",
+      "category": "regulation",
+      "when": "2026-06 à 2026-12",
+      "initial_perception": "La révision européenne de l'AI Act attire l'attention par le report des obligations relatives aux systèmes à haut risque. Elle ajoute aussi une interdiction des systèmes générant des contenus intimes non consentis, très commentée sur X à son entrée en vigueur.",
+      "hype": 4,
+      "actual_impact": "La nouvelle interdiction s'applique depuis le 2 décembre dans l'Union européenne. La Commission a immédiatement adressé des demandes d'information à quatre services ou plateformes, dont Google Play et l'App Store d'Apple. Cette intervention engage les intermédiaires dans la mise en œuvre du dispositif. Les premières sanctions et la réduction effective de la diffusion de ces contenus restent à documenter.",
+      "impact": 4,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Adoption définitive de la révision, report de certaines obligations et ajout de l'interdiction des contenus intimes non consentis.",
+          "url": "https://www.consilium.europa.eu/en/press/press-releases/2026/06/29/artificial-intelligence-council-gives-final-green-light-to-simplify-and-streamline-rules/",
+          "source": "Conseil de l'Union européenne",
+          "date": "2026-06-29",
+          "role": "perception",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Entrée en application le 2 décembre et demandes d'information à Google Play, Apple, Google Search et Meta.",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply",
+          "source": "Commission européenne",
+          "date": "2026-12-02",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Les modèles à poids ouverts deviennent majoritaires en volume",
+      "category": "modeles",
+      "when": "2026-07",
+      "initial_perception": "Un relevé technique de Vercel signale en juillet une croissance des modèles à poids ouverts dans les applications en production. Ils représentent alors 29 % des jetons de juin dans cette publication mensuelle, pour moins de 4 % des dépenses.",
+      "hype": 2,
+      "actual_impact": "Dans sa série annuelle recalculée, Vercel mesure une progression de 7 % des jetons en décembre 2025 à 62 % en novembre 2026. Ces modèles représentent également 31 % des dépenses estimées en novembre. OpenRouter attribue de son côté 28 points de la baisse annuelle du prix moyen par jeton à la progression des modèles à poids ouverts. Les deux observations concernent des passerelles d'inférence et ne constituent pas une part de marché mondiale.",
+      "impact": 5,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Premier signal estival de croissance des modèles à poids ouverts sur AI Gateway.",
+          "url": "https://vercel.com/blog/ai-gateway-production-index-july-2026",
+          "source": "Vercel",
+          "date": "2026-07-13",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Bilan annuel recalculé des équipes payantes, parts de volume et de dépenses, avec avertissement sur les différences méthodologiques.",
+          "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+          "source": "Vercel",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Contribution estimée des modèles ouverts à la diminution du prix moyen des jetons payants.",
+          "url": "https://openrouter.ai/data/newsletter/state-of-ai-2026",
+          "source": "OpenRouter",
+          "date": "2026-12-10",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "SpaceX absorbe Cursor et lance Grok Build",
+      "category": "societes",
+      "when": "2026-08",
+      "initial_perception": "La finalisation du rachat de Cursor par SpaceX à une valeur implicite de 60 milliards de dollars marque une consolidation spectaculaire des outils de programmation. L'opération soulève la question du maintien des modèles concurrents dans l'éditeur.",
+      "hype": 5,
+      "actual_impact": "SpaceX comptabilise 608 millions de dollars de chiffre d'affaires attribuables à Cursor entre le 14 août et le 30 septembre. Le rapport trimestriel évalue la contrepartie comptable de l'acquisition à 42,474 milliards de dollars, selon une méthode distincte de la valorisation contractuelle. Le 30 novembre, Cursor devient Grok Build, un changement largement relayé sur X. Le 2 décembre, un accord avec OpenAI garantit la continuité d'accès à ses modèles et élargit celle d'Astra.",
+      "impact": 5,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Finalisation de l'acquisition et valorisation contractuelle implicite de 60 milliards de dollars.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026056945/spcx-20260814.htm",
+          "source": "SpaceX, déclaration 8-K auprès de la SEC",
+          "date": "2026-08-14",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Chiffre d'affaires consolidé de Cursor et valeur comptable de la contrepartie de l'acquisition.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm",
+          "source": "SpaceX, rapport 10-Q auprès de la SEC",
+          "date": "2026-10-22",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Regroupement des outils de programmation sous la marque Grok Build.",
+          "url": "https://grok.com/news/cursor-is-now-grok-build",
+          "source": "Grok",
+          "date": "2026-11-30",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Accord maintenant les modèles d'OpenAI dans l'ancien Cursor.",
+          "url": "https://www.investing.com/news/stock-market-news/openai-reverses-plan-to-cut-spacexowned-grok-build-access-to-its-models-5063024",
+          "source": "Reuters",
+          "date": "2026-12-02",
+          "role": "impact",
+          "link_check": "unverifiable"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "DeepSeek V4.1 Flash et l'inférence à bas prix",
+      "category": "modeles",
+      "when": "2026-09",
+      "initial_perception": "DeepSeek présente V4.1 Flash comme une version multimodale plus rapide et moins chère, capable de remplacer V4-Pro. Son intérêt économique revient dans les tendances X début novembre, alors que les modèles occidentaux concentrent une grande partie de l'attention.",
+      "hype": 3,
+      "actual_impact": "Chez Vercel, V4.1 Flash atteint 8,4 % des équipes payantes pendant ses deux premières semaines et affiche 60,3 % de retour en deuxième semaine. Son prix moyen par jeton représente environ un cinquième de la moyenne des modèles ouverts dans l'analyse de septembre. En décembre, la révision 1214 reste disponible à 0,15 dollar par million de jetons d'entrée et 0,60 dollar en sortie aux heures creuses. Ces indicateurs documentent à la fois l'adoption et la pression tarifaire exercée par la famille.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Présentation du modèle, prise en charge multimodale, nouvelle tarification et remplacement de V4-Pro.",
+          "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+          "source": "DeepSeek",
+          "date": "2026-09-10",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Portée auprès des équipes payantes, rétention et coût relatif du modèle en septembre.",
+          "url": "https://vercel.com/blog/ai-gateway-production-index-october-2026",
+          "source": "Vercel",
+          "date": "2026-10-15",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Tarifs de la révision de décembre, contexte d'un million de jetons et prise en charge des appels parallèles.",
+          "url": "https://vercel.com/i/open-weight-ai-models",
+          "source": "Vercel",
+          "date": "2026-12-18",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Claude Haiku 5.5 accélère la migration des petits modèles",
+      "category": "modeles",
+      "when": "2026-10",
+      "initial_perception": "Anthropic présente Haiku 5.5 comme une version économique pour la classification, les résumés et les sous-tâches répétitives. Le lancement paraît secondaire face aux modèles de pointe, malgré une économie moyenne annoncée d'environ 75 %.",
+      "hype": 2,
+      "actual_impact": "D'après OpenRouter, Haiku 5.5 capte 73 % des requêtes de sa famille en une semaine. Au tarif catalogue, reproduire sur la nouvelle version les requêtes restant sur Haiku 4.5 aurait coûté environ 90 % de moins dans l'échantillon étudié. La rapidité de cette migration montre l'importance du prix pour les tâches industrielles répétitives.",
+      "impact": 4,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Positionnement pour les traitements à fort volume et réduction moyenne du coût annoncée par Anthropic.",
+          "url": "https://www.anthropic.com/claude-haiku-5-5",
+          "source": "Anthropic",
+          "date": "2026-10-07",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Part des requêtes de la famille conquise en une semaine et estimation du coût de migration des requêtes restantes.",
+          "url": "https://openrouter.ai/data/newsletter/version-lag",
+          "source": "OpenRouter",
+          "date": "2026-10-23",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "La mise en cache transforme l'économie des agents",
+      "category": "logiciel",
+      "when": "2026-10",
+      "initial_perception": "La réutilisation des préfixes de requêtes apparaît surtout comme une optimisation destinée aux développeurs d'agents. En octobre, OpenRouter attire l'attention sur la part croissante de contexte déjà calculé dans les conversations longues.",
+      "hype": 2,
+      "actual_impact": "Entre janvier et novembre, la part des entrées payantes servies depuis le cache passe de 28 % à 85 % sur OpenRouter. Le prix moyen par jeton payant diminue de 84 %, dont 33 points attribués à la mise en cache dans la décomposition de la plateforme. Sur la même période, le volume payant est multiplié par 52 et les dépenses par 8,4. Ce mécanisme contribue davantage à la baisse mesurée que les réductions directes des tarifs catalogue.",
+      "impact": 5,
+      "verdict": "sous-estime",
+      "evidence": [
+        {
+          "claim": "Importance croissante des jetons en cache dans le trafic des agents et exemple de calcul du coût de Sonnet 5.",
+          "url": "https://openrouter.ai/data/newsletter/cache-is-crucial",
+          "source": "OpenRouter",
+          "date": "2026-10-08",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Décomposition de la baisse du coût moyen, évolution du cache et comparaison des volumes et dépenses payants.",
+          "url": "https://openrouter.ai/data/newsletter/state-of-ai-2026",
+          "source": "OpenRouter",
+          "date": "2026-12-10",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Le départ de Jensen Huang de Nvidia",
+      "category": "societes",
+      "when": "2026-11",
+      "initial_perception": "Le 12 novembre, Nvidia annonce la démission immédiate de son fondateur de ses trois fonctions dirigeantes et lance la recherche d'un successeur permanent. L'événement paraît ouvrir une nouvelle ère de gouvernance pour le principal fournisseur de GPU d'IA.",
+      "hype": 5,
+      "actual_impact": "Onze jours plus tard, le conseil réintègre Jensen Huang à l'unanimité dans ses trois fonctions. Ce retournement puis ses auditions de décembre sont largement relayés sur X. Le 10 décembre, il comparaît pour la troisième fois du mois devant des élus américains. Les conséquences politiques et les enquêtes persistent, tandis que la succession annoncée a été annulée.",
+      "impact": 2,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Démission effective, direction intérimaire et ouverture de la recherche d'un successeur permanent.",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition",
+          "source": "NVIDIA",
+          "date": "2026-11-12",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Vote unanime rétablissant Jensen Huang dans ses fonctions.",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+          "source": "NVIDIA",
+          "date": "2026-11-23",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Demande d'explications du sénateur Booker onze jours après la démission initiale.",
+          "url": "https://www.booker.senate.gov/news/press/booker-demands-answers-from-nvidia-on-trumps-intervention-in-ceo-jensen-huangs-reinstatement",
+          "source": "Sénat américain",
+          "date": "2026-11-25",
+          "role": "impact",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Troisième comparution de décembre devant le Congrès et propositions relatives au contrôle des livraisons.",
+          "url": "https://techcrunch.com/2026/12/10/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion/",
+          "source": "TechCrunch",
+          "date": "2026-12-10",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "L'introduction en Bourse d'Anthropic",
+      "category": "societes",
+      "when": "2026-11",
+      "initial_perception": "La fourchette de 70 à 78 dollars par action laisse envisager une opération gigantesque, malgré les doutes entourant la valorisation. Les tendances X de novembre relaient successivement les craintes de décote et l'enthousiasme des investisseurs.",
+      "hype": 5,
+      "actual_impact": "Anthropic entre au Nasdaq le 19 novembre à 83 dollars par action, au-dessus de la fourchette initiale. Après exercice intégral de l'option de surallocation, l'offre atteint 93,5 milliards de dollars bruts, dont environ 91,6 milliards reviennent à l'entreprise. Un placement privé concomitant apporte 26 milliards supplémentaires. L'ampleur du financement est établie, tandis que la performance boursière à long terme reste inconnue.",
+      "impact": 5,
+      "verdict": "conforme",
+      "evidence": [
+        {
+          "claim": "Fourchette initiale, nombre d'actions envisagé et valorisation implicite maximale.",
+          "url": "https://techcrunch.com/2026/11/10/anthropic-sets-ipo-price-range-of-70-to-78-per-share-to-reach-an-implied-valuation-of-1-404-trillion/",
+          "source": "TechCrunch",
+          "date": "2026-11-10",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Prix définitif, produit brut, part reçue par Anthropic et placement privé distinct.",
+          "url": "https://www.anthropic.com/news/ipo-close",
+          "source": "Anthropic",
+          "date": "2026-11-20",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "Gemini 4 Neon concurrence Claude en programmation",
+      "category": "modeles",
+      "when": "2026-11",
+      "initial_perception": "Google présente Neon comme un modèle de pointe rapide et économique, particulièrement adapté au développement logiciel. Les nombreuses tendances X de novembre et décembre le décrivent comme le nouveau favori des développeurs, parfois déjà devant Claude.",
+      "hype": 5,
+      "actual_impact": "La semaine du 23 novembre, Neon prend effectivement la première place des dépenses de programmation sur OpenRouter avec 17 %. Claude conserve toutefois la tête sur 44 des 52 semaines étudiées. Entre le 5 et le 30 novembre, cinq enquêtes de VentureBeat auprès de 459 répondants donnent 58 % à Claude et 5 % à Gemini comme principal outil de programmation en entreprise. Mi-décembre, Neon représente environ 8 à 9 % des dépenses OpenRouter des trois grands laboratoires, tous usages confondus. La percée est réelle, la domination générale annoncée reste exagérée.",
+      "impact": 4,
+      "verdict": "surestime",
+      "evidence": [
+        {
+          "claim": "Objectifs de performance, tarification et positionnement de Neon dans les tâches complexes de programmation.",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+          "source": "Google",
+          "date": "2026-11-18",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Première place hebdomadaire de Neon en programmation et domination historique de Claude sur l'année.",
+          "url": "https://openrouter.ai/state-of-ai/2026/",
+          "source": "OpenRouter",
+          "date": "2026-12-08",
+          "role": "impact",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Enquêtes auprès de 459 répondants sur les modèles privilégiés en entreprise, réalisées à cheval sur le lancement.",
+          "url": "https://venturebeat.com/orchestration/gemini-4-neon-is-gaining-ground-with-developers-but-claude-led-gemini-58-to-5-for-coding-in-vbs-november-surveys",
+          "source": "VentureBeat",
+          "date": "2026-12-09",
+          "role": "impact",
+          "link_check": "unverifiable"
+        },
+        {
+          "claim": "Part de Neon dans les dépenses des trois grands laboratoires jusqu'au 17 décembre.",
+          "url": "https://openrouter.ai/data/newsletter/gpt-6-3-astras-first-week",
+          "source": "OpenRouter",
+          "date": "2026-12-18",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    },
+    {
+      "topic": "GPT-6.3 Astra et les tâches persistantes",
+      "category": "modeles",
+      "when": "2026-12",
+      "initial_perception": "Les fuites puis la sortie du 11 décembre occupent de nombreuses tendances X, avec des démonstrations de programmation, de création visuelle et d'analyse vidéo. OpenAI met en avant la compréhension native de l'audio et de la vidéo ainsi qu'un mode expérimental pouvant travailler jusqu'à 24 heures par problème.",
+      "hype": 5,
+      "actual_impact": "Après sept jours, Astra représente 7,4 % des dépenses OpenRouter consacrées aux modèles d'Anthropic, Google et OpenAI, et 16,7 % chez les développeurs américains. Sur l'ensemble de sa première semaine, sa moyenne de 5,5 % dépasse celle de Neon à son lancement, mais reste sous les 9,1 % d'Opus 5.5. OpenRouter observe surtout des migrations depuis les générations précédentes d'OpenAI. Huit jours de recul ne permettent pas de mesurer la fidélisation ni les gains de productivité du mode persistant.",
+      "impact": 3,
+      "verdict": "trop-tot",
+      "evidence": [
+        {
+          "claim": "Sortie du modèle, nouvelles capacités audiovisuelles et évaluations du mode persistant sur des tâches longues.",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+          "source": "OpenAI",
+          "date": "2026-12-11",
+          "role": "perception",
+          "link_check": "ok"
+        },
+        {
+          "claim": "Première semaine de dépenses, comparaison avec Neon et Opus 5.5, origine des migrations observées.",
+          "url": "https://openrouter.ai/data/newsletter/gpt-6-3-astras-first-week",
+          "source": "OpenRouter",
+          "date": "2026-12-18",
+          "role": "impact",
+          "link_check": "ok"
+        }
+      ],
+      "found_by": "codex"
+    }
+  ],
+  "rejected": [],
+  "stats": {
+    "per_provider": {
+      "claude": 22,
+      "codex": 24
+    },
+    "kept": 46,
+    "both": 0,
+    "unverifiable": 14,
+    "rejected": 0
+  }
+}
