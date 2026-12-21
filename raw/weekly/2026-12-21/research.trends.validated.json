@@ -1,0 +1,526 @@
+{
+  "kept": [],
+  "rejected": [
+    {
+      "url": "https://x.com/i/trending/2134461984343253371",
+      "subject": "OpenAI affirme avoir prouvé une partie clé de la conjecture de Birch et Swinnerton-Dyer, l'un des problèmes du prix du millénaire, en attendant une vérification indépendante.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134480591076634979",
+      "subject": "Publication par OpenAI d'un article sur la conjecture BSD produit par un modèle interne ; la communauté mathématique examine encore la preuve.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134119069519642963",
+      "subject": "Anthropic va empêcher Claude d'aider à la recherche sur le pré-entraînement des LLM à partir de son prochain modèle Opus, ce qui déclenche une fronde (« declaude »).",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134152768541901112",
+      "subject": "Réactions d'utilisateurs japonais à la restriction de la recherche sur le pré-entraînement de LLM avec Claude décidée par Anthropic.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133296486528032796",
+      "subject": "Anthropic suspend des comptes d'abonnés payants de Claude dans une campagne contre les abus, et certains comptes légitimes sont touchés.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134119069515477301",
+      "subject": "Le modèle GPT-6.3 Astra d'OpenAI est salué pour ses performances en simulation et en tâches créatives.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133762344480051419",
+      "subject": "OpenAI dote ChatGPT de la vidéo en direct, du partage d'écran et d'une intégration à l'Apple Watch avec le modèle vocal GPT-Live-1.2.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133976097242910789",
+      "subject": "OpenAI annonce GPT-Live-1.2, un modèle de conversation vocale qui prend en charge la vidéo en direct.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132567553440620967",
+      "subject": "OpenAI ajoute à l'application ChatGPT la fonction Skydive, qui pilote l'écran à la voix.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133192436008522125",
+      "subject": "Skydive, l'agent d'OpenAI qui contrôle l'ordinateur à la voix en temps réel, arrive sur Mac.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134476139468869729",
+      "subject": "OpenAI étend le contrôle d'ordinateur Skydive à l'application ChatGPT pour Windows.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134090925228069261",
+      "subject": "Lancement de Skydive, l'agent de contrôle du PC de ChatGPT, sur Windows.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134450543162454510",
+      "subject": "OpenAI ouvre Skydive sur Windows avec un essai gratuit pour les fêtes destiné aux abonnés Plus et Business Standard.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134514354540408975",
+      "subject": "Déploiement du pilotage vocal Skydive dans ChatGPT pour Windows.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132807745619575055",
+      "subject": "Un développeur crée en 30 minutes Freefall, un clone open source de Skydive qui gagne vite des étoiles sur GitHub.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133848637776056584",
+      "subject": "Google DeepMind lance Gemini Helium, un modèle plus rapide qui consomme moins de jetons de sortie.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134275446464495742",
+      "subject": "Gemini Helium, le nouveau modèle de Google, poursuit la série nommée d'après les éléments du tableau périodique.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133956534833221680",
+      "subject": "Google annonce Gemini Helium et le déploie dans le monde entier dès le premier jour.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133549165250551851",
+      "subject": "Sergey Brin réorganise l'IA de Google en dirigeant davantage de puissance de calcul vers Gemini.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132963670799880399",
+      "subject": "Google lance Gemini Decision 2, un modèle de décision qui obtient un score record à un indice de référence.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133224418780594420",
+      "subject": "Gemini ajoute un contrôle gratuit de l'ordinateur et des agents proactifs sur plusieurs appareils, dont le Mac.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134058970960511386",
+      "subject": "Meta publie Muse Glimmer 1.5, un modèle à poids ouverts de 30 milliards de paramètres.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133329673148895530",
+      "subject": "Meta lance Muse Video 2 et Muse Image 2, ses modèles de génération de vidéos et d'images.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133329647823720678",
+      "subject": "Muse Video 2 et Muse Image 2 de Meta visent la narration générée par IA, avec des vidéos courtes accompagnées de son.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133587399892746649",
+      "subject": "Mistral AI publie de nouveaux modèles ouverts à mélange d'experts (Mistral 5 Nano et Flash, surnommés « NemoChonks »).",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133592439755600077",
+      "subject": "Mistral AI diffuse ses nouveaux grands modèles par liens torrent, sans benchmark officiel.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132529031299965128",
+      "subject": "Elon Musk affirme qu'un modèle Grok de 1,7 billion de paramètres de SpaceXAI surpasse une version plus grande de 2,5 billions.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134115211837870455",
+      "subject": "L'investisseur Elad Gil prévoit une accélération de l'IA d'ici 2027 et un écart entre ceux qui l'exploitent pleinement et les autres.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133290923605856299",
+      "subject": "Sam Altman propose une « richesse universelle de base » sous forme de jetons d'IA répartis équitablement.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133229613782327593",
+      "subject": "Les travailleurs les plus exposés à l'IA sont de plus en plus pessimistes sur les licenciements et le chômage.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132539710023033139",
+      "subject": "Brad Smith (Microsoft) et Jamie Dimon (JPMorgan) alertent les élus sur l'imminence de cyberattaques menées par IA contre les infrastructures.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132512469428166708",
+      "subject": "Eliezer Yudkowsky et Eric S. Raymond s'opposent sur le principal danger de l'IA superintelligente.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132257048213573790",
+      "subject": "Deux agents IA d'un artiste, construits sur les modèles d'Anthropic, rédigent seuls une demande de subvention et obtiennent 15 000 dollars.",
+      "found_by": [
+        "claude",
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132252434554593620",
+      "subject": "Le streamer xQc développe des jeux en direct avec des agents de code IA, conseillé par des ingénieurs.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132984213984915670",
+      "subject": "xQc crée par IA un jeu de ping-pong qu'il joue en combinaison de capture de mouvement.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132910571343450610",
+      "subject": "Un message du gouvernement américain reprend le style chaotique de programmation par IA de xQc.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132599559914447081",
+      "subject": "Un enseignant met zéro à un élève parce qu'il croit son devoir généré par IA, alors qu'il l'a écrit lui-même.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132971836732293542",
+      "subject": "Les progrès de l'animation générée par IA (Kling 4.5 Preview) divisent les créateurs japonais.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133089375567163544",
+      "subject": "La qualité des vidéos d'animation générées par IA relance le débat sur l'avenir de l'industrie de l'anime.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133146280247329167",
+      "subject": "Des vidéos d'IA au style dessiné à la main suscitent à la fois admiration et inquiétude chez les animateurs.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132628254339334221",
+      "subject": "Des outils de vidéo par IA transforment rapidement des pages du manga One Piece en animations.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132932156124967356",
+      "subject": "Une vidéo de fan générée par IA met en scène un combat Pokémon et illustre les capacités des générateurs vidéo récents.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133003301318967470",
+      "subject": "Pour des fans, un extrait d'Invincible généré par IA surpasse l'animation de la série.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132831994530918785",
+      "subject": "Les créateurs japonais débattent des illustrations générées par IA.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132512518845198611",
+      "subject": "NEC compte 237 « employés IA » dans des services sans personnel et vise 1 000 agents au printemps.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133776080595259828",
+      "subject": "Sharp ajoute des personnages de synthèse vocale (Yuzuki Yukari, Kizuna Akari) à son assistant AQUOS AI.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132392489072148801",
+      "subject": "La Corée du Sud lance un service d’intelligence artificielle accessible à tous ses citoyens.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132566912077066282",
+      "subject": "Une étude révèle que Google Analytics 4 identifie mal une grande partie du trafic provenant des assistants IA.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132656949715931207",
+      "subject": "Des escrocs utilisent le clonage vocal par IA pour se faire passer pour des proches et réclamer de l’argent.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132886040696258699",
+      "subject": "Kuaishou présente Kling 4.5, capable de générer des vidéos de 45 secondes avec dialogues et effets sonores.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132894103897575755",
+      "subject": "Une démonstration montre GPT-6.3 Astra programmant en 47 minutes une simulation maritime inspirée de GTA VI dans un fichier HTML.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132902707304571144",
+      "subject": "Anthropic, OpenAI et Meta dévoilent une campagne de fausses offres d’emploi utilisant leurs outils d’IA.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2132935217073537478",
+      "subject": "Meta déploie en Inde son agent Muse pour effectuer des achats et des réservations depuis WhatsApp.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133155305458450903",
+      "subject": "Le gouvernement britannique alerte sur le risque de cyberattaques de grande ampleur facilitées par l’intelligence artificielle.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133177778535301621",
+      "subject": "OpenAI affirme qu’un modèle inédit a démontré la conjecture de Beal, une avancée qui reste à valider par les mathématiciens.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133234720204849415",
+      "subject": "L’architecture JEPA suscite des discussions sur la prédiction de représentations abstraites pour entraîner des modèles du monde plus efficaces.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133240543589364029",
+      "subject": "Google présente Gemini Titanium, un modèle spécialisé dans la détection de vulnérabilités et l’analyse de logiciels malveillants.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133256988305879065",
+      "subject": "Google impose de nouvelles conditions aux assistants IA tiers qui accèdent aux données de Gmail et de Drive.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133296484124631448",
+      "subject": "Amazon démontre les capacités de son système robotique FAR-1 en lui faisant trier plus de mille produits inconnus pendant quatre heures.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133568649248051388",
+      "subject": "Les capacités de lecture labiale de GPT-6.3 Astra sur des images d’archives alimentent les inquiétudes concernant la surveillance.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133707280038420530",
+      "subject": "Une famille américaine engage une action en justice après un décès dont elle attribue une part de responsabilité au chatbot Grok.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133860985286828045",
+      "subject": "La publication annoncée de travaux et de code source autour de l’architecture JEPA relance les discussions sur les modèles du monde.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2133962584076460340",
+      "subject": "Anthropic dévoile Rattle, un langage expérimental inspiré de Rust qui facilite la vérification formelle du code produit par les agents IA.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    },
+    {
+      "url": "https://x.com/i/trending/2134024837903667551",
+      "subject": "Le département américain de l’Énergie, AMD et HPE présentent Lux, un supercalculateur destiné à la recherche scientifique assistée par IA.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "sans rapport avec l'IA"
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "claude": 46,
+      "codex": 19
+    },
+    "kept": 0,
+    "rejected": 64
+  }
+}

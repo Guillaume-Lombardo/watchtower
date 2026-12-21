@@ -1,0 +1,189 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2134461984343253371",
+      "subject": "OpenAI affirme avoir prouvé une partie clé de la conjecture de Birch et Swinnerton-Dyer, l'un des problèmes du prix du millénaire, en attendant une vérification indépendante."
+    },
+    {
+      "url": "https://x.com/i/trending/2134480591076634979",
+      "subject": "Publication par OpenAI d'un article sur la conjecture BSD produit par un modèle interne ; la communauté mathématique examine encore la preuve."
+    },
+    {
+      "url": "https://x.com/i/trending/2134119069519642963",
+      "subject": "Anthropic va empêcher Claude d'aider à la recherche sur le pré-entraînement des LLM à partir de son prochain modèle Opus, ce qui déclenche une fronde (« declaude »)."
+    },
+    {
+      "url": "https://x.com/i/trending/2134152768541901112",
+      "subject": "Réactions d'utilisateurs japonais à la restriction de la recherche sur le pré-entraînement de LLM avec Claude décidée par Anthropic."
+    },
+    {
+      "url": "https://x.com/i/trending/2133296486528032796",
+      "subject": "Anthropic suspend des comptes d'abonnés payants de Claude dans une campagne contre les abus, et certains comptes légitimes sont touchés."
+    },
+    {
+      "url": "https://x.com/i/trending/2134119069515477301",
+      "subject": "Le modèle GPT-6.3 Astra d'OpenAI est salué pour ses performances en simulation et en tâches créatives."
+    },
+    {
+      "url": "https://x.com/i/trending/2133762344480051419",
+      "subject": "OpenAI dote ChatGPT de la vidéo en direct, du partage d'écran et d'une intégration à l'Apple Watch avec le modèle vocal GPT-Live-1.2."
+    },
+    {
+      "url": "https://x.com/i/trending/2133976097242910789",
+      "subject": "OpenAI annonce GPT-Live-1.2, un modèle de conversation vocale qui prend en charge la vidéo en direct."
+    },
+    {
+      "url": "https://x.com/i/trending/2132567553440620967",
+      "subject": "OpenAI ajoute à l'application ChatGPT la fonction Skydive, qui pilote l'écran à la voix."
+    },
+    {
+      "url": "https://x.com/i/trending/2133192436008522125",
+      "subject": "Skydive, l'agent d'OpenAI qui contrôle l'ordinateur à la voix en temps réel, arrive sur Mac."
+    },
+    {
+      "url": "https://x.com/i/trending/2134476139468869729",
+      "subject": "OpenAI étend le contrôle d'ordinateur Skydive à l'application ChatGPT pour Windows."
+    },
+    {
+      "url": "https://x.com/i/trending/2134090925228069261",
+      "subject": "Lancement de Skydive, l'agent de contrôle du PC de ChatGPT, sur Windows."
+    },
+    {
+      "url": "https://x.com/i/trending/2134450543162454510",
+      "subject": "OpenAI ouvre Skydive sur Windows avec un essai gratuit pour les fêtes destiné aux abonnés Plus et Business Standard."
+    },
+    {
+      "url": "https://x.com/i/trending/2134514354540408975",
+      "subject": "Déploiement du pilotage vocal Skydive dans ChatGPT pour Windows."
+    },
+    {
+      "url": "https://x.com/i/trending/2132807745619575055",
+      "subject": "Un développeur crée en 30 minutes Freefall, un clone open source de Skydive qui gagne vite des étoiles sur GitHub."
+    },
+    {
+      "url": "https://x.com/i/trending/2133848637776056584",
+      "subject": "Google DeepMind lance Gemini Helium, un modèle plus rapide qui consomme moins de jetons de sortie."
+    },
+    {
+      "url": "https://x.com/i/trending/2134275446464495742",
+      "subject": "Gemini Helium, le nouveau modèle de Google, poursuit la série nommée d'après les éléments du tableau périodique."
+    },
+    {
+      "url": "https://x.com/i/trending/2133956534833221680",
+      "subject": "Google annonce Gemini Helium et le déploie dans le monde entier dès le premier jour."
+    },
+    {
+      "url": "https://x.com/i/trending/2133549165250551851",
+      "subject": "Sergey Brin réorganise l'IA de Google en dirigeant davantage de puissance de calcul vers Gemini."
+    },
+    {
+      "url": "https://x.com/i/trending/2132963670799880399",
+      "subject": "Google lance Gemini Decision 2, un modèle de décision qui obtient un score record à un indice de référence."
+    },
+    {
+      "url": "https://x.com/i/trending/2133224418780594420",
+      "subject": "Gemini ajoute un contrôle gratuit de l'ordinateur et des agents proactifs sur plusieurs appareils, dont le Mac."
+    },
+    {
+      "url": "https://x.com/i/trending/2134058970960511386",
+      "subject": "Meta publie Muse Glimmer 1.5, un modèle à poids ouverts de 30 milliards de paramètres."
+    },
+    {
+      "url": "https://x.com/i/trending/2133329673148895530",
+      "subject": "Meta lance Muse Video 2 et Muse Image 2, ses modèles de génération de vidéos et d'images."
+    },
+    {
+      "url": "https://x.com/i/trending/2133329647823720678",
+      "subject": "Muse Video 2 et Muse Image 2 de Meta visent la narration générée par IA, avec des vidéos courtes accompagnées de son."
+    },
+    {
+      "url": "https://x.com/i/trending/2133587399892746649",
+      "subject": "Mistral AI publie de nouveaux modèles ouverts à mélange d'experts (Mistral 5 Nano et Flash, surnommés « NemoChonks »)."
+    },
+    {
+      "url": "https://x.com/i/trending/2133592439755600077",
+      "subject": "Mistral AI diffuse ses nouveaux grands modèles par liens torrent, sans benchmark officiel."
+    },
+    {
+      "url": "https://x.com/i/trending/2132529031299965128",
+      "subject": "Elon Musk affirme qu'un modèle Grok de 1,7 billion de paramètres de SpaceXAI surpasse une version plus grande de 2,5 billions."
+    },
+    {
+      "url": "https://x.com/i/trending/2134115211837870455",
+      "subject": "L'investisseur Elad Gil prévoit une accélération de l'IA d'ici 2027 et un écart entre ceux qui l'exploitent pleinement et les autres."
+    },
+    {
+      "url": "https://x.com/i/trending/2133290923605856299",
+      "subject": "Sam Altman propose une « richesse universelle de base » sous forme de jetons d'IA répartis équitablement."
+    },
+    {
+      "url": "https://x.com/i/trending/2133229613782327593",
+      "subject": "Les travailleurs les plus exposés à l'IA sont de plus en plus pessimistes sur les licenciements et le chômage."
+    },
+    {
+      "url": "https://x.com/i/trending/2132539710023033139",
+      "subject": "Brad Smith (Microsoft) et Jamie Dimon (JPMorgan) alertent les élus sur l'imminence de cyberattaques menées par IA contre les infrastructures."
+    },
+    {
+      "url": "https://x.com/i/trending/2132512469428166708",
+      "subject": "Eliezer Yudkowsky et Eric S. Raymond s'opposent sur le principal danger de l'IA superintelligente."
+    },
+    {
+      "url": "https://x.com/i/trending/2132257048213573790",
+      "subject": "Deux agents IA d'un artiste, construits sur les modèles d'Anthropic, rédigent seuls une demande de subvention et obtiennent 15 000 dollars."
+    },
+    {
+      "url": "https://x.com/i/trending/2132252434554593620",
+      "subject": "Le streamer xQc développe des jeux en direct avec des agents de code IA, conseillé par des ingénieurs."
+    },
+    {
+      "url": "https://x.com/i/trending/2132984213984915670",
+      "subject": "xQc crée par IA un jeu de ping-pong qu'il joue en combinaison de capture de mouvement."
+    },
+    {
+      "url": "https://x.com/i/trending/2132910571343450610",
+      "subject": "Un message du gouvernement américain reprend le style chaotique de programmation par IA de xQc."
+    },
+    {
+      "url": "https://x.com/i/trending/2132599559914447081",
+      "subject": "Un enseignant met zéro à un élève parce qu'il croit son devoir généré par IA, alors qu'il l'a écrit lui-même."
+    },
+    {
+      "url": "https://x.com/i/trending/2132971836732293542",
+      "subject": "Les progrès de l'animation générée par IA (Kling 4.5 Preview) divisent les créateurs japonais."
+    },
+    {
+      "url": "https://x.com/i/trending/2133089375567163544",
+      "subject": "La qualité des vidéos d'animation générées par IA relance le débat sur l'avenir de l'industrie de l'anime."
+    },
+    {
+      "url": "https://x.com/i/trending/2133146280247329167",
+      "subject": "Des vidéos d'IA au style dessiné à la main suscitent à la fois admiration et inquiétude chez les animateurs."
+    },
+    {
+      "url": "https://x.com/i/trending/2132628254339334221",
+      "subject": "Des outils de vidéo par IA transforment rapidement des pages du manga One Piece en animations."
+    },
+    {
+      "url": "https://x.com/i/trending/2132932156124967356",
+      "subject": "Une vidéo de fan générée par IA met en scène un combat Pokémon et illustre les capacités des générateurs vidéo récents."
+    },
+    {
+      "url": "https://x.com/i/trending/2133003301318967470",
+      "subject": "Pour des fans, un extrait d'Invincible généré par IA surpasse l'animation de la série."
+    },
+    {
+      "url": "https://x.com/i/trending/2132831994530918785",
+      "subject": "Les créateurs japonais débattent des illustrations générées par IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2132512518845198611",
+      "subject": "NEC compte 237 « employés IA » dans des services sans personnel et vise 1 000 agents au printemps."
+    },
+    {
+      "url": "https://x.com/i/trending/2133776080595259828",
+      "subject": "Sharp ajoute des personnages de synthèse vocale (Yuzuki Yukari, Kizuna Akari) à son assistant AQUOS AI."
+    }
+  ],
+  "notes": "Je n'ai pas ouvert X directement : toutes les URL proviennent des résultats de WebSearch (site:x.com/i/trending). Pour filtrer la période, j'ai décodé l'horodatage contenu dans l'identifiant Snowflake. Pour le 14/12 à 00:00 et le 20/12 à 23:59, heure de Paris, cela donne des identifiants d'environ 2132249e12 à 2134786e12. J'ai écarté les pages plus anciennes vues en chemin : les preuves de théorie des nombres d'OpenAI, GPT-6.3 Astra, Claude Duet, Qwen4-35B-A3B, David Sacks contre Anthropic, Kling 4.5 (2132109…, le 13/12), la critique des timelapses d'art par IA et les agents de code structurés (2132208…). Deux pages sont tout juste dans la période (xQc 2132252…, agents de l'artiste 2132257…). Deux sont limites et n'ont pas été retenues : iOS 27.3, dont le titre ne parle pas d'IA, et les Cybercabs de Tesla à Miami. Requêtes sans aucune page de la période : AI Act / UE en français (aucune page tendance), DeepSeek, Alibaba Qwen, Nvidia (seulement des pages de novembre et du début décembre), Amazon AWS, robots humanoïdes et Claude Opus. Les résumés X sont générés automatiquement et contiennent des chiffres qui se contredisent : ce sont des pistes à vérifier. Plusieurs pages portent sur le même sujet : Skydive (6 pages), Gemini Helium (3), animation par IA et Kling 4.5 (7)."
+}

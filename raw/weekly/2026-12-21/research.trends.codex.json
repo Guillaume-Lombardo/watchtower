@@ -1,0 +1,81 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2132257048213573790",
+      "subject": "Un artiste obtient une bourse de 15 000 dollars grâce à ses agents IA, qui contribuent aussi à payer son loyer."
+    },
+    {
+      "url": "https://x.com/i/trending/2132392489072148801",
+      "subject": "La Corée du Sud lance un service d’intelligence artificielle accessible à tous ses citoyens."
+    },
+    {
+      "url": "https://x.com/i/trending/2132566912077066282",
+      "subject": "Une étude révèle que Google Analytics 4 identifie mal une grande partie du trafic provenant des assistants IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2132656949715931207",
+      "subject": "Des escrocs utilisent le clonage vocal par IA pour se faire passer pour des proches et réclamer de l’argent."
+    },
+    {
+      "url": "https://x.com/i/trending/2132886040696258699",
+      "subject": "Kuaishou présente Kling 4.5, capable de générer des vidéos de 45 secondes avec dialogues et effets sonores."
+    },
+    {
+      "url": "https://x.com/i/trending/2132894103897575755",
+      "subject": "Une démonstration montre GPT-6.3 Astra programmant en 47 minutes une simulation maritime inspirée de GTA VI dans un fichier HTML."
+    },
+    {
+      "url": "https://x.com/i/trending/2132902707304571144",
+      "subject": "Anthropic, OpenAI et Meta dévoilent une campagne de fausses offres d’emploi utilisant leurs outils d’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2132935217073537478",
+      "subject": "Meta déploie en Inde son agent Muse pour effectuer des achats et des réservations depuis WhatsApp."
+    },
+    {
+      "url": "https://x.com/i/trending/2133155305458450903",
+      "subject": "Le gouvernement britannique alerte sur le risque de cyberattaques de grande ampleur facilitées par l’intelligence artificielle."
+    },
+    {
+      "url": "https://x.com/i/trending/2133177778535301621",
+      "subject": "OpenAI affirme qu’un modèle inédit a démontré la conjecture de Beal, une avancée qui reste à valider par les mathématiciens."
+    },
+    {
+      "url": "https://x.com/i/trending/2133234720204849415",
+      "subject": "L’architecture JEPA suscite des discussions sur la prédiction de représentations abstraites pour entraîner des modèles du monde plus efficaces."
+    },
+    {
+      "url": "https://x.com/i/trending/2133240543589364029",
+      "subject": "Google présente Gemini Titanium, un modèle spécialisé dans la détection de vulnérabilités et l’analyse de logiciels malveillants."
+    },
+    {
+      "url": "https://x.com/i/trending/2133256988305879065",
+      "subject": "Google impose de nouvelles conditions aux assistants IA tiers qui accèdent aux données de Gmail et de Drive."
+    },
+    {
+      "url": "https://x.com/i/trending/2133296484124631448",
+      "subject": "Amazon démontre les capacités de son système robotique FAR-1 en lui faisant trier plus de mille produits inconnus pendant quatre heures."
+    },
+    {
+      "url": "https://x.com/i/trending/2133568649248051388",
+      "subject": "Les capacités de lecture labiale de GPT-6.3 Astra sur des images d’archives alimentent les inquiétudes concernant la surveillance."
+    },
+    {
+      "url": "https://x.com/i/trending/2133707280038420530",
+      "subject": "Une famille américaine engage une action en justice après un décès dont elle attribue une part de responsabilité au chatbot Grok."
+    },
+    {
+      "url": "https://x.com/i/trending/2133860985286828045",
+      "subject": "La publication annoncée de travaux et de code source autour de l’architecture JEPA relance les discussions sur les modèles du monde."
+    },
+    {
+      "url": "https://x.com/i/trending/2133962584076460340",
+      "subject": "Anthropic dévoile Rattle, un langage expérimental inspiré de Rust qui facilite la vérification formelle du code produit par les agents IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2134024837903667551",
+      "subject": "Le département américain de l’Énergie, AMD et HPE présentent Lux, un supercalculateur destiné à la recherche scientifique assistée par IA."
+    }
+  ],
+  "notes": "19 URL distinctes repérées dans les résultats de recherche et les pages qui les référencent. Leurs identifiants correspondent tous à la période demandée, heure de Paris. L’ouverture directe des pages X a échoué. Les sujets sont donc déduits des références externes et restent à confirmer par le script. Les recherches site:x.com/i/trending en français et en anglais remontaient principalement des pages anciennes, notamment pour DeepSeek, Alibaba, Mistral, Nvidia et les outils de programmation. Aucune tendance IA suffisamment identifiable trouvée pour les 19 et 20 décembre. Relevé non exhaustif."
+}
