@@ -66,14 +66,15 @@ une reprise. L'historique publié n'est jamais réécrit.
 
 ### Coûts et limites
 
-- Le lecteur réutilise les pages de la recherche courante. Il traite au plus 240 URL par lot en cinq
+- Le lecteur réutilise les pages de la recherche courante. Il traite au plus 360 URL par lot en cinq
   minutes, par connexion directe à une IPv4 publique vérifiée, sans redirection. Il lit les premiers
   600 000 octets HTML. Les PDF, contenus dynamiques, liens complexes et sites bloquant les robots
   peuvent être perdus. Les dates proviennent des métadonnées et peuvent être erronées.
 - La sélection conserve jusqu'à 160 références, d'abord la recherche d'impact
   (120 au plus en présence d'archives) puis les événements
   classés par importance. La rédaction reçoit jusqu'à 1 200 caractères par page et propose au plus
-  32 phrases. Le contrôle coûte un à quatre appels supplémentaires de huit phrases au plus,
+  32 phrases. Le contrôle coûte en général un à quatre appels supplémentaires (huit au maximum),
+  de huit phrases au plus,
   sur 60 extraits maximum par appel, chacun limité à 3 000 caractères. Le budget du passage
   planifié reste de 100 minutes. Le dossier privé de travail contient le prompt de rédaction.
 - La rédaction et le contrôle utilisent le même fournisseur dans des sessions distinctes sans outils.
@@ -81,6 +82,7 @@ une reprise. L'historique publié n'est jamais réécrit.
   requise pour générer une édition. Une sélection `--providers codex` seule ne permet pas de publier.
   Des erreurs corrélées, une injection dans un extrait, une confusion entre reprise et confirmation
   indépendante ou une contradiction hors des extraits restent possibles. Le contrôle numérique
+  interprète les virgules devant trois chiffres comme des séparateurs de milliers hors zéro initial,
   peut rejeter des conversions et ne vérifie pas à lui seul les unités. Vérifiez les sources.
 
 ## Mémoire des événements

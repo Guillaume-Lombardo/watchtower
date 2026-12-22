@@ -9,7 +9,7 @@ import urllib.parse
 from html.parser import HTMLParser
 
 MAX_EXCERPT = 3000
-MAX_URLS = 240
+MAX_URLS = 360  # 2 recherches de 45 sujets, 4 liens chacune
 
 
 def public_url(url: str) -> bool:
@@ -60,16 +60,25 @@ class Article(HTMLParser):
         self.block = None
 
     def handle_starttag(self, tag, attrs):
+        if tag == "body" and "head" in self.hidden:
+            self.handle_endtag("head")
         if tag in self.skip:
             self.hidden.append(tag)
+        elif self.hidden:
+            return
         elif tag == "article":
             self.inside = True
         elif tag in self.blocks:
             self.block = tag
+            self.handle_data(" ")
+        elif tag == "br":
+            self.handle_data(" ")
 
     def handle_endtag(self, tag):
-        if self.hidden and self.hidden[-1] == tag:
-            self.hidden.pop()
+        if self.hidden:
+            if tag in self.skip and tag in self.hidden:
+                del self.hidden[len(self.hidden) - 1 - self.hidden[::-1].index(tag):]
+            return
         if tag == "article":
             self.inside = False
         if tag == self.block:
@@ -89,5 +98,8 @@ def excerpt(body: str) -> str:
         page.close()
     except (ValueError, AssertionError):
         return ""
-    text = " ".join(" ".join(page.article or page.parts).split())
-    return text[:MAX_EXCERPT] if len(text) >= 80 else ""
+    for parts in (page.article, page.parts):
+        text = " ".join("".join(parts).split())
+        if len(text) >= 80:
+            return text[:MAX_EXCERPT]
+    return ""

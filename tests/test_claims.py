@@ -43,6 +43,53 @@ class ClaimsTests(unittest.TestCase):
         decision = dict(id="A1", verdict=verdict, sensitive=sensitive, proofs=proofs)
         return claims.decisions(draft, {"decisions": [decision]}, self.pool)[0]["verdict"]
 
+    def test_group_uses_most_cautious_role_and_unique_articles(self):
+        ed = wt.Edition("weekly", dt.date(2026, 12, 21))
+        item = dict(date=DAY, kind="fait", title="Étude", url=URL, other_urls=[], observations=[], importance=3)
+        second = dict(item, url=URL + "/details", other_urls=[URL + "#suite"], observations=[{"kind": "rumeur"}])
+        event = dict(items=[item, second], event_id="E-test", edition="weekly", published="2026-12-21",
+                     conflicts={}, status="new")
+        rows = claims.candidates(ed, [event], [])
+        self.assertEqual([r["role"] for r in rows], ["rumeur", "rumeur"])
+        second["observations"][0]["kind"] = "annonce"
+        self.assertEqual([r["role"] for r in claims.candidates(ed, [event], [])], ["annonce", "annonce"])
+
+    def test_impact_canonical_date_and_duplicate_url(self):
+        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        evidence = dict(url=f" {URL} ", date="15/12/2026", role="impact")
+        data = {"a": {"topics": [{"topic": "Effet", "evidence": [evidence, evidence]}]}}
+        with mock.patch.object(wt, "check_urls", return_value=self.pages):
+            topics, _, _ = wt.validate_impact(data, ed.start, ed.end)
+        row, = claims.candidates(ed, [], topics)
+        self.assertEqual((row["url"], row["role"]), (URL, "impact"))
+
+    def test_thousands_not_partial_matches_and_initials(self):
+        for text in ("12 000", "12,000", "12\u00a0000", "12\u202f000", "12000"):
+            self.assertEqual(claims.numbers(text), {"12000"})
+        self.assertEqual(claims.numbers("0,123 % et 12,5"), {"0.123%", "12.5"})
+        for name in ("U.S. Department", "Dr. Martin", "M. Martin", "J.P. Morgan", "A vs. B"):
+            self.assertEqual(self.verify(text=f"{name} publie une étude."), "appuyé")
+
+    def test_private_data_and_french_text(self):
+        for prefix in ("sk-ant-api03-", "sk-ant-oat01-", "sk-proj-", "github_pat_", "glpat-"):
+            self.assertTrue(claims.PRIVATE.search(prefix + "z" * 24))
+        with tempfile.TemporaryDirectory() as work:
+            ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
+            for data in ({"access_token": "x"}, {"notes": '{"token": "x"}'}, {"url": URL + "?token=x"}):
+                with self.assertRaises(wt.PipelineError):
+                    ed.save_raw("sample.json", data)
+            self.assertFalse(ed.raw_dir.exists())
+        for text in ("prix par token : 0,5 $", "projet tenu secret : suite", "score pass@1.", "transformers@4.50",
+                     "Dockerfile: stage", "standard-bearer of", "https://site.example/users/sk-hynix-new-chip"):
+            self.assertFalse(claims.PRIVATE.search(text), text)
+
+    def test_batch_keeps_groups_intact(self):
+        pages = {i: {"group": i // 8} for i in range(64)}
+        draft = [{"group": i} for i in range(8)]
+        self.assertEqual(list(claims.batches(draft, pages)), [draft[:7], draft[7:]])
+        with self.assertRaises(ValueError):
+            list(claims.batches(draft, dict.fromkeys(pages, {"group": 0})))
+
     def test_strict_reference_and_plain_text(self):
         for refs in ([], ["P3"], ["P999"], ["P1", "P1"]):
             with self.subTest(refs=refs), self.assertRaises(ValueError):
@@ -146,6 +193,19 @@ class FetchTests(unittest.TestCase):
         self.assertFalse(sources.excerpt("<script>" + TEXT * 10 + "</script>"))
         body = f"<nav><p>secret</p></nav><article><p>{TEXT * 100}</p></article>"
         self.assertEqual(sources.excerpt(body), (TEXT * 100)[:sources.MAX_EXCERPT])
+
+    def test_optional_head_end_nested_navigation_and_teaser(self):
+        html = ("<head><title>Info</title><body><nav><svg>menu</nav><article><p>Bref</p></article>"
+                f"<p>42<span>%</span> de gains<br>{TEXT}</p><p>{TEXT}</p>")
+        self.assertEqual(sources.excerpt(html), f"Bref 42% de gains {TEXT} {TEXT}")
+
+    def test_full_research_capacity_keeps_batch_timeout(self):
+        urls = {URL + str(i) for i in range(360)}
+        with mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "{}")) as run:
+            wt.check_urls(urls)
+            self.assertEqual(run.call_args.kwargs["timeout"], 300)
+            with self.assertRaises(wt.PipelineError):
+                wt.check_urls(urls | {URL})
 
     def test_private_addresses_and_redirects_do_not_connect(self):
         for url in ("http://127.0.0.1/a", "file:///etc/hosts", "https://user@site.example/path",

@@ -23,8 +23,13 @@ SECTIONS = {
 KINDS = {"fait": "Fait", "annonce": "Annonce", "perception": "Perception", "impact": "Impact"}
 MAX_CLAIMS = 32
 MAX_PAGES = 160
-PRIVATE = re.compile(r"(?:/(?:home|Users|root|tmp|private|var|etc|opt)/|file:|[\w.+-]{1,64}@[\w.-]+\."
-                     r"|(?:token|secret|password|api[_-]?key)\s*[:=]|bearer\s+|\b(?:gh[pousr]_|sk-(?:proj-|ant-)?)\w{16,})", re.I)
+PRIVATE = re.compile(
+    r"(?<![\w.-])/(?:home|Users|root|tmp|private|var|etc|opt)/|\bfile://"
+    r"|[\w.+-]{1,64}@(?:[a-z0-9-]+\.)+[a-z]{2,63}\b"
+    r'|(?:api[_-]?key|password|passwd|(?:access|auth|refresh)[_-]?token|secret[_-]?key)\\?["\x27]?\s*[:=]'
+    r'|\b(?:token|secret)(?:\s*=|\\?["\x27]\s*:)'
+    r"|\bbearer\s+[\w.~+/=-]{8,}"
+    r"|\b(?:(?:gh[pousr]_|github_pat_|sk-)\w{16,}|(?:sk-(?:proj|ant)-|glpat-)[\w-]{16,})", re.I)
 
 
 def digest(value: str) -> str:
@@ -36,8 +41,11 @@ def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
     rows = []
     start, end = ed.start.isoformat(), ed.end.isoformat()
     for i, topic in enumerate(topics, 1):
+        seen = set()
         for evidence in topic["evidence"]:
-            if start <= evidence["date"] <= end and evidence["role"] in ("impact", "perception"):
+            key = (evidence["role"], memory.article(evidence["url"]))
+            if start <= evidence["date"] <= end and evidence["role"] in ("impact", "perception") and key not in seen:
+                seen.add(key)
                 rows.append(dict(group=f"I{i}", origin="impact", role=evidence["role"],
                                  url=evidence["url"], hint=topic["topic"][:160]))
     # Réserver de la place aux archives même si la recherche annuelle sature le catalogue.
@@ -48,12 +56,16 @@ def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
         if event["status"] == "repeat":
             continue
         group = f'{event["event_id"]}/{event["edition"]}/{event["published"]}'
-        for item in event["items"]:
-            if not start <= item["date"] <= end:
-                continue
-            kinds = {item["kind"], *(v["kind"] for v in item["observations"])}
-            role = "rumeur" if "rumeur" in kinds else "annonce" if "annonce" in kinds else "source"
-            for url in dict.fromkeys([item["url"], *item["other_urls"]]):
+        items = [i for i in event["items"] if start <= i["date"] <= end]
+        kinds = {v["kind"] for item in items for v in [item, *item["observations"]]}
+        role = "rumeur" if "rumeur" in kinds else "annonce" if "annonce" in kinds else "source"
+        seen = set()
+        for item in items:
+            for url in [item["url"], *item["other_urls"]]:
+                key = memory.article(url)
+                if key in seen:
+                    continue
+                seen.add(key)
                 rows.append(dict(group=group, origin=event["status"], url=url, role=role,
                                  hint=item["title"][:160], conflicts=list(event["conflicts"])))
     return rows[:MAX_PAGES]
@@ -95,7 +107,10 @@ def audit_sources(pool: dict) -> dict:
 
 
 def numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+(?:\.\d+)*(?:%)?", re.sub(r"\s+%", "%", text.replace(",", "."))))
+    # Garder les milliers ensemble, y compris les espaces insécables et la notation anglaise.
+    text = re.sub(r"(?<![\d.,])([1-9]\d{0,2}(?:[ ,\u00a0\u202f]\d{3})+)(?!\d)",
+                  lambda m: re.sub(r"\D", "", m[0]), text)
+    return set(re.findall(r"\d+(?:\.\d+)*%?", re.sub(r"\s+%", "%", text.replace(",", "."))))
 
 
 def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern) -> list[dict]:
@@ -126,6 +141,23 @@ def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern) -> list
             raise ValueError("rôle de preuve incompatible")
         draft.append(dict(row, id=f"A{i}"))
     return draft
+
+
+def batches(draft: list[dict], usable: dict):
+    """Ne pas couper les preuves d'un groupe pour tenir dans le contexte."""
+    sizes = Counter(p["group"] for p in usable.values())
+    batch, groups = [], set()
+    for claim in draft:
+        group = claim["group"]
+        if sizes[group] > 60:
+            raise ValueError("groupe trop volumineux")
+        if len(batch) == 8 or sum(sizes[g] for g in groups | {group}) > 60:
+            yield batch
+            batch, groups = [], set()
+        batch.append(claim)
+        groups.add(group)
+    if batch:
+        yield batch
 
 
 def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
@@ -165,7 +197,8 @@ def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
                            for a in roles if roles[a] == "primaire"
                            for b in roles if roles[b] == "indépendante"):
                     verdict = "corroboration_absente"
-        if verdict == "appuyé" and re.search(r"[.!?] +[A-ZÀ-Ü]", claim["text"]):
+        sentence = re.sub(r"\b(?:(?:[A-Z]\.)+|(?:Dr|Pr|vs)\.) ", " ", claim["text"])
+        if verdict == "appuyé" and re.search(r"[.!?] +[A-ZÀ-ÖØ-ÞŒ]", sentence):
             verdict = "plusieurs_phrases"
         audit.append({**{k: claim[k] for k in ("id", "group", "kind", "refs", "section")},
                       "text_sha256": digest(claim["text"]), "verdict": verdict,

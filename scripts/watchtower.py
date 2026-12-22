@@ -458,17 +458,16 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         for row in data["claims"]:
             row["text"] = normalize_typography(row["text"]).replace("\u00a0", " ").replace("\u202f", " ")
         draft = claims.parse_draft(data, ed.kind, pool, EMOJI)
-        for offset in range(0, len(draft), 8):
-            batch = draft[offset:offset + 8]
+        for index, batch in enumerate(claims.batches(draft, usable), 1):
+            if index > 8:
+                raise PipelineError("trop de lots de vérification")
             groups = {c["group"] for c in batch}
             # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
             pages = {ref: {k: p[k] for k in ("group", "date", "url", "excerpt")}
                      for ref, p in usable.items() if p["group"] in groups}
-            if len(pages) > 60:
-                raise PipelineError("contexte de vérification trop volumineux")
             prompt = render("verify.md", period=period, data=json.dumps(
                 {"claims": batch, "pages": pages}, ensure_ascii=False))
-            label = f"verification-{offset // 8 + 1}"
+            label = f"verification-{index}"
             log(f"{label} : {len(batch)} affirmation(s)")
             response = structured(prompt, workdir, label, "verification")
             audit.extend(claims.decisions(batch, response, pool))
@@ -857,7 +856,7 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
                     day = parse_day((archived or {}).get(normalize_url(url), ""))
                     if day:
                         if claimed and in_window(day, start, end, before=60, after=1):
-                            evidence.append({**ev, "date": day.isoformat(), "link_check": "archived",
+                            evidence.append({**ev, "url": url, "date": day.isoformat(), "link_check": "archived",
                                              "date_check": "archived"})
                         continue
                     if url in failures:
@@ -866,7 +865,8 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
                 if (c and c["verdict"] != "dead" and claimed
                         and (day is None or in_window(day, start, end, before=60, after=1))
                         and in_window(claimed, start, end, before=60, after=1)):
-                    evidence.append({**ev, "link_check": c["verdict"], "date_check": date_check(c, start, end)})
+                    evidence.append({**ev, "url": url, "date": claimed.isoformat(), "link_check": c["verdict"],
+                                     "date_check": date_check(c, start, end)})
             # Un verdict d'impact sans preuve d'impact valide n'est pas étayé.
             if any(ev.get("role") == "impact" for ev in evidence):
                 kept.append({**topic, "evidence": evidence, "found_by": provider})
