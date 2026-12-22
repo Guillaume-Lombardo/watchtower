@@ -20,6 +20,9 @@ Les fichiers sont nommés `AAAA-MM-JJ_<newsletter>.md`, d'après leur date de pa
 
 ## Méthode
 
+Chaque jour, le script relève des [flux RSS officiels](#collecte-quotidienne).
+Leurs titres et liens datés orientent les recherches. Une piste doit être vérifiée sur la page source.
+
 0. **Relevé des tendances X.** Avant chaque recherche hebdomadaire ou complémentaire, le script
    tente de lire les pages tendances proposées. Il garde celles de la période dont le titre ou la
    description contient des termes associés à l'IA. Le journal et la Méthode signalent un échec,
@@ -63,6 +66,39 @@ pour guider sa recherche d'impact. Les deux bilans relisent les pages des évén
 éligibles, y compris pour les archives antérieures au registre. Le texte des anciennes éditions et
 leurs liens isolés ne peuvent pas servir de preuve. Une page disparue ou modifiée peut donc empêcher
 une reprise. L'historique publié n'est jamais réécrit.
+
+### Collecte quotidienne
+
+`due` consulte les flux d'[OpenAI](https://openai.com/news/rss.xml),
+de [DeepMind](https://deepmind.google/blog/rss.xml), de [Microsoft Research](https://www.microsoft.com/en-us/research/feed/),
+de [PyTorch](https://pytorch.org/blog/feed/), du [journal GitHub](https://blog.github.com/changelog/feed/),
+de la [CNIL](https://www.cnil.fr/fr/rss.xml) et du [NIST](https://www.nist.gov/news-events/news/rss.xml).
+Pour les trois derniers, le titre doit évoquer l'IA. Ce filtre peut manquer une annonce.
+Chaque lecture directe utilise une IPv4 publique vérifiée, sans redirection, avec une limite de
+2 Mo et 15 secondes par flux. Les DTD sont refusées. Seuls les liens HTTPS vers la rubrique
+prévue chez l'éditeur sont admis. La liste est dans [feeds.py](scripts/feeds.py).
+
+Même quand la sortie se termine par `RIEN À FAIRE`, le passage met à jour les fichiers locaux
+`runs/rss-*.json`, ignorés par Git. Il remplace chaque fichier séparément et de façon atomique.
+Il garde par flux jusqu'à 512 pistes sur 400 jours, avec la première observation de chaque URL
+normalisée, un titre de 160 caractères au plus et la date de publication convertie en heure de
+Paris. Il utilise les en-têtes HTTP conditionnels disponibles et conserve le cache sur réponse 304.
+Une panne laisse les autres flux et l'édition continuer. Une alerte apparaît dans le journal et
+dans la Méthode des éditions produites lors du passage. Les flux courts peuvent perdre des articles
+entre deux relevés. Un cache absent se reconstitue à partir des entrées encore visibles.
+
+L'hebdo, chaque recherche complémentaire du mois et la recherche d'impact annuelle reçoivent
+au plus 12 pistes par flux réparties sur leur période exacte. La première observation doit précéder
+ou coïncider avec la date de parution prévue, y compris lors d'un rattrapage. `--today` change
+le calendrier des éditions sans antidater la collecte. Le journal et la Méthode comptent les
+pistes transmises par source. Les données de validation enregistrent ces comptes, sans copier
+les textes des flux. Seule la recherche reçoit les pistes, qui peuvent contenir des erreurs ou
+des instructions malveillantes. Les contrôles des pages et des affirmations restent obligatoires.
+
+Les flux ne mesurent pas la discussion sur X. Lors des essais sans connexion, les pages tendances
+ne fournissaient pas de titre ni de description, oEmbed renvoyait 404 pour une tendance et
+[l'API Trends](https://docs.x.com/xdks/python/reference/clients/trends) renvoyait 401.
+Faute d'alternative publique vérifiable, le relevé et son alerte sont maintenus.
 
 ### Coûts et limites
 
@@ -149,6 +185,9 @@ python3 scripts/watchtower.py monthly --date 2026-12-01 --providers claude
 Les brouillons (`--no-push`, y compris avec `--force`) et leurs données restent dans un dossier
 unique sous `runs/`. Les synthèses lisent les archives de `origin/main`, sans reprendre de brouillon,
 même pendant le même `due --no-push`. Utilisez `--force --no-push` pour simuler une édition existante.
+`due --dry-run` ne contacte aucun service et ne touche pas au cache RSS.
+`due --no-push` actualise les pistes en mémoire seulement. Une édition lancée à la main
+lit le cache sans le modifier.
 
 Avant publication, le script enregistre sous `runs/` les chemins et les SHA-256 des fichiers
 générés, avec une empreinte du manifeste dans les métadonnées locales du checkout. Conservez

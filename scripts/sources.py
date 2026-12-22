@@ -6,6 +6,7 @@ import ipaddress
 import re
 import socket
 import urllib.parse
+from contextlib import contextmanager
 from html.parser import HTMLParser
 
 MAX_EXCERPT = 3000
@@ -20,7 +21,8 @@ def public_url(url: str) -> bool:
         and len(url) <= 1024)
 
 
-def read_page(url: str, user_agent: str) -> tuple[int, str]:
+@contextmanager
+def public_response(url: str, headers: dict[str, str]):
     """Épingler une IPv4 publique au socket en gardant le nom pour Host et TLS."""
     if not public_url(url):
         raise ValueError("adresse non admise")
@@ -35,15 +37,19 @@ def read_page(url: str, user_agent: str) -> tuple[int, str]:
     connection._create_connection = lambda target, *args: socket.create_connection((str(address), target[1]), *args)
     try:
         path = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, ""))
-        connection.request("GET", path, headers={"User-Agent": user_agent, "Accept": "text/html",
-                                                 "Accept-Language": "fr,en;q=0.8"})
+        connection.request("GET", path, headers=headers)
         with connection.getresponse() as response:
-            # Ne jamais suivre une redirection vers une autre destination.
-            if response.status != 200 or "html" not in response.headers.get("Content-Type", "").lower():
-                return response.status, ""
-            return response.status, response.read(600_000).decode("utf-8", errors="replace")
+            yield response  # http.client ne suit aucune redirection.
     finally:
         connection.close()
+
+
+def read_page(url: str, user_agent: str) -> tuple[int, str]:
+    headers = {"User-Agent": user_agent, "Accept": "text/html", "Accept-Language": "fr,en;q=0.8"}
+    with public_response(url, headers) as response:
+        if response.status != 200 or "html" not in response.headers.get("Content-Type", "").lower():
+            return response.status, ""
+        return response.status, response.read(600_000).decode("utf-8", errors="replace")
 
 
 class Article(HTMLParser):
