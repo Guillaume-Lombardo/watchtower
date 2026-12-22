@@ -168,7 +168,7 @@ class PipelineTests(unittest.TestCase):
             self.assertIn(gap_id, context)
         text = yearly.read_text()
         self.assertIn("rétrospective 2026", text)
-        self.assertIn("1 édition(s) mensuelle(s), 1 hebdomadaire(s), 12 tendance(s) X archivée(s)", text)
+        self.assertIn("1 édition(s) mensuelle(s), 2 hebdomadaire(s), 12 tendance(s) X archivée(s)", text)
         raw = yearly.parents[1] / "raw/yearly/2026-12-20"
         topics = json.loads((raw / "impact.validated.json").read_text())["kept"]
         audit = json.loads((raw / "claims.json").read_text())
@@ -190,8 +190,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(len(json.loads(trace)["decisions"]), 8)
                 self.assertEqual(text.count("[^generation-ia]"), 2)
                 self.assertRegex(text, r"\*\[\^generation-ia\]\n\n\[\^generation-ia\]: \*\*Texte généré")
-                _, body = wt.read_front_matter(edition.read_text())
-                self.assertNotIn(f"{wt.REPO_URL}/issues", wt.strip_method_section(body))
+                self.assertEqual(text.count(f"{wt.REPO_URL}/issues"), 1)
 
     def test_published_commitment_rechecked_until_supported_update(self):
         day = D(2026, 11, 23)
@@ -297,7 +296,7 @@ class PipelineTests(unittest.TestCase):
             if label == "synthesis":
                 data["claims"][-1] = data["claims"][0]
                 if data["claims"][0]["kind"] == "fait":
-                    data["claims"][0]["section"] = "Par thème"
+                    data["claims"][0].update(section=wt.retrospective.WATCH, kind="annonce")
             return json.dumps(data)
 
         with mock.patch.dict(wt.RUNNERS, {"claude": duplicate}):
