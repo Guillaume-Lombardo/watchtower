@@ -20,25 +20,29 @@ Les fichiers sont nommés `AAAA-MM-JJ_<newsletter>.md`, d'après leur date de pa
 
 ## Méthode
 
-0. **Relevé des tendances X.** Les deux assistants listent les pages tendances X (Twitter) de la
-   période liées à l'IA. Le script les relit (existence, date, titre) et ne garde que celles qui
-   parlent d'IA. Elles servent de pistes communes aux deux recherches.
-1. **Deux recherches indépendantes.** Deux assistants (Codex et Claude) reçoivent le même prompt et
-   cherchent chacun de leur côté sur le web. Un sujet trouvé par les deux est confirmé ; un sujet
-   trouvé par un seul est vérifié avec plus de prudence.
+0. **Relevé des tendances X.** Avant chaque recherche hebdomadaire ou complémentaire, le script
+   tente de lire les pages tendances proposées. Il garde celles de la période dont le titre ou la
+   description contient des termes associés à l'IA. Le journal et la Méthode signalent un échec,
+   une réponse manquante, un relevé vide, zéro tendance retenue ou au moins 50 % de propositions
+   sans métadonnées ou indisponibles. La recherche continue avec les pistes disponibles.
+1. **Recherche.** Jusqu'à deux fournisseurs reçoivent les mêmes consignes et les mêmes pistes.
+   Deux noms dans `found_by` indiquent qu'ils ont proposé la même URL principale après
+   normalisation. Cela ne garantit ni deux sources indépendantes ni l'exactitude du résumé.
    Les recherches regardent aussi X (Twitter) pour repérer les sujets qui font parler : chaque
    sujet porte une estimation de sa discussion sur X (`x_buzz`), et l'hebdo a une section « Ce qui
    fait parler sur X ». C'est un avis des assistants sur ce qu'ils ont vu, pas une mesure : le
    pipeline n'a pas accès à l'API de X. Les tendances qu'aucun sujet sourcé ne cite sont
    publiées dans `raw/` et comptées dans la section « Méthode ».
-2. **Vérification des liens par script, sans IA.** Chaque lien est ouvert : les pages absentes et
-   celles datées hors de la période sont écartées. Un lien X doit être un post ou une page
-   tendance, dont la date est lue dans l'identifiant ; une page tendance n'est gardée que si son
-   titre ou son résumé parle d'IA (liste de termes dans le script). Les sites qui bloquent les
-   robots sont gardés mais signalés comme « non vérifiables ».
+2. **Contrôle des liens.** Le script écarte les liens invalides ou classés morts et les pages
+   datées hors de la fenêtre admise (trois jours avant et un jour après, jusqu'à soixante jours
+   avant pour l'impact). Il distingue les pages lues et datées de la période, celles dans la
+   marge, les pages lues sans date et celles qu'il n'a pas pu lire (blocage, panne). Ces deux
+   derniers cas restent admissibles. Sur X, seuls les posts et les tendances sont acceptés,
+   avec la date de leur identifiant. Une tendance doit avoir passé le filtre IA lors de sa
+   lecture ou de son archivage, et ne suffit jamais à établir un fait ou un impact.
 3. **Synthèse.** Un assistant rédige l'édition à partir des seuls sujets retenus. Le script refuse
    toute édition qui cite un lien absent des sujets vérifiés.
-4. **Traçabilité.** Les réponses brutes des deux recherches, les sujets retenus et les sujets
+4. **Traçabilité.** Les réponses brutes reçues, les sujets retenus et les sujets
    écartés (avec la raison) sont publiés dans [`raw/`](raw/). Chaque édition se termine par une
    section « Méthode » qui donne ces chiffres et la version des prompts utilisée.
 
@@ -48,8 +52,8 @@ d'impact dédiée, qui confronte pour chaque sujet la perception de l'époque (s
 tendances X archivées dans `raw/`) et l'impact constaté (source récente).
 
 Les limites sont celles de l'outil : une IA peut mal résumer une source, rater un sujet ou en
-surestimer un autre. La vérification automatique garantit que les liens existent et sont datés de
-la période, pas que chaque résumé est exact.
+surestimer un autre. Le contrôle automatique ne garantit ni l'accessibilité de chaque lien, ni sa date,
+ni l'exactitude du texte.
 
 ## Contenu du dépôt
 
@@ -70,6 +74,16 @@ python3 scripts/watchtower.py due --dry-run          # ce qui serait produit auj
 python3 scripts/watchtower.py weekly --no-push       # l'hebdo de la semaine, écrit sans commit ni push
 python3 scripts/watchtower.py monthly --date 2026-12-01 --providers claude
 ```
+
+Les brouillons (`--no-push`, y compris avec `--force`) et leurs données restent dans un dossier
+unique sous `runs/`. Les synthèses lisent les archives de `origin/main`, sans reprendre de brouillon,
+même pendant le même `due --no-push`. Utilisez `--force --no-push` pour simuler une édition existante.
+
+Avant publication, le script enregistre sous `runs/` les chemins et les SHA-256 des fichiers
+générés, avec une empreinte du manifeste dans les métadonnées locales du checkout. Conservez
+ces deux emplacements pour reprendre après une panne Git sans relancer les recherches.
+Les résidus non suivis sont mis de côté dans `runs/quarantine-*/`. Une divergence sur des fichiers
+suivis ou un commit sortant sans attestation valide exige une intervention manuelle.
 
 Prérequis : Python 3.11 ou plus récent (bibliothèque standard seulement), les CLI `codex` et
 `claude` authentifiées, `git` avec droit de push.

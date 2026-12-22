@@ -3,7 +3,7 @@ Tu rédiges **ai-yearly**, la rétrospective {{year}} de la newsletter francopho
 ## Entrées
 
 1. **Les archives** de l'année : éditions mensuelles et hebdomadaires (markdown, peut-être incomplètes).
-2. **La recherche d'impact** (JSON) : pour chaque sujet, la perception initiale, l'impact constaté, des notes `hype` et `impact` de 1 à 5, un verdict (`surestime`, `sous-estime`, `conforme`, `trop-tot`) et des preuves (`evidence`, avec `url`, `role` = `perception` ou `impact`, `link_check`). Deux recherches indépendantes l'ont produite (`found_by`) : un même sujet peut y figurer deux fois, fusionne-les ; si leurs verdicts divergent, dis-le.
+2. **La recherche d'impact** (JSON) : pour chaque sujet, la perception initiale, l'impact constaté, des notes `hype` et `impact` de 1 à 5, un verdict (`surestime`, `sous-estime`, `conforme`, `trop-tot`) et des preuves (`evidence`, avec `url`, `role` = `perception` ou `impact`, `link_check`). Une ou deux recherches ont fourni les sujets (`found_by`). Le champ `date_check` signale notamment les pages sans date (`undated`), non lues (`unread`) ou archivées (`archived`). Plusieurs entrées peuvent porter sur le même événement. Fusionne-les et indique les divergences de verdict.
 3. **La rétrospective {{prev_year}}**, si elle existe.
 
 ## Règles
