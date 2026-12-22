@@ -1,0 +1,271 @@
+"""Chronologie privée dérivée des publications Git. Aucun accès réseau ni rédaction."""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+if __package__:
+    from . import claims, event_memory as memory, source_archive, weekly
+else:
+    import claims, event_memory as memory, source_archive, weekly
+
+KINDS = ("weekly", "monthly", "yearly")
+EDITION = re.compile(r"(weekly|monthly|yearly)/(\d{4}-\d\d-\d\d)_ai-\1\.md")
+HASH = re.compile("[0-9a-f]{64}")
+
+
+def publications(git, commit: str, today: str):
+    """Figer les blobs ordinaires du même arbre, même si origin/main avance."""
+    folders = defaultdict(dict)
+    paths = []
+    for entry in git("ls-tree", "-r", "-z", commit, "--", *KINDS, "raw").split("\0"):
+        if not entry.startswith("100644 blob "):
+            continue
+        header, path = entry.split("\t", 1)
+        blob = header.split()[-1]
+        if match := EDITION.fullmatch(path):
+            kind, day = match.groups()
+            if day <= today:
+                paths.append((day, KINDS.index(kind), blob))
+        elif path.startswith("raw/") and path.count("/") == 3:
+            _, kind, day, name = path.split("/")
+            folders[kind, day][name] = blob
+
+    def read(blob):
+        return git("cat-file", "blob", blob)
+
+    registry = memory.Registry()
+    groups = {}
+    for day, rank, blob in sorted(paths):
+        kind = KINDS[rank]
+        meta, body = memory.read_front_matter(read(blob))
+        if (meta.get("type"), meta.get("published")) != (kind, day):
+            continue
+        start, end = meta["period_start"], meta["period_end"]
+        if not dt.date.fromisoformat(start) <= dt.date.fromisoformat(end) < dt.date.fromisoformat(day):
+            continue
+        files = folders[kind, day]
+        origin = f"{kind}/{day}"
+        if kind != "yearly":
+            research = {k: v for k, v in files.items() if memory.RESEARCH.fullmatch(k)}
+            for event in memory.replay(registry, kind, day, research, read):
+                eid = event["event_id"]
+                group = f"{eid}/{origin}"
+                groups[group] = event
+                for item in event["items"]:
+                    yield eid, day, kind, "lead", dict(
+                        group=group, status=event["status"], previous=event.get("previous"),
+                        item_id=item.get("id"), title=item["title"], date=item["date"],
+                        kind=item["kind"], providers=item["found_by"], conflicts=event["conflicts"],
+                        url_sha256=claims.digest(item["url"]), legacy="events.json" not in files)
+        topics = {}
+        if kind == "yearly" and "impact.validated.json" in files:
+            for i, topic in enumerate(json.loads(read(files["impact.validated.json"]))["kept"], 1):
+                group = f"I{i}"
+                if topic.get("group", group) != group:
+                    continue
+                topics[group] = topic
+                yield f"{origin}/{group}", day, kind, "lead", dict(
+                    group=group, title=topic["topic"], providers=[topic["found_by"]], legacy="group" not in topic)
+        if "claims.json" not in files:
+            continue
+        audit = json.loads(read(files["claims.json"]))
+        if audit["version"] != 1:
+            raise ValueError("audit incompatible")
+        lines = published_lines(body)
+        ids = Counter(d["id"] for d in audit["decisions"] + audit.get("rejected", []))
+        positions = Counter(d.get("position") for d in audit["decisions"])
+        for d in sorted(audit["decisions"], key=lambda d: d.get("position") or sys.maxsize):
+            group = d["group"]
+            event = groups.get(group)
+            topic = topics.get(group)
+            eid = event["event_id"] if event else f"{origin}/{group}" if topic else None
+            detail = {k: d[k] for k in ("id", "kind", "group", "verdict", "text_sha256", "refs")}
+            if not d.get("published_section"):
+                yield eid, day, kind, "rejected", detail
+                continue
+            position = d.get("position")
+            confirmed = None
+            if (eid and ids[d["id"]] == positions[position] == 1
+                    and type(position) is int and 1 <= position <= len(lines)):
+                confirmed = publication(d, lines[position - 1], audit.get("sources", {}), kind,
+                                        start, end, event, topic, origin)
+            if confirmed:
+                yield eid, day, kind, "published", {**detail, **confirmed}
+            else:
+                yield eid, day, kind, "unconfirmed", detail
+        for rejected in audit.get("rejected", []):
+            yield None, day, kind, "rejected", dict(id=rejected["id"], reason=rejected["reason"])
+
+
+def published_lines(body: str) -> list:
+    """Le texte des bilans n'est conservé que dans le rendu, jamais déduit des pistes."""
+    section = None
+    lines = []
+    for line in body.splitlines():
+        if line == "---" or line.startswith("## Méthode"):
+            break
+        if line.startswith("## "):
+            section = line[3:]
+        if section and line.lstrip().startswith("- **"):
+            lines.append((section, line.lstrip()))
+    return lines
+
+
+def fingerprint(value) -> bool:
+    return isinstance(value, str) and bool(HASH.fullmatch(value)) and value != claims.digest("")
+
+
+def publication(d, rendered, sources, kind, start, end, event, topic, origin):
+    """Exiger la même phrase, les mêmes preuves et le même rendu que dans Git."""
+    section, line = rendered
+    if (section != d["published_section"] or section not in claims.SECTIONS[kind]
+            or d["verdict"] != "appuyé" or not d["refs"] or d["kind"] not in claims.KINDS):
+        return None
+    text = line.partition("** : ")[2].partition(" ([")[0]
+    if claims.digest(text) != d["text_sha256"]:
+        return None
+    if event:
+        status = event["status"]
+        if status not in ("new", "update"):
+            return None
+        if kind == "weekly":
+            mention = dict(id=d["id"], text=text, section=section)
+            if d["group"] != f'{event["event_id"]}/{origin}' or mention not in event.get("coverage", []):
+                return None
+        items = [i for i in event["items"] if start <= i["date"] <= end]
+        kinds = {v["kind"] for i in items for v in [i, *i["observations"]]}
+        role = "rumeur" if "rumeur" in kinds else "annonce" if "annonce" in kinds else "source"
+        urls = {claims.digest(u): u for i in items for u in [i["url"], *i["other_urls"]]}
+    else:
+        status, role = "impact", d["kind"]
+        if role not in ("perception", "impact") or not topic.get("group"):
+            return None
+        urls = {claims.digest(e["url"]): e["url"] for e in topic["evidence"]
+                if start <= e["date"] <= end and e["role"] == role}
+    pool, proofs = {}, []
+    for ref in d["refs"]:
+        source = sources.get(ref, {})
+        url = urls.get(source.get("url_sha256"))
+        passage = d.get("passages_sha256", {}).get(ref, "")
+        attribution = d.get("roles", {}).get(ref)
+        if (not url or source.get("state") != "lisible" or source.get("group") != d["group"]
+                or source.get("origin") != status or source.get("role") != role
+                or not fingerprint(source.get("excerpt_sha256")) or not fingerprint(passage)
+                or attribution not in ("primaire", "indépendante", "reprise")):
+            return None
+        date = source.get("date") or ""
+        try:
+            valid_date = dt.date.fromisoformat(date).isoformat() == date
+        except ValueError:
+            return None
+        if not valid_date or not start <= date <= end:
+            return None
+        info = claims.page_info(url, role, None, start, end)
+        if info["state"] != "à_lire":
+            return None
+        pool[ref] = dict(source, url=url, host=info["host"])
+        proofs.append(dict(ref=ref, url=url, date=date, role=role, attribution=attribution,
+                           passage_sha256=passage, url_sha256=source["url_sha256"],
+                           excerpt_sha256=source["excerpt_sha256"]))
+    try:
+        claim = claims.parse_claim(dict(group=d["group"], section=section, text=text,
+                                        kind=d["kind"], refs=d["refs"]), kind, pool, re.compile("(?!)"), None)
+    except ValueError:
+        return None
+    if claims.render_line(claim, pool) != line:
+        return None
+    if d.get("sensitive") or d["kind"] == "impact":
+        if not any(pool[a]["host"] != pool[b]["host"] and pool[a]["excerpt_sha256"] != pool[b]["excerpt_sha256"]
+                   for a in pool if d["roles"][a] == "primaire"
+                   for b in pool if d["roles"][b] == "indépendante"):
+            return None
+    result = dict(text=text, section=section, position=d["position"], status=status, proofs=proofs)
+    if kind == "weekly" and section == weekly.WATCH and d["kind"] == "annonce":
+        pending = weekly.context(event, [event], end)["pending"].get(memory.article(proofs[0]["url"]))
+        if pending and event.get("watch") == pending and proofs[0]["attribution"] == "primaire":
+            result["watch"] = pending
+    return result
+
+
+def version(db, origin, cutoff, proof):
+    """Une lecture compatible, sans conserver de lien périmé après la purge."""
+    for row in db.execute("""
+        SELECT o.id, o.day, o.url, v.excerpt FROM observations o JOIN versions v USING(excerpt_sha256)
+        WHERE o.url_sha256=? AND o.origin=? AND o.day<=? AND o.page_date=?
+          AND o.excerpt_sha256=? AND o.state='lisible' AND o.verdict='ok'
+        ORDER BY o.day DESC, o.id DESC
+    """, (proof["url_sha256"], origin, cutoff, proof["date"], proof["excerpt_sha256"])):
+        if row["url"] == proof["url"] and claims.digest(row["excerpt"]) == proof["excerpt_sha256"]:
+            return dict(observation_id=row["id"], day=row["day"])
+    return None
+
+
+def refresh(runs: Path, git, today: dt.date, *, query=None):
+    """Remplacement atomique. Aucune valeur issue de SQLite dans les entrées Git."""
+    commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
+    rows = [(eid, day, kind, category, json.dumps(payload, sort_keys=True))
+            for eid, day, kind, category, payload in publications(git, commit, today.isoformat())
+            if not claims.contains_private(payload)]
+    with source_archive._database(runs, write=True) as db:
+        if commit != git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}"):
+            raise ValueError("origine modifiée")
+        db.execute("DELETE FROM entries")
+        db.executemany("INSERT INTO entries VALUES (?,?,?,?,?)", rows)
+        if query:
+            return query(db, commit)
+
+
+def today_paris() -> dt.date:
+    return dt.datetime.now(ZoneInfo("Europe/Paris")).date()
+
+
+def timeline(runs: Path, git, event_id: str | None = None, *, through: dt.date | None = None) -> list[dict]:
+    """Resynchroniser puis consulter une ou toutes les chronologies, à date incluse."""
+    today = today_paris()
+    cutoff = min(through or today, today).isoformat()
+
+    def select(db, commit):
+        result = []
+        sql = "SELECT * FROM entries WHERE published<=?"
+        args = [cutoff]
+        if event_id is not None:
+            sql += " AND event_id=?"
+            args.append(event_id)
+        for row in db.execute(sql + " ORDER BY published, rowid", args):
+            day, kind = row["published"], row["edition"]
+            detail = json.loads(row["payload"])
+            for proof in detail.get("proofs", []):
+                proof["version"] = version(db, f"{kind}/{day}", cutoff, proof)
+            result.append(dict(event_id=row["event_id"], published=day, edition=kind, commit=commit,
+                               path=f"{kind}/{day}_ai-{kind}.md", raw=f"raw/{kind}/{day}/",
+                               category=row["category"], **detail))
+        return result
+
+    return refresh(runs, git, today, query=select)
+
+
+def main(wt) -> int:
+    parser = argparse.ArgumentParser(description="Chronologie des publications de l’origine Git locale.")
+    parser.add_argument("event_id", nargs="?", help="E-… ou yearly/AAAA-MM-JJ/I…")
+    parser.add_argument("--through", type=dt.date.fromisoformat, help="dernière parution incluse")
+    args = parser.parse_args()
+    try:
+        wt.ensure_runs()
+        for row in timeline(wt.RUNS, wt.git, args.event_id, through=args.through):
+            print(json.dumps(row, ensure_ascii=False))
+    except Exception as exc:
+        print(f"Mémoire inaccessible ({type(exc).__name__}).", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    import watchtower
+    sys.exit(main(watchtower))
