@@ -84,6 +84,8 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    E renvoient à une occurrence de `events.json` ou du registre reconstruit, I au rang du sujet
    dans `impact.validated.json` (à partir de 1). Chaque sujet annuel conserve ce même identifiant
    dans `group`, même si ses preuves dépassent la limite du catalogue.
+   La méthode et le champ `excluded` comptent par motif les liens refusés avant dédoublonnage
+   et les références des groupes écartés pour dépassement des plafonds, sans publier leurs URL.
    Le mensuel et la rétrospective ne retiennent que la première proposition étayée de chaque
    phrase, toutes rubriques confondues. L’audit garde tous les verdicts. Seules les phrases
    retenues ont une `published_section` non nulle et une `position` dans l’ordre de lecture.
@@ -135,9 +137,15 @@ Faute d'alternative publique vérifiable, le relevé et son alerte sont maintenu
   minutes, par connexion directe à une IPv4 publique vérifiée, sans redirection. Il lit les premiers
   600 000 octets HTML. Les PDF, contenus dynamiques, liens complexes et sites bloquant les robots
   peuvent être perdus. Les dates proviennent des métadonnées et peuvent être erronées.
-- La sélection conserve jusqu'à 160 références, d'abord la recherche d'impact
-  (120 au plus en présence d'archives) puis les événements
-  classés par importance. La rédaction reçoit jusqu'à 1 200 caractères par page et propose au plus
+- Avant de compter les références, le script écarte les liens X, les rumeurs, les adresses
+  refusées et les pages déjà lues qui échouent aux contrôles. Il retient jusqu'à 160 références,
+  d'abord les sujets d'impact (120 références au plus en présence d'archives), puis les événements
+  classés par importance dans la période. À importance égale, il alterne les jours pour l'hebdo,
+  les semaines pour le mensuel et les mois pour la rétrospective, selon la date des faits.
+  Les preuves admissibles d'un sujet ou d'une occurrence entrent ensemble. Si elles dépassent
+  les places restantes ou les 60 pages vérifiables en un appel, le script passe au groupe suivant.
+  La relecture des archives peut encore écarter des pages après cette sélection.
+  La rédaction reçoit jusqu'à 1 200 caractères par page et propose au plus
   32 phrases. Le contrôle coûte en général un à quatre appels supplémentaires (huit au maximum),
   de huit phrases au plus,
   sur 60 extraits maximum par appel, chacun limité à 3 000 caractères. Le budget du passage
@@ -196,6 +204,7 @@ Les reprises après panne et les brouillons suivent les mêmes règles que les a
   et aux recherches complémentaires. Les bilans ne créent pas de nouvelles occurrences des
   sujets déjà couverts. La recherche d’impact reçoit au plus
   240 lignes de cette chronologie, en priorité les nouveautés et suites importantes.
+  À priorité égale, la sélection alterne les mois avant de remettre ces lignes dans l'ordre des dates.
 
 Le rapprochement reste heuristique. Des paraphrases sans lien commun peuvent rester séparées,
 une page réutilisée peut rapprocher deux annonces distinctes et un changement sur une page

@@ -35,8 +35,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections import Counter
 import urllib.parse
+from collections import Counter
+from itertools import islice
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -435,13 +436,16 @@ def structured(prompt: str, workdir: Path, label: str, schema: str) -> dict:
 
 
 def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict]) -> tuple[str, str]:
-    rows = claims.candidates(ed, events, topics)
+    excluded = Counter()
+    rows = claims.candidates(ed, events, topics, excluded)
     missing = {r["url"] for r in rows} - ed.pages.keys()
     if missing:
         ed.pages.update(check_urls(missing))
     pool = claims.catalogue(rows, ed.pages, ed.start.isoformat(), ed.end.isoformat())
     states = Counter(p["state"] for p in pool.values())
-    stats = ", ".join(f"{key} ({n})" for key, n in sorted(states.items()))
+    stats = ", ".join(f"{key} ({n})" for key, n in sorted(states.items())) or "aucune"
+    if excluded:
+        stats += ". Écartées avant le catalogue : " + ", ".join(f"{k} ({n})" for k, n in sorted(excluded.items()))
     log(f"références examinées : {stats}")
     usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
     if len({p["group"] for p in usable.values()}) < 5:
@@ -481,7 +485,8 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         try:
             body, summary = claims.render_verified(ed.kind, draft, audit, pool)
         finally:
-            ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool), "decisions": audit})
+            ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool),
+                                        "excluded": dict(sorted(excluded.items())), "decisions": audit})
         if ed.kind == "weekly":
             selected = [dict(c, section=d["published_section"]) for c, d in zip(draft, audit)
                         if d["published_section"]]
@@ -1354,15 +1359,18 @@ def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
     return sorted(found.values(), key=lambda t: (t["date"], t["url"]))
 
 
+def impact_timeline(rows: list[dict]) -> list[dict]:
+    """Borner le contexte de la rétrospective, sans tronquer le registre publié."""
+    selected = islice(claims.balanced(rows, "yearly"), 240)
+    return sorted(selected, key=lambda r: (r["date"], r["event_id"], r["url"]))
+
+
 def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
     registry = rebuild(ed)
     report = registry.record(ed.kind, ed.published.isoformat(), [], [])
     report["timeline"] = registry.timeline(ed.start, ed.end)
     ed.save_raw("events.json", report)
-    # Borner le contexte de la rétrospective, sans tronquer le registre publié.
-    selected = sorted(report["timeline"], key=lambda r: (r["status"] == "repeat",
-                      -r["importance"], r["date"]))[:240]
-    timeline = json.dumps(sorted(selected, key=lambda r: r["date"]), ensure_ascii=False)
+    timeline = json.dumps(impact_timeline(report["timeline"]), ensure_ascii=False)
     monthlies = editions_overlapping("monthly", ed.start, ed.end)
     monthly_periods = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in monthlies]
     # Un hebdo n'est repris que s'il couvre des jours de l'année qu'aucun mensuel ne couvre.

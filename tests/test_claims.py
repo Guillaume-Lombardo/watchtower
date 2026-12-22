@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -23,6 +24,14 @@ def source(group="G", url=URL, role="source"):
 
 def page(text=TEXT):
     return dict(excerpt=text, verdict="ok", page_date=DAY)
+
+
+def event(index, day=DAY, size=1, importance=3):
+    urls = [f"{URL}/{index}/{j}" for j in range(size)]
+    item = dict(date=day, kind="fait", title="Étude", url=urls[0], other_urls=urls[1:],
+                observations=[], importance=importance)
+    return dict(items=[item], event_id=f"E-{index:03}", edition="weekly", published=day,
+                conflicts={}, status="new")
 
 
 class ClaimsTests(unittest.TestCase):
@@ -49,10 +58,70 @@ class ClaimsTests(unittest.TestCase):
         second = dict(item, url=URL + "/details", other_urls=[URL + "#suite"], observations=[{"kind": "rumeur"}])
         event = dict(items=[item, second], event_id="E-test", edition="weekly", published="2026-12-21",
                      conflicts={}, status="new")
-        rows = claims.candidates(ed, [event], [])
-        self.assertEqual([r["role"] for r in rows], ["rumeur", "rumeur"])
+        self.assertEqual(claims.candidates(ed, [event], []), [])
         second["observations"][0]["kind"] = "annonce"
         self.assertEqual([r["role"] for r in claims.candidates(ed, [event], [])], ["annonce", "annonce"])
+
+    def test_exclude_before_deduplication_and_cap(self):
+        ed = wt.Edition("monthly", dt.date(2027, 1, 1))
+        first = event(1, importance=5)
+        first["items"][0].update(url=URL + "?utm_source=test", other_urls=[
+            "https://mobile.twitter.com/test", "https://x.com/test", "https://t.co/test",
+            URL + "/empty", URL + "/undated", URL + "/old", URL + "/dead", URL, URL + "#suite"])
+        ed.pages = {URL + "/empty": page(""), URL + "/undated": dict(page(), page_date=None),
+                    URL + "/old": dict(page(), page_date="2026-11-30"),
+                    URL + "/dead": dict(page(), verdict="unverifiable")}
+        excluded = Counter()
+        with mock.patch.object(claims, "MAX_PAGES", 2):
+            rows = claims.candidates(ed, [first, event(2)], [], excluded)
+        self.assertEqual(excluded, {"signal_X": 3, "adresse_refusée": 1, "vide": 1, "sans_date": 1,
+                                    "hors_période": 1, "indisponible": 1})
+        self.assertEqual([r["url"] for r in rows], [URL, URL + "/2/0"])
+        pool = claims.catalogue(rows, {URL: page()}, DAY, DAY)
+        self.assertEqual([r["state"] for r in pool.values()], ["lisible", "indisponible"])
+
+    def test_skip_whole_groups_and_fill_remaining_places(self):
+        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+
+        def topic(rank, size):
+            return dict(group=f"I{rank}", topic="Sujet", evidence=[
+                dict(role="impact", date=DAY, url=f"{URL}/impact/{rank}/{j}") for j in range(size)])
+
+        topics = [topic(i, 7) for i in range(1, 18)] + [topic(18, 2), topic(19, 1)]
+        topics[-1]["evidence"].insert(0, dict(role="perception", date=DAY, url="https://x.com/test"))
+        events = [event(0, size=61), *[event(i, size=2) for i in range(1, 20)],
+                  event(20, size=3), event(21, size=2)]
+        excluded = Counter()
+        rows = claims.candidates(ed, events, topics, excluded)
+        self.assertEqual(excluded, {"signal_X": 1, "hors_plafond": 66})
+        self.assertEqual(len(rows), 160)
+        self.assertEqual([r["group"] for r in rows[:120]], [f"I{i}" for i in range(1, 18) for _ in range(7)] + ["I19"])
+        self.assertEqual(rows[119]["role"], "impact")
+        self.assertEqual([r["group"].split("/")[0] for r in rows[120:]],
+                         [e["event_id"] for e in events[1:20] + events[-1:] for _ in range(2)])
+        self.assertEqual(len(claims.candidates(ed, [], topics)), 122)
+
+    def test_rotate_periods_only_between_equal_priorities(self):
+        for kind, published, late in (("monthly", dt.date(2027, 1, 1), DAY),
+                                      ("yearly", dt.date(2026, 12, 20), "2026-01-02")):
+            ed = wt.Edition(kind, published)
+            events = [event(i, "2026-12-01") for i in range(5)] + [event(5, late), event(6, late, importance=4)]
+            events[3]["items"].append(event(7, "2025-12-01", importance=5)["items"][0])
+            with self.subTest(kind=kind), mock.patch.object(claims, "MAX_PAGES", 3):
+                rows = claims.candidates(ed, events, [])
+                self.assertEqual(rows, claims.candidates(ed, events[::-1], []))
+                self.assertEqual(rows[0]["url"], URL + "/6/0")
+                self.assertEqual({r["url"] for r in rows[1:]}, {URL + "/0/0", URL + "/5/0"})
+
+    def test_impact_timeline_rotates_months_before_chronological_rendering(self):
+        rows = [dict(event_id=str(i), published=DAY, date=day, status="new", url=URL, importance=3)
+                for day in ("2026-01-02", DAY) for i in range(240)]
+        rows.extend([dict(rows[0], status="repeat", importance=5), dict(rows[0], date="2026-06-02", importance=4)])
+        selected = wt.impact_timeline(rows)
+        self.assertEqual(selected, wt.impact_timeline(rows[::-1]))
+        self.assertEqual(len(rows), 482)
+        self.assertEqual([r["date"] for r in selected], ["2026-01-02"] * 120 + ["2026-06-02"] + [DAY] * 119)
+        self.assertFalse(any(r["status"] == "repeat" for r in selected))
 
     def test_impact_canonical_date_and_duplicate_url(self):
         ed = wt.Edition("yearly", dt.date(2026, 12, 20))
