@@ -49,7 +49,10 @@ def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
     """Pas de lien tiré du Markdown. Chaque référence appartient à une occurrence ou un sujet d'impact."""
     rows = []
     start, end = ed.start.isoformat(), ed.end.isoformat()
-    for i, topic in enumerate(topics, 1):
+    # Les recherches finissent dans un ordre variable. Départager les homonymes
+    # par fournisseur avant d'attribuer les groupes et de plafonner les preuves.
+    ordered = sorted(topics, key=lambda t: (t["topic"], t.get("found_by", "")))
+    for i, topic in enumerate(ordered, 1):
         seen = set()
         for evidence in topic["evidence"]:
             key = (evidence["role"], memory.article(evidence["url"]))
@@ -119,7 +122,11 @@ def numbers(text: str) -> set[str]:
     # Garder les milliers ensemble, y compris les espaces insécables et la notation anglaise.
     text = re.sub(r"(?<![\d.,])([1-9]\d{0,2}(?:[ ,\u00a0\u202f]\d{3})+)(?!\d)",
                   lambda m: re.sub(r"\D", "", m[0]), text)
-    return set(re.findall(r"\d+(?:\.\d+)*%?", re.sub(r"\s+%", "%", text.replace(",", "."))))
+    text = re.sub(r"\s+%", "%", text.replace(",", "."))
+    # Distinguer « 10-20 » et « 10 - 20 » d'un signe accolé comme dans « T2 -1 % ».
+    text = re.sub(r"(?<=[\d%])(?:-|\s+-\s+)(?=\d)", " ", text)
+    return {("-" if minus else "") + value
+            for minus, value in re.findall(r"(?:((?<!\w)-|−)\s*)?(\d+(?:\.\d+)*%?)", text)}
 
 
 def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern) -> list[dict]:
