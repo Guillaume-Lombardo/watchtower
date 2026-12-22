@@ -32,6 +32,15 @@ PRIVATE = re.compile(
     r"|\b(?:(?:gh[pousr]_|github_pat_|sk-)\w{16,}|(?:sk-(?:proj|ant)-|glpat-)[\w-]{16,})", re.I)
 
 
+def contains_private(data) -> bool:
+    """Contrôler les clés et valeurs avant l'échappement JSON des retours à la ligne."""
+    if isinstance(data, dict):
+        return any(PRIVATE.search(f'"{key}":') or contains_private(value) for key, value in data.items())
+    if isinstance(data, (list, tuple)):
+        return any(contains_private(value) for value in data)
+    return isinstance(data, str) and bool(PRIVATE.search(data))
+
+
 def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 

@@ -83,6 +83,18 @@ class ClaimsTests(unittest.TestCase):
                      "Dockerfile: stage", "standard-bearer of", "https://site.example/users/sk-hynix-new-chip"):
             self.assertFalse(claims.PRIVATE.search(text), text)
 
+    def test_multiline_raw_values_are_checked_before_serialization(self):
+        with tempfile.TemporaryDirectory() as work:
+            ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
+            for value in ("glpat-" + "z" * 24, "sk-ant-oat01-" + "z" * 24, "/home/test/fichier", "Bearer exemple-fictif"):
+                for sep in ("\n", "\t"):
+                    with self.assertRaises(wt.PipelineError):
+                        ed.save_raw("sample.json", {"items": [{"notes": "ligne" + sep + value}]})
+            self.assertFalse(ed.raw_dir.exists())
+            valid = {"notes": "une ligne\nune autre\tavec tabulation"}
+            ed.save_raw("sample.json", valid)
+            self.assertEqual(json.loads((ed.raw_dir / "sample.json").read_text()), valid)
+
     def test_batch_keeps_groups_intact(self):
         pages = {i: {"group": i // 8} for i in range(64)}
         draft = [{"group": i} for i in range(8)]

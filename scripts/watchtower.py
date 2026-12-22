@@ -208,10 +208,9 @@ class Edition:
         self.files[path.relative_to(self.root).as_posix()] = hashlib.sha256(text.encode()).hexdigest()
 
     def save_raw(self, name: str, data) -> None:
-        text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-        if claims.PRIVATE.search(text):
+        if claims.contains_private(data):
             raise PipelineError(f"{name} : données potentiellement privées, publication bloquée")
-        self.write(self.raw_dir / name, text)
+        self.write(self.raw_dir / name, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
     def __repr__(self) -> str:
         return f"{self.name} {self.published} ({self.start} → {self.end})"
@@ -458,9 +457,10 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         for row in data["claims"]:
             row["text"] = normalize_typography(row["text"]).replace("\u00a0", " ").replace("\u202f", " ")
         draft = claims.parse_draft(data, ed.kind, pool, EMOJI)
-        for index, batch in enumerate(claims.batches(draft, usable), 1):
-            if index > 8:
-                raise PipelineError("trop de lots de vérification")
+        batches = list(claims.batches(draft, usable))
+        if len(batches) > 8:
+            raise PipelineError("trop de lots de vérification")
+        for index, batch in enumerate(batches, 1):
             groups = {c["group"] for c in batch}
             # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
             pages = {ref: {k: p[k] for k in ("group", "date", "url", "excerpt")}
