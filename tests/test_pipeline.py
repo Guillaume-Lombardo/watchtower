@@ -27,7 +27,7 @@ def trend_url(day, n):
     return f"https://x.com/i/trending/{((ms - wt.X_EPOCH_MS) << 22) + n}"
 
 
-def fake_pages(urls):
+def fake_pages(urls, *, budget=None):
     pages = {}
     for url in sorted(urls):  # Même ordre que read_batch pour les identifiants des observations.
         day = wt.re.search(r"\d{4}-\d{2}-\d{2}", url)
@@ -42,7 +42,7 @@ def fake_pages(urls):
 
 
 def fake_runner(provider):
-    def run(prompt, workdir, label, schema, search):
+    def run(prompt, workdir, label, schema, search, *, timeout=None):
         start = None
         if search:
             period = wt.re.search(r"\((\d{4}-\d{2}-\d{2}) →", prompt)
@@ -102,7 +102,7 @@ class PipelineCase(unittest.TestCase):
             mock.patch.object(wt, "RUNS", self.root / "runs"),
             mock.patch.dict(wt.RUNNERS, {"codex": fake_runner("codex"), "claude": fake_runner("claude")}),
             mock.patch.object(wt, "check_urls", fake_pages),
-            mock.patch.object(wt, "provider_levels", lambda: {}),
+            mock.patch.object(wt, "provider_levels", lambda budget: {}),
             mock.patch.object(wt.routing, "which", side_effect=lambda name: name),
             mock.patch.object(wt, "git", lambda *a, **k: ""),
             mock.patch.object(wt, "archive_paths", lambda pattern: sorted(self.root.glob(pattern))),
@@ -207,14 +207,14 @@ class PipelineTests(PipelineCase):
         update = "Projet Atlas ouvre ses inscriptions aux écoles."
         prompts = []
 
-        def pages(urls):
+        def pages(urls, *, budget=None):
             result = fake_pages(urls)
             for url, page in result.items():
                 if url.endswith("/atlas"):
                     page["excerpt"] = promise if mode == "annonce" else update
             return result
 
-        def run(prompt, workdir, label, schema, search):
+        def run(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(runner(prompt, workdir, label, schema, search))
             if label == "research":
                 if eid:
@@ -297,7 +297,7 @@ class PipelineTests(PipelineCase):
     def test_reports_publish_identical_claim_only_once(self):
         runner = fake_runner("claude")
 
-        def duplicate(prompt, workdir, label, schema, search):
+        def duplicate(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(runner(prompt, workdir, label, schema, search))
             if label == "synthesis":
                 data["claims"][-1] = data["claims"][0]
@@ -339,7 +339,7 @@ class PipelineTests(PipelineCase):
                 self.assertIn("Flux RSS", path.read_text())
 
     def test_no_free_markdown_even_with_five_identical_links(self):
-        def bad(prompt, workdir, label, schema, search):
+        def bad(prompt, workdir, label, schema, search, *, timeout=None):
             if search:
                 return fake_runner("claude")(prompt, workdir, label, schema, search)
             return "Sans source. " + "[A](https://news.example/2026-11-16/claude1) " * 5
@@ -347,7 +347,7 @@ class PipelineTests(PipelineCase):
             self.produce("weekly", D(2026, 11, 23))
 
     def test_missing_verifier_blocks_publication(self):
-        def outage(prompt, workdir, label, schema, search):
+        def outage(prompt, workdir, label, schema, search, *, timeout=None):
             if label.startswith("verification"):
                 raise wt.PipelineError("panne")
             return fake_runner("claude")(prompt, workdir, label, schema, search)
@@ -377,12 +377,12 @@ class PipelineTests(PipelineCase):
         trends = [{"url": trend_url(day, i)} for i in range(64)]
         runner = fake_runner("codex")
 
-        def run(prompt, workdir, label, schema, search):
+        def run(prompt, workdir, label, schema, search, *, timeout=None):
             if label.endswith(".trends"):
                 return json.dumps({"trends": trends})
             return runner(prompt, workdir, label, schema, search)
 
-        def checks(urls):
+        def checks(urls, *, budget=None):
             return {u: {**v, "x_trend": {"title": "", "description": ""}} for u, v in fake_pages(urls).items()}
 
         with mock.patch.dict(wt.RUNNERS, dict.fromkeys(wt.PROVIDERS, run)), \
@@ -399,7 +399,7 @@ class PipelineTests(PipelineCase):
     def test_failed_or_empty_scan_does_not_block_research(self):
         for mode, warning in (("failed", "échec du relevé"), ("empty", "aucune proposition"),
                               ("partial", "claude sans réponse"), ("threshold", "1/2 pages")):
-            def run(prompt, workdir, label, schema, search):
+            def run(prompt, workdir, label, schema, search, *, timeout=None):
                 if label.endswith(".trends"):
                     if mode == "failed":
                         raise wt.PipelineError("panne")
@@ -407,14 +407,14 @@ class PipelineTests(PipelineCase):
                         return '{"trends":[]}'
                 return fake_runner("codex")(prompt, workdir, label, schema, search)
 
-            def claude(*args):
+            def claude(*args, timeout=None):
                 if mode == "partial" and args[-1]:
                     raise wt.PipelineError("panne")
                 return run(*args)
 
             original = wt.check_urls
 
-            def checks(urls):
+            def checks(urls, *, budget=None):
                 values = original(urls)
                 if mode == "threshold" and len(urls) == 2:
                     values[sorted(urls)[0]]["verdict"] = "unverifiable"

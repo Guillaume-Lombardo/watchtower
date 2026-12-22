@@ -17,7 +17,7 @@ class ResumeTests(test_publish.PublishCase):
         self.enterContext(mock.patch.object(wt, "log"))
         self.enterContext(mock.patch.dict(wt.RUNNERS, {"claude": self.run_provider}))
 
-    def run_provider(self, prompt, workdir, label, schema, search):
+    def run_provider(self, prompt, workdir, label, schema, search, *, timeout=None):
         self.calls[label] += 1
         if label == self.fail_label:
             raise wt.PipelineError("panne")
@@ -166,7 +166,7 @@ class ResumeTests(test_publish.PublishCase):
 
     def test_network_outage_during_retry_keeps_validated_calls(self):
         self.interrupt("verification-2")
-        with mock.patch.object(wt, "check_urls", lambda urls: {
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {
                 u: dict(url=u, status=None, verdict="unverifiable", page_date=None) for u in urls}):
             with self.assertRaisesRegex(wt.PipelineError, "cinq groupes"):
                 self.build()
@@ -178,7 +178,7 @@ class ResumeTests(test_publish.PublishCase):
         ed = wt.Edition("yearly", dt.date(2026, 12, 20))
         self.interrupt("synthesis", ed=ed)
 
-        def removed(urls):
+        def removed(urls, *, budget=None):
             return {u: dict(page, verdict="dead", status=404) if "claude0" not in u else page
                     for u, page in fake_pages(urls).items()}
 
@@ -208,7 +208,7 @@ class ResumeTests(test_publish.PublishCase):
     def test_changed_page_invalidates_draft_and_affected_verification(self):
         self.interrupt("verification-2")
 
-        def changed(urls):
+        def changed(urls, *, budget=None):
             pages = fake_pages(urls)
             for page in pages.values():
                 page["excerpt"] = page["excerpt"].replace("publie", "diffuse")

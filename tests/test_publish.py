@@ -39,7 +39,7 @@ class PublishCase(unittest.TestCase):
         self.research_calls = 0
         runner = fake_runner("codex")
 
-        def counting(prompt, workdir, label, schema, search):
+        def counting(prompt, workdir, label, schema, search, *, timeout=None):
             self.research_calls += bool(search)
             return runner(prompt, workdir, label, schema, search)
 
@@ -51,9 +51,8 @@ class PublishCase(unittest.TestCase):
             mock.patch.object(wt, "RUNS", self.root / "runs"),
             mock.patch.dict(wt.RUNNERS, {"codex": counting, "claude": counting}),
             mock.patch.object(wt, "check_urls", fake_pages),
-            mock.patch.object(wt, "provider_levels", lambda: {}),
+            mock.patch.object(wt, "provider_levels", lambda budget: {}),
             mock.patch.object(wt.routing, "which", side_effect=lambda name: name),
-            mock.patch.object(wt, "_deadline", None),
         ]
         for p in patches:
             p.start()
@@ -69,6 +68,46 @@ class PublishCase(unittest.TestCase):
 
 
 class PublishTests(PublishCase):
+    def test_scheduled_budget_reaches_both_researchers_and_all_steps(self):
+        clock = mock.Mock(return_value=0.0)
+
+        def pull():
+            clock.return_value = 5850.0  # 150 secondes pour le reste du passage.
+
+        runners = {name: mock.Mock(wraps=fake_runner(name)) for name in wt.PROVIDERS}
+        with mock.patch.object(wt, "pull_rebase", pull), mock.patch.dict(wt.RUNNERS, runners), \
+                mock.patch.object(wt, "check_urls", wraps=fake_pages) as read, \
+                mock.patch.object(wt, "provider_levels", return_value={}) as levels:
+            self.assertEqual(wt.main(self.due, clock=clock), 0)
+        self.assertCountEqual([(name, call.args[2], call.kwargs["timeout"]) for name, runner in runners.items()
+                               for call in runner.call_args_list],
+                              [("codex", "research.trends", 150), ("claude", "research.trends", 150),
+                               ("codex", "research", 150), ("claude", "research", 150),
+                               ("claude", "synthesis", 150), ("claude", "verification-1", 150)])
+        budget = levels.call_args_list[0].args[0]
+        self.assertTrue(all(call.args[0] is budget for call in levels.call_args_list))
+        self.assertGreaterEqual(read.call_count, 2)
+        self.assertTrue(all(call.kwargs["budget"] is budget for call in read.call_args_list))
+
+    def test_expired_pass_does_not_limit_later_invocations(self):
+        clock = mock.Mock(return_value=0.0)
+
+        def pull():
+            clock.return_value = 6001.0
+
+        with mock.patch.object(wt, "pull_rebase", pull):
+            self.assertEqual(wt.main(self.due, clock=clock), 1)
+        self.assertEqual(self.research_calls, 0)
+        self.assertFalse(self.on_origin(self.rel))
+        for args in (self.due + ["--no-push"], ["weekly", "--date", "2026-11-23", "--no-push"]):
+            runner = mock.Mock(wraps=fake_runner("claude"))
+            with self.subTest(args=args), mock.patch.dict(wt.RUNNERS, {"claude": runner}):
+                self.assertEqual(wt.main(args, clock=clock), 0)
+                self.assertEqual([call.kwargs["timeout"] for call in runner.call_args_list],
+                                 [900, 3600, 1800, 1800])
+        self.assertEqual(wt.main(self.due, clock=clock), 0)
+        self.assertTrue(self.on_origin(self.rel))
+
     def test_ordinary_days_feed_weekly_even_during_an_outage(self):
         feeds = {"OpenAI": ("https://openai.com/news/rss.xml", "https://openai.com/index/")}
         row = dict(url="https://openai.com/index/new", date="2026-11-17", title="Piste du mardi")

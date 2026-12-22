@@ -20,7 +20,7 @@ def weekly(day, name="validated"):
 
 
 def validate(results, start="2026-12-07", end="2026-12-13"):
-    with mock.patch.object(wt, "check_urls", lambda urls: {
+    with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {
             u: {"verdict": "ok", "page_date": None} for u in urls}):
         return wt.validate_items(results, D(start), D(end))[0]
 

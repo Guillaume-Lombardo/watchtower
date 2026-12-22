@@ -98,7 +98,7 @@ class EvaluationTests(unittest.TestCase):
     def test_semantic_uses_production_runner_blind_to_labels(self):
         inputs = []
 
-        def runner(prompt, directory, label, schema, search):
+        def runner(prompt, directory, label, schema, search, *, timeout=None):
             self.assertFalse(search)
             self.assertEqual(schema, ev.wt.SCHEMAS / "verification.schema.json")
             data = json.loads(prompt.split("\nDonnées\n")[1])

@@ -113,7 +113,7 @@ class FeedTests(unittest.TestCase):
             self.assertEqual(cache["items"], snap.items["GitHub"])
 
     def test_pull_failure_still_refreshes_and_reports_feed_errors(self):
-        with mock.patch.object(wt, "RUNS", self.directory), mock.patch.object(wt, "_deadline", None), \
+        with mock.patch.object(wt, "RUNS", self.directory), \
                 mock.patch.object(wt, "pull_rebase", side_effect=wt.PipelineError("panne")), \
                 mock.patch.object(feeds, "download", return_value={"error": "ParseError"}), \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as log:

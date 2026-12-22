@@ -294,8 +294,12 @@ dans la base, la lancer entre deux passages pour éviter une contention avec la 
   La rédaction reçoit jusqu'à 1 200 caractères par page et propose au plus
   32 phrases. Le contrôle coûte en général un à quatre appels supplémentaires (huit au maximum),
   de huit phrases au plus,
-  sur 60 extraits maximum par appel, chacun limité à 3 000 caractères. Le budget du passage
-  planifié reste de 100 minutes. Le dossier privé de travail contient le prompt de rédaction.
+  sur 60 extraits maximum par appel, chacun limité à 3 000 caractères.
+  Le dossier privé de travail contient le prompt de rédaction.
+- Lors d’un passage `due` avec publication, toutes les éditions et la lecture finale des sources
+  partagent un budget de 100 minutes. Chaque appel aux fournisseurs et chaque lot de liens
+  sont limités au temps restant. Le script renonce à lancer ces appels sous deux minutes
+  de budget restant. Les brouillons et les commandes par édition gardent leurs limites par appel.
 - La rédaction et le contrôle utilisent des sessions distinctes sans outils.
   Par défaut, le même fournisseur assure ces deux rôles. On peut
   [choisir les fournisseurs par rôle et exiger un contrôle croisé](docs/fournisseurs.md).

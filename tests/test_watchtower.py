@@ -11,6 +11,42 @@ import watchtower as wt  # noqa: E402
 D = dt.date
 
 
+class BudgetTests(unittest.TestCase):
+    def test_call_limits_and_minimum_remaining(self):
+        clock = mock.Mock(return_value=100.0)
+        budget = wt.Budget.scheduled(clock)
+        self.assertEqual(budget.timeout(9000), 6000)
+        self.assertEqual(budget.timeout(300), 300)
+        clock.return_value = 5980.0
+        self.assertEqual(budget.timeout(300), 120)
+        clock.return_value += 0.1
+        with mock.patch.object(wt.subprocess, "run") as run:
+            with self.assertRaisesRegex(wt.PipelineError, "épuisé"):
+                wt.provider_levels(budget)
+            with self.assertRaisesRegex(wt.PipelineError, "épuisé"):
+                wt.check_urls({"https://example.org"}, budget=budget)
+            run.assert_not_called()
+        self.assertEqual(wt.Budget().timeout(9000), 9000)
+
+    def test_retry_uses_the_time_left_after_the_first_attempt(self):
+        clock = mock.Mock(return_value=0.0)
+        budget = wt.Budget.scheduled(clock)
+        timeouts = []
+
+        def run(*args, timeout):
+            timeouts.append(timeout)
+            if len(timeouts) == 1:
+                clock.return_value = 5750.0
+                raise wt.PipelineError("panne")
+            return '{"items":[]}'
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(wt.RUNNERS, {"codex": run}), \
+                mock.patch.object(wt.routing, "which", return_value="codex"), \
+                mock.patch.object(wt, "provider_levels", return_value={}):
+            wt.research_all("p", wt.SCHEMAS / "research.schema.json", Path(tmp), "t", ["codex"], budget=budget)
+        self.assertEqual(timeouts, [3600, 250])
+
+
 class EditionTests(unittest.TestCase):
     def test_weekly_period_is_previous_monday_to_sunday(self):
         ed = wt.Edition("weekly", D(2026, 11, 23))
@@ -26,6 +62,15 @@ class EditionTests(unittest.TestCase):
         ed = wt.Edition("yearly", D(2026, 12, 20))
         self.assertEqual((ed.start, ed.end), (D(2026, 1, 1), D(2026, 12, 19)))
         self.assertTrue(str(ed.path).endswith("yearly/2026-12-20_ai-yearly.md"))
+
+    def test_default_year_without_an_archive_and_invalid_previous_end(self):
+        with mock.patch.object(wt, "previous_year", return_value=None) as previous:
+            ed = wt.default_edition("yearly", D(2028, 12, 19))
+            self.assertEqual((ed.published, ed.start), (D(2027, 12, 20), D(2026, 12, 20)))
+            previous.assert_called_once_with(D(2027, 12, 19))
+            previous.return_value = ("2027-12-20", dict(type="yearly", published="2027-12-20", period_end="2027-12-20"))
+            with self.assertRaisesRegex(wt.PipelineError, "précédente invalide"):
+                wt.default_edition("yearly", D(2028, 12, 20))
 
     def test_wrong_publication_day_is_refused(self):
         with self.assertRaises(wt.PipelineError):
@@ -122,7 +167,7 @@ class HelperTests(unittest.TestCase):
                 "other_urls": ["https://www.tc.example/a"], "importance": 4}
         checks = {"https://reuters.example/dead": {"verdict": "dead", "reason": "HTTP 404", "page_date": None},
                   "https://www.tc.example/a": {"verdict": "ok", "page_date": "2026-11-10"}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, _, _ = wt.validate_items({"codex": {"items": [item]}}, D(2026, 11, 9), D(2026, 11, 15))
         self.assertEqual((kept[0]["url"], kept[0]["source"]), ("https://www.tc.example/a", "tc.example"))
 
@@ -131,12 +176,12 @@ class HelperTests(unittest.TestCase):
         topic = {"topic": "T", "evidence": [ev, {**ev, "url": "https://i.example/dead", "role": "impact"}]}
         checks = {"https://p.example/1": {"verdict": "ok", "page_date": "2026-03-01"},
                   "https://i.example/dead": {"verdict": "dead", "page_date": None}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, rejected, _ = wt.validate_impact({"codex": {"topics": [topic, None]}},
                                                    D(2026, 1, 1), D(2026, 12, 19))
         self.assertEqual((len(kept), len(rejected)), (0, 1))
         undated = {**ev, "role": "impact", "date": ""}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, _, _ = wt.validate_impact({"codex": {"topics": [{"topic": "T", "evidence": [undated]}]}},
                                             D(2026, 1, 1), D(2026, 12, 19))
         self.assertEqual(kept, [])
@@ -157,7 +202,7 @@ class HelperTests(unittest.TestCase):
             "https://dead.example/b": {"verdict": "dead", "reason": "HTTP 404", "page_date": None},
             "https://ok.example/old": {"verdict": "ok", "page_date": "2026-10-01"},
         }
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, rejected, stats = wt.validate_items(results, start, end)
         self.assertEqual(len(kept), 1)
         self.assertEqual(sorted(kept[0]["found_by"]), ["claude", "codex"])
@@ -196,7 +241,7 @@ class HelperTests(unittest.TestCase):
         checks = {"https://ok.example/a": {"verdict": "ok", "page_date": "2026-11-10"},
                   "https://ok.example/b": {"verdict": "ok", "page_date": "2026-11-10"},
                   "https://x.com/lab/status/1": {"verdict": "ok", "page_date": "2026-11-10"}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, _, stats = wt.validate_items(results, start, end)
         by_url = {e["url"]: e for e in kept}
         self.assertEqual((by_url["https://ok.example/a"]["x_buzz"], by_url["https://ok.example/a"]["x_buzz_notes"]),
@@ -214,7 +259,7 @@ class HelperTests(unittest.TestCase):
                   "https://ok.example/a": {"verdict": "ok", "page_date": "2026-11-17"},
                   "https://dead.example/b": {"verdict": "dead", "reason": "HTTP 404", "page_date": None}}
         results = {"codex": {"items": [item, {**item, "url": "https://dead.example/b", "other_urls": [trend]}]}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, rejected, _ = wt.validate_items(results, start, end)
         self.assertEqual([(e["url"], e["other_urls"], e["source"]) for e in kept],
                          [("https://ok.example/a", [trend], "ok.example")])
@@ -236,7 +281,7 @@ class HelperTests(unittest.TestCase):
                         "x_trend": {"title": "Real Madrid wins", "description": "Mbappé scores twice."}},
                   blocked: {"verdict": "unverifiable", "page_date": "2026-11-17", "reason": "HTTP 429"}}
         results = {"codex": {"items": [item, {**item, "url": off, "other_urls": []}]}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, rejected, stats = wt.validate_items(results, start, end)
         self.assertEqual(kept[0]["other_urls"], [ai])
         self.assertEqual([t["title"] for t in kept[0]["x_trends"]], ["Nvidia beats estimates"])
@@ -280,7 +325,7 @@ class HelperTests(unittest.TestCase):
         text = {"title": "OpenAI lance GPT-6.2", "description": "Retours mitigés."}
         checks = {ai: {"verdict": "ok", "x_trend": text}, off: {"verdict": "ok", "x_trend": {"title": "Le PSG gagne"}},
                   old: {"verdict": "ok", "x_trend": text}, dead: {"verdict": "dead", "reason": "HTTP 404"}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, rejected, stats = wt.validate_trends(results, start, end)
         self.assertEqual([(t["id"], t["url"], t["date"], t["title"], t["found_by"]) for t in kept],
                          [("T1", ai, "2026-11-17", "OpenAI lance GPT-6.2", ["codex", "claude"])])
@@ -295,18 +340,18 @@ class HelperTests(unittest.TestCase):
         results = {"codex": {"trends": [{"url": "https://[x.com/i/trending/1", "subject": "?"},
                                         {"url": monday, "subject": "IA"}]}}
         checks = {monday: {"verdict": "ok", "x_trend": {"title": "OpenAI", "description": ""}}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, rejected, _ = wt.validate_trends(results, start, end)
         self.assertEqual(kept, [])
         self.assertEqual(sorted(r["reason"] for r in rejected),
                          ["pas une page tendance X", "tendance hors période ou non datée"])
 
     @mock.patch.object(wt.routing, "which", lambda name: name)
-    @mock.patch.object(wt, "provider_levels", lambda: {})
+    @mock.patch.object(wt, "provider_levels", lambda budget: {})
     def test_trends_scan_is_tried_once(self):
         calls = []
 
-        def failing(prompt, workdir, label, schema, search):
+        def failing(prompt, workdir, label, schema, search, *, timeout=None):
             calls.append(schema.name)
             raise wt.PipelineError("délai")
         with tempfile.TemporaryDirectory() as tmp, \
@@ -314,7 +359,7 @@ class HelperTests(unittest.TestCase):
             with self.assertRaises(wt.PipelineError):
                 wt.research_all("p", wt.SCHEMAS / "trends.schema.json", Path(tmp), "t", ["codex"])
         self.assertEqual(calls, ["trends.schema.json"])
-        self.assertEqual(wt.step_timeout(wt.SCHEMAS / "trends.schema.json", True), wt.TRENDS_TIMEOUT)
+        self.assertEqual(wt.step_timeout(wt.SCHEMAS / "trends.schema.json", True), 15 * 60)
 
     def test_buzz_without_its_x_links_is_dropped(self):
         start, end = D(2026, 11, 9), D(2026, 11, 15)
@@ -326,7 +371,7 @@ class HelperTests(unittest.TestCase):
                   "https://ok.example/b": {"verdict": "ok", "page_date": "2026-11-10"},
                   "https://t.co/abc": {"verdict": "dead", "reason": "lien raccourci", "page_date": None},
                   "https://x.com/a/status/1": {"verdict": "dead", "reason": "HTTP 404", "page_date": None}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, _, _ = wt.validate_items({"codex": {"items": [item, tco]}}, start, end)
         self.assertEqual([(e["x_buzz"], e["x_buzz_notes"]) for e in kept], [("inconnu", "")] * 2)
 
@@ -334,7 +379,7 @@ class HelperTests(unittest.TestCase):
         trend = trend_url(D(2026, 3, 2))
         ev = {"claim": "c", "url": trend, "source": "X", "date": "2026-03-02", "role": "impact"}
         checks = {trend: {"verdict": "ok", "page_date": "2026-03-02"}}
-        with mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
             kept, _, _ = wt.validate_impact({"codex": {"topics": [{"topic": "T", "evidence": [ev]}]}},
                                             D(2026, 1, 1), D(2026, 12, 19))
             self.assertEqual(kept, [])
@@ -357,7 +402,7 @@ class HelperTests(unittest.TestCase):
                               "x_trend": x_trend},
                       "https://i.example/1": {"verdict": "ok", "page_date": "2026-11-01"}}
             with self.subTest(x_trend=x_trend), \
-                    mock.patch.object(wt, "check_urls", lambda urls: {u: checks[u] for u in urls}):
+                    mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
                 kept, _, _ = wt.validate_impact(topics, D(2026, 1, 1), D(2026, 12, 19), archived or None)
                 self.assertEqual(len(kept[0]["evidence"]), expected)
 

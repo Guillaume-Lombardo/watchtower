@@ -153,8 +153,9 @@ class PublicationTests(test_publish.PublishCase):
         self.assertFalse(self.path.parent.exists())
         with mock.patch.object(wt, "check_urls", return_value={
                 URL: dict(verdict="ok", page_date=str(DAY), excerpt="texte témoin privé")}) as read:
-            self.assertEqual(wt.main(["due"]), 0)
-            read.assert_called_once_with({URL})
+            clock = mock.Mock(return_value=42.0)
+            self.assertEqual(wt.main(["due"], clock=clock), 0)
+            read.assert_called_once_with({URL}, budget=wt.Budget(6042, clock))
         before = self.path.read_bytes()
         self.assertEqual(wt.main(self.due + ["--dry-run"]), 0)
         self.assertEqual(wt.main(["weekly", "--date", "2026-11-23", "--no-push", "--force"]), 0)
@@ -174,7 +175,7 @@ class PublicationTests(test_publish.PublishCase):
                 wt.produce(self.ed, ["claude"], push=True, force=False)
         url = wt.claims.digest("https://news.example/2026-11-16/codex0")
         self.assertTrue(archive.history(wt.RUNS, url)[0]["excerpt"])
-        with mock.patch.object(wt, "check_urls", side_effect=lambda urls: {
+        with mock.patch.object(wt, "check_urls", side_effect=lambda urls, *, budget: {
                 u: dict(verdict="unverifiable", page_date=None, status=None, url=u) for u in urls}):
             with self.assertRaisesRegex(wt.PipelineError, "cinq groupes"):
                 wt.produce(self.ed, ["claude"], push=True, force=False)
