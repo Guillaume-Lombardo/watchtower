@@ -75,6 +75,23 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(page["page_date"], "2026-12-09")
         self.assertEqual(page["excerpt"], TEXT + " Suite.")
 
+    def test_neighboring_story_cannot_date_the_main_heading(self):
+        card = f'<h3>Voisin</h3><time itemprop="datePublished" datetime="2026-12-17"></time><p>{TEXT}</p>'
+        for story in (f'<article>{card}</article>',
+                      f'<div itemscope itemtype="https://schema.org/BlogPosting">{card}</div>'):
+            for body in (f'<p>{TEXT}</p>', '<div>Corps bref</div>'):
+                with self.subTest(story=story, body=body):
+                    page = check(f'<main><h1>Titre</h1>{body}{story}</main>')
+                    self.assertIsNone(page["page_date"])
+                    self.assertNotIn("Voisin", page["excerpt"])
+
+    def test_article_identified_by_its_page(self):
+        html = (f'<h1>Titre</h1><div itemscope itemtype="https://schema.org/NewsArticle">'
+                f'<link itemprop="mainEntityOfPage url" href="{URL}">'
+                f'<meta itemprop="datePublished" content="2026-12-09"><p>{TEXT}</p></div>')
+        self.assertEqual(check(html)["page_date"], "2026-12-09")
+        self.assertIsNone(check(html, URL + "autre")["page_date"])
+
     def test_structured_data_ignores_nested_or_foreign_articles(self):
         def read(nodes):
             return check(f'<script type="application/ld+json">{json.dumps({"@graph": nodes})}</script>')["page_date"]

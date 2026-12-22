@@ -114,25 +114,26 @@ class Article(HTMLParser):
         if len(self.stack) >= 256:
             raise ValueError("HTML trop imbriqué")
         attr = {k: v or "" for k, v in attrs}
+        kind = attr.get("itemtype", "").rsplit("/", 1)[-1]
+        article = tag == "article" or (tag not in {"html", "body", "main"} and kind in publication.ARTICLES)
         parent = self.stack[-1]
         parent.dateline = None  # Un libellé, lien ou autre balise invalide la date en texte seul.
         ctx = replace(parent, tag=tag)
         if tag not in self.void:
             self.stack.append(ctx)
         if (parent.hidden or tag in self.skip or "hidden" in attr or attr.get("aria-hidden") == "true"
-                or (tag == "article" and parent.content is not self.main and parent.content is not self.page
+                or (article and parent.content is not self.main and parent.content is not self.page
                     and (parent.content.title or parent.content.body or parent.content.dates))
-                or (parent.link and (tag in self.blocks or tag == "article"))):
+                or (parent.link and (tag in self.blocks or article))):
             ctx.hidden = True
             return
-        if tag == "article":
+        if article:
             ctx.content = Content(in_main=parent.content.in_main)
             self.articles.append(ctx.content)
         elif tag == "main" and parent.content is self.page:
             ctx.content = self.main
 
         prop = attr.get("itemprop", "").lower()
-        kind = attr.get("itemtype", "").rsplit("/", 1)[-1]
         ctx.link |= tag == "a"
         if (tag in {"a", "blockquote", "figure"} or prop == "datemodified"
                 or (kind and kind != "WebPage" and kind not in publication.ARTICLES)):
@@ -162,6 +163,8 @@ class Article(HTMLParser):
                     self.meta.add_date(attr.get("content", ""))
                 elif prop == "datepublished":
                     ctx.content.add_date(attr.get("content", ""))
+        elif ctx.tag == "link" and "mainentityofpage" in prop.split() and self.url and attr.get("href") == self.url:
+            ctx.content.body = True
         elif ctx.tag == "script":
             ctx.jsonld = attr.get("type", "").lower() == "application/ld+json"
         elif ctx.tag == "time" and (prop == "datepublished" or ctx.published or "pubdate" in attr):
@@ -204,9 +207,9 @@ class Article(HTMLParser):
             dates.update(main.datelines)
         if not marked and articles:
             # La longueur aide à sélectionner du texte, jamais à attribuer une date.
-            if len(articles) == 1 and not text:
+            if len(articles) == 1 and not main.title and not text:
                 primary = articles[0]
-            elif len(articles[0].text()) > len(text):
+            elif not articles[0].dates and len(articles[0].text()) > len(text):
                 text = articles[0].text()
         if primary:
             article_text = primary.text()
