@@ -122,12 +122,13 @@ def context(git, ed, today: dt.date) -> list[dict]:
     before = (ed.published.isoformat(), KINDS.index(ed.kind))
     start, end = ed.start.isoformat(), ed.end.isoformat()
     recent = (ed.start.replace(day=1) - dt.timedelta(days=1)).replace(day=1).isoformat()
-    periods, previous = defaultdict(list), []
+    periods, previous, leads = defaultdict(list), [], {}
     for eid, day, kind, category, detail in publications(git, commit, cutoff, before=before):
         prior_year = ed.kind == kind == "yearly" and day == start
         if prior_year and category == "lead" and not detail["audited"] and not detail["corrections"]:
             if not claims.contains_private(detail):
-                previous.append(dict(edition=kind, published=day, lead=detail["title"][:160]))
+                title = detail["title"][:160]
+                leads.setdefault(title.casefold(), dict(edition=kind, published=day, lead=title))
         if category != "published" or detail["corrections"] or claims.contains_private((eid, detail)):
             continue
         watch = detail.get("watch")
@@ -143,6 +144,7 @@ def context(git, ed, today: dt.date) -> list[dict]:
     for rows in periods.values():
         rows.sort(key=lambda r: (bool(r["watch"]), r["edition"] != "weekly"), reverse=True)
     items = [row for turn in zip_longest(*periods.values()) for row in turn if row]
+    previous.extend(leads[key] for key in sorted(leads))
     return items[:64] + previous[:32]
 
 
@@ -240,8 +242,11 @@ def publication(d, rendered, sources, kind, start, end, event, topic, origin):
             return None
     result = dict(text=text, section=section, position=d["position"], status=status, proofs=proofs)
     if kind == "monthly" and section == retrospective.WATCH and d["kind"] == "annonce":
-        if any(p["attribution"] == "primaire" for p in proofs):
-            result["watch"] = dict(follow_up=text, due_date="")
+        primary = [memory.article(p["url"]) for p in proofs if p["attribution"] == "primaire"]
+        if primary:
+            pending = weekly.context(event, [event], end)["pending"]
+            due = next((pending[key]["due_date"] for key in primary if key in pending), "")
+            result["watch"] = dict(follow_up=text, due_date=due)
     if kind == "weekly" and section == weekly.WATCH and d["kind"] == "annonce":
         pending = weekly.context(event, [event], end)["pending"].get(memory.article(proofs[0]["url"]))
         if pending and event.get("watch") == pending and proofs[0]["attribution"] == "primaire":

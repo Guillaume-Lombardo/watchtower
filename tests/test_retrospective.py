@@ -201,6 +201,22 @@ class GitTests(unittest.TestCase):
         rows = wt.fact_memory.context(wt.git, following, following.published)
         self.assertEqual({r["edition"] for r in rows if r["watch"]}, {"weekly", "monthly"})
 
+    def test_monthly_commitment_returns_at_its_structured_deadline(self):
+        def run(prompt, workdir, label, schema, search):
+            data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
+            if label == "gap1":
+                for item in data["items"]:
+                    item.update(follow_up="Ouverture", due_date="2027-03-15")
+            if label == "synthesis":
+                data["claims"][0].update(section=reports.WATCH, kind="annonce")
+            return json.dumps(data)
+
+        with mock.patch.dict(wt.RUNNERS, {"claude": run}):
+            self.publish(self.month)
+        following = wt.Edition("monthly", D("2027-04-01"))
+        row, = wt.fact_memory.context(wt.git, following, following.published)
+        self.assertEqual(row["watch"]["due_date"], "2027-03-15")
+
     def test_bad_year_does_not_prevent_weekly(self):
         with mock.patch.object(wt, "yearly_start", side_effect=wt.PipelineError("date invalide")):
             failures = []
