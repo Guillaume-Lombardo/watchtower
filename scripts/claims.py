@@ -174,33 +174,50 @@ def numbers(text: str) -> set[str]:
             for minus, value in re.findall(r"(?:((?<!\w)-|−)\s*)?(\d+(?:\.\d+)*%?)", text)}
 
 
-def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern) -> list[dict]:
+def parse_claim(row, edition: str, pool: dict, emoji: re.Pattern, normalize) -> dict:
+    if not isinstance(row, dict) or set(row) != {"section", "text", "kind", "group", "refs"}:
+        raise ValueError("structure invalide")
+    text, refs, kind = row["text"], row["refs"], row["kind"]
+    if not isinstance(kind, str) or not isinstance(text, str):
+        raise ValueError("structure invalide")
+    if normalize:
+        text = normalize(text).replace("\u00a0", " ").replace("\u202f", " ")
+    if (row["section"] not in SECTIONS[edition] or kind not in KINDS
+            or not 10 <= len(text) <= 420 or text != text.strip()
+            or not text.isprintable() or emoji.search(text) or PRIVATE.search(text)
+            or re.search(r"[<>\[\]\\`*#~|&]|://|www\.", text, re.I)):
+        raise ValueError("texte ou rubrique invalide")
+    if (not isinstance(refs, list) or not 1 <= len(refs) <= 3
+            or not all(isinstance(r, str) for r in refs) or len(set(refs)) != len(refs)
+            or any(r not in pool or pool[r]["group"] != row["group"] for r in refs)):
+        raise ValueError("référence étrangère")
+    roles = {pool[r]["role"] for r in refs}
+    if (any(pool[r]["state"] != "lisible" for r in refs)
+            or (kind in ("impact", "perception") and (edition != "yearly" or roles != {kind}))
+            or (kind == "fait" and roles != {"source"})
+            or (kind == "annonce" and not roles <= {"source", "annonce"})
+            or (row["section"] == "Impact constaté") != (kind == "impact")
+            or (row["section"] == "Perceptions initiales") != (kind == "perception")):
+        raise ValueError("rôle de preuve incompatible")
+    return dict(row, text=text)
+
+
+def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern,
+                rejected: list[dict] | None = None, normalize=None) -> list[dict]:
     if not isinstance(data, dict) or set(data) != {"claims"} or not isinstance(data["claims"], list):
         raise ValueError("objet claims attendu")
     if not 1 <= len(data["claims"]) <= MAX_CLAIMS:
         raise ValueError("nombre d'affirmations invalide")
     draft = []
     for i, row in enumerate(data["claims"], 1):
-        if not isinstance(row, dict) or set(row) != {"section", "text", "kind", "group", "refs"}:
-            raise ValueError("structure invalide")
-        text, refs, kind = row["text"], row["refs"], row["kind"]
-        if (row["section"] not in SECTIONS[edition] or kind not in KINDS
-                or not isinstance(text, str) or not 10 <= len(text) <= 420 or text != text.strip()
-                or not text.isprintable() or emoji.search(text) or PRIVATE.search(text)
-                or re.search(r"[<>\[\]\\`*#~|&]|://|www\.", text, re.I)):
-            raise ValueError("texte ou rubrique invalide")
-        if (not isinstance(refs, list) or not 1 <= len(refs) <= 3 or len(set(refs)) != len(refs)
-                or any(r not in pool or pool[r]["group"] != row["group"] for r in refs)):
-            raise ValueError("référence étrangère")
-        roles = {pool[r]["role"] for r in refs}
-        if (any(pool[r]["state"] != "lisible" for r in refs)
-                or (kind in ("impact", "perception") and (edition != "yearly" or roles != {kind}))
-                or (kind == "fait" and roles != {"source"})
-                or (kind == "annonce" and not roles <= {"source", "annonce"})
-                or (row["section"] == "Impact constaté") != (kind == "impact")
-                or (row["section"] == "Perceptions initiales") != (kind == "perception")):
-            raise ValueError("rôle de preuve incompatible")
-        draft.append(dict(row, id=f"A{i}"))
+        try:
+            claim = parse_claim(row, edition, pool, emoji, normalize)
+        except ValueError as exc:
+            if rejected is None:
+                raise
+            rejected.append(dict(id=f"A{i}", reason=str(exc)))
+        else:
+            draft.append(dict(claim, id=f"A{i}"))
     return draft
 
 
@@ -236,6 +253,11 @@ def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
                 or verdict not in ("appuyé", "contredit", "insuffisant", "rumeur", "hors_période")):
             raise ValueError("décision invalide")
         proofs = result["proofs"]
+        for proof in proofs:
+            if (not isinstance(proof, dict) or set(proof) != {"ref", "quote", "role"}
+                    or not isinstance(proof["quote"], str) or not isinstance(proof["ref"], str)
+                    or proof["role"] not in ("primaire", "indépendante", "reprise")):
+                raise ValueError("preuve invalide")
         roles, passages = {}, {}
         if verdict == "appuyé":
             if [p["ref"] for p in proofs] != claim["refs"]:
@@ -243,8 +265,6 @@ def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
             for proof in proofs:
                 ref, quote, role = proof["ref"], proof["quote"], proof["role"]
                 page = pool[ref]
-                if set(proof) != {"ref", "quote", "role"} or role not in ("primaire", "indépendante", "reprise"):
-                    raise ValueError("type de source invalide")
                 roles[ref] = role
                 if not 12 <= len(quote) <= 300 or quote not in page["excerpt"]:
                     verdict = "passage_introuvable"
