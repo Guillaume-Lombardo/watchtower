@@ -85,6 +85,22 @@ class PublicationTests(unittest.TestCase):
                     self.assertIsNone(page["page_date"])
                     self.assertNotIn("Voisin", page["excerpt"])
 
+    def test_typed_wrapper_keeps_its_own_article_body(self):
+        meta = '<meta itemprop="datePublished" content="2026-12-09">'
+        for body in (f'<h1>Titre</h1>{meta}<article itemprop="articleBody"><p>{TEXT}</p></article>',
+                     f'{meta}<article><h1>Titre</h1><p>{TEXT}</p></article>'):
+            page = check(f'<main><div itemscope itemtype="https://schema.org/NewsArticle">{body}</div></main>')
+            self.assertIn(TEXT, page["excerpt"])
+            self.assertEqual(page["page_date"], "2026-12-09")
+
+    def test_single_dated_body_below_heading(self):
+        html = ('<head><meta property="article:published_time" content="2026-12-09"></head>'
+                '<main><h1>Titre</h1><article><time itemprop="datePublished" datetime="2026-12-09"></time>'
+                f'<p>{TEXT}</p></article></main>')
+        self.assertEqual(check(html)["excerpt"], TEXT)
+        self.assertFalse(check(html.replace("<article>", "<article><h3>Voisin</h3>"))["excerpt"])
+        self.assertFalse(check(html.replace('datetime="2026-12-09"', 'datetime="2026-12-10"'))["excerpt"])
+
     def test_article_identified_by_its_page(self):
         html = (f'<h1>Titre</h1><div itemscope itemtype="https://schema.org/NewsArticle">'
                 f'<link itemprop="mainEntityOfPage url" href="{URL}">'

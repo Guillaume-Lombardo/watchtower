@@ -65,6 +65,7 @@ class Content:
     dates: set[dt.date] = field(default_factory=set)
     title: bool = False
     body: bool = False
+    subheading: bool = False
     in_main: bool = False
     datelines: set[dt.date] = field(default_factory=set)
 
@@ -115,15 +116,20 @@ class Article(HTMLParser):
             raise ValueError("HTML trop imbriqué")
         attr = {k: v or "" for k, v in attrs}
         kind = attr.get("itemtype", "").rsplit("/", 1)[-1]
-        article = tag == "article" or (tag not in {"html", "body", "main"} and kind in publication.ARTICLES)
+        prop = attr.get("itemprop", "").lower()
         parent = self.stack[-1]
+        article = tag == "article" or (tag not in {"html", "body", "main"} and kind in publication.ARTICLES)
+        nested = parent.content is not self.main and parent.content is not self.page
+        # Un article sans schéma propre peut prolonger le conteneur de ses métadonnées.
+        if nested and tag == "article" and not kind and "itemscope" not in attr:
+            if prop == "articlebody" or (not prop and parent.content.dates and not parent.content.parts):
+                article = False
         parent.dateline = None  # Un libellé, lien ou autre balise invalide la date en texte seul.
         ctx = replace(parent, tag=tag)
         if tag not in self.void:
             self.stack.append(ctx)
         if (parent.hidden or tag in self.skip or "hidden" in attr or attr.get("aria-hidden") == "true"
-                or (article and parent.content is not self.main and parent.content is not self.page
-                    and (parent.content.title or parent.content.body or parent.content.dates))
+                or (article and nested and (parent.content.title or parent.content.body or parent.content.dates))
                 or (parent.link and (tag in self.blocks or article))):
             ctx.hidden = True
             return
@@ -133,7 +139,6 @@ class Article(HTMLParser):
         elif tag == "main" and parent.content is self.page:
             ctx.content = self.main
 
-        prop = attr.get("itemprop", "").lower()
         ctx.link |= tag == "a"
         if (tag in {"a", "blockquote", "figure"} or prop == "datemodified"
                 or (kind and kind != "WebPage" and kind not in publication.ARTICLES)):
@@ -150,6 +155,8 @@ class Article(HTMLParser):
             ctx.content.parts.append(" ")
         if tag == "h1":
             ctx.content.title = True
+        elif tag in ("h2", "h3", "h4", "h5", "h6"):
+            ctx.content.subheading = True
         if (tag == "p" and not ctx.foreign and not ctx.content.title and "text-meta" in attr.get("class", "").split()
                 and ((self.host == "openai.com" and self.articles and ctx.content is self.articles[-1])
                      or (self.host == "deploymentsafety.openai.com" and ctx.content is self.main))):
@@ -207,10 +214,14 @@ class Article(HTMLParser):
             dates.update(main.datelines)
         if not marked and articles:
             # La longueur aide à sélectionner du texte, jamais à attribuer une date.
+            first = articles[0]
             if len(articles) == 1 and not main.title and not text:
-                primary = articles[0]
-            elif not articles[0].dates and len(articles[0].text()) > len(text):
-                text = articles[0].text()
+                primary = first
+            elif not first.dates and len(first.text()) > len(text):
+                text = first.text()
+            elif (len(articles) == 1 and main.title and not text and not first.subheading
+                  and len(first.dates) == 1 and first.dates == self.meta.dates):
+                text = first.text()
         if primary:
             article_text = primary.text()
             if article_text or not text:
