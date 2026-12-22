@@ -63,12 +63,67 @@ class ClaimsTests(unittest.TestCase):
         row, = claims.candidates(ed, [], topics)
         self.assertEqual((row["url"], row["role"]), (URL, "impact"))
 
+    def test_yearly_cap_is_independent_of_provider_order(self):
+        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        pages = {}
+
+        def topic(provider, index, hosts):
+            evidence = []
+            for host in hosts:
+                url = f"https://{host}.example/{provider}/{index}"
+                pages[url] = page(f"Résultats de l'étude de {host}.")
+                evidence.append(dict(url=url, date=DAY, role="impact"))
+            return dict(topic=f"Étude {index}", evidence=evidence)
+
+        # 122 liens pour 120 places, avec des sujets homonymes et une preuve illisible.
+        results = {"a": {"topics": [topic("a", i, ["labo", "presse"]) for i in range(30)]},
+                   "b": {"topics": [topic("b", i, ["institut", "journal"]) for i in range(31)]}}
+        pages["https://presse.example/a/29"]["verdict"] = "unverifiable"
+        item = dict(date=DAY, kind="fait", title="Archive", url=URL, other_urls=[], observations=[], importance=3)
+        event = dict(items=[item], event_id="E-test", edition="weekly", published=DAY,
+                     conflicts={}, status="new")
+
+        def select(data):
+            with mock.patch.object(wt, "check_urls", return_value=pages):
+                topics, _, _ = wt.validate_impact(data, ed.start, ed.end)
+            rows = claims.candidates(ed, [event], topics)
+            return claims.catalogue(rows, pages, DAY, DAY)
+
+        pool = select(results)
+        self.assertEqual(len(pool), 121)
+        reverse = select(dict(reversed(results.items())))
+        self.assertEqual(pool, reverse)
+        groups = {}
+        for row in pool.values():
+            if row["role"] == "impact" and row["state"] == "lisible":
+                groups.setdefault(row["group"], set()).add(row["url"].split("/", 3)[-1])
+        self.assertEqual(len(groups), 60)
+        self.assertTrue(all(len(paths) == 1 for paths in groups.values()))
+
     def test_thousands_not_partial_matches_and_initials(self):
         for text in ("12 000", "12,000", "12\u00a0000", "12\u202f000", "12000"):
             self.assertEqual(claims.numbers(text), {"12000"})
         self.assertEqual(claims.numbers("0,123 % et 12,5"), {"0.123%", "12.5"})
         for name in ("U.S. Department", "Dr. Martin", "M. Martin", "J.P. Morgan", "A vs. B"):
             self.assertEqual(self.verify(text=f"{name} publie une étude."), "appuyé")
+
+    def test_signed_numbers_in_approved_proofs(self):
+        for claim, evidence, expected in (
+                ("+1 %", "−1 %", "chiffre_absent"), ("−1 %", "+1 %", "chiffre_absent"),
+                ("T2 +1 %", "T2 -1 %", "chiffre_absent"),
+                ("1,5 %", "- 1.5%", "chiffre_absent"), ("- 1,5 %", "1.5%", "chiffre_absent"),
+                ("-1,5 %", "−\u202f1.5 %", "appuyé"), ("+1 %", "1%", "appuyé"),
+                ("−12 000", "-12,000", "appuyé"), ("12 000", "−12,000", "chiffre_absent")):
+            with self.subTest(claim=claim, evidence=evidence):
+                quote = f"La variation atteint {evidence}."
+                self.pool["P1"]["excerpt"] = quote
+                self.assertEqual(self.verify(text=f"La variation atteint {claim}.", quote=quote), expected)
+
+    def test_hyphens_in_dates_ranges_and_versions(self):
+        self.assertEqual(claims.numbers("2026-12-15 et GPT-5.2"), {"2026", "12", "15", "5.2"})
+        for interval in ("10-20 %", "10 - 20 %", "10–20 %"):
+            self.assertEqual(claims.numbers(interval), {"10", "20%"})
+        self.assertEqual(claims.numbers("10 % - 20 %"), {"10%", "20%"})
 
     def test_private_data_and_french_text(self):
         for prefix in ("sk-ant-api03-", "sk-ant-oat01-", "sk-proj-", "github_pat_", "glpat-"):
