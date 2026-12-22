@@ -14,30 +14,74 @@ class EvaluationTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads(ev.CORPUS.read_text(encoding="utf-8"))
 
-    def test_offline_is_reproducible_and_exposes_blind_spots(self):
-        with mock.patch.object(ev.wt, "structured", side_effect=AssertionError), \
-                mock.patch.object(ev.wt, "check_urls", side_effect=AssertionError):
-            report = ev.run(self.data, False)
-            self.assertEqual(report, ev.run(self.data, False))
-        self.assertEqual(report["total"], dict(TP=9, TN=4, FP=5, FN=0))
+    def assert_no_regression(self, report):
         axes = {"weekly": {"negation", "chiffres", "reprise"},
                 "monthly": {"unites", "dates", "contradiction"},
                 "yearly": {"portee", "promesse", "corroboration"}}
-        errors = set()
+        known_fp = {"weekly": {"negation/reject"},
+                    "monthly": {"unites/reject", "contradiction/reject"},
+                    "yearly": {"portee/reject", "promesse/reject"}}
+        self.assertEqual(report["mode"], "offline")
+        self.assertEqual(set(report["horizons"]), set(axes))
+        total = dict(TP=0, TN=0, FP=0, FN=0)
         for horizon, expected in axes.items():
-            cases = report["horizons"][horizon]["cases"]
+            result = report["horizons"][horizon]
+            cases = result["cases"]
             self.assertCountEqual([c["case"] for c in cases],
                                   [f"{axis}/{side}" for axis in expected for side in ("accept", "reject")])
-            errors.update(c["case"] for c in cases if c["outcome"] == "FP")
-        self.assertEqual(errors, {"negation/reject", "unites/reject", "contradiction/reject",
-                                  "portee/reject", "promesse/reject"})
+            counts = dict(TP=0, TN=0, FP=0, FN=0)
+            for case in cases:
+                name = case["case"]
+                accepted = case["verdict"] == "appuyé"
+                if name.endswith("/accept"):
+                    outcome = "TP" if accepted else "FN"
+                else:
+                    outcome = "FP" if accepted else "TN"
+                self.assertEqual(case["outcome"], outcome, f"{horizon}/{name}")
+                if outcome == "FN" or (outcome == "FP" and name not in known_fp[horizon]):
+                    self.fail(f"{horizon}/{name} {outcome} ({case['verdict']})")
+                counts[outcome] += 1
+                total[outcome] += 1
+            self.assertEqual(result["counts"], counts)
+        self.assertEqual(report["total"], total)
+
+    def test_offline_is_reproducible_without_new_errors(self):
+        with mock.patch.object(ev.wt, "structured", side_effect=AssertionError), \
+                mock.patch.object(ev.wt, "check_urls", side_effect=AssertionError):
+            report = ev.run(self.data, False)
+            self.assert_no_regression(report)
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(ev.main(["--max-fp", "5"]), 0)
+            self.assertEqual(report, json.loads(out.getvalue()))
+
+    def test_improvement_cannot_hide_a_new_error(self):
+        report = ev.run(self.data, False)
+        weekly = report["horizons"]["weekly"]
+        cases = {c["case"]: c for c in weekly["cases"]}
+
+        def decide(name, verdict, outcome):
+            cases[name].update(verdict=verdict, outcome=outcome)
+            weekly["counts"] = ev.counts(weekly["cases"])
+            report["total"] = ev.counts(c for h in report["horizons"].values() for c in h["cases"])
+
+        decide("negation/reject", "appuyé", "FP")
+        before = report["total"]
+        decide("negation/reject", "insuffisant", "TN")
+        self.assert_no_regression(report)
+        decide("chiffres/reject", "appuyé", "FP")
+        self.assertEqual(report["total"], before)
+        with self.assertRaisesRegex(AssertionError, "weekly/chiffres/reject FP"):
+            self.assert_no_regression(report)
 
     def test_predictions_follow_passages_and_provenance(self):
         self.data["weekly"]["pairs"]["chiffres"]["pages"][0]["excerpt"] = (
             "Meta annonce une limite de 300 secondes par clip pour Muse Video 2.")
         self.data["yearly"]["pairs"]["corroboration"]["pages"][2]["role"] = "reprise"
         report = ev.run(self.data, False)
-        self.assertEqual(report["total"], dict(TP=7, TN=3, FP=6, FN=2))
+        outcomes = {c["case"]: c["outcome"] for h in report["horizons"].values() for c in h["cases"]}
+        self.assertEqual(outcomes["chiffres/accept"], "FN")
+        self.assertEqual(outcomes["chiffres/reject"], "FP")
+        self.assertEqual(outcomes["corroboration/accept"], "FN")
         self.data["weekly"]["pairs"]["negation"]["pages"][0]["excerpt"] = "Une étude sans rapport."
         self.assertEqual(ev.run(self.data, False)["total"]["FN"], 3)
 
@@ -83,10 +127,11 @@ class EvaluationTests(unittest.TestCase):
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit) as invalid:
             ev.main(["--max-fp", "-1"])
         self.assertEqual(invalid.exception.code, 2)
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+        with mock.patch.object(ev, "run", return_value={"total": {"FP": 1, "FN": 0}}), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(ev.main([]), 1)
-            self.assertEqual(json.loads(out.getvalue())["total"]["FP"], 5)
-            self.assertEqual(ev.main(["--max-fp", "5"]), 0)
+            self.assertEqual(json.loads(out.getvalue())["total"]["FP"], 1)
+            self.assertEqual(ev.main(["--max-fp", "1"]), 0)
         for response in ({"decisions": []}, ev.wt.PipelineError("indisponible")):
             with mock.patch.object(ev.wt, "structured", side_effect=[response]), \
                     mock.patch("sys.stderr"), mock.patch("sys.stdout", new_callable=io.StringIO) as out:
