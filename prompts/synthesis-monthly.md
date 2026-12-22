@@ -3,7 +3,13 @@ Tu rédiges **ai-monthly**, la synthèse mensuelle de la newsletter francophone 
 ## Entrées
 
 1. **Les éditions hebdomadaires** qui couvrent ce mois, en markdown. Certaines débordent sur le mois voisin : ignore ce qui est hors du mois.
-2. **Une recherche complémentaire** (JSON) sur les jours du mois qu'aucune édition hebdomadaire ne couvre. Même format que pour les hebdos : `title`, `summary`, `category`, `kind`, `importance`, `date`, `url`, `other_urls`, `found_by`, `link_check`, `x_buzz`, `x_buzz_notes` (discussion sur X, estimée par les recherches). Elle peut être vide. `found_by` indique qui a proposé la même URL principale normalisée. Ce nombre ne mesure pas la fiabilité. `date_check` et `other_date_checks` signalent notamment les pages sans date (`undated`) ou non lues (`unread`).
+2. **Une recherche complémentaire** (JSON) sur les jours du mois qu'aucune édition hebdomadaire ne couvre. Les sujets sont regroupés par événement dans `items`, avec les versions par fournisseur dans `observations` et les champs suivants : `title`, `summary`, `category`, `kind`, `importance`, `date`, `url`, `other_urls`, `found_by`, `link_check`, `x_buzz`, `x_buzz_notes` (discussion sur X, estimée par les recherches). Elle peut être vide. `found_by` indique qui a proposé la même URL principale normalisée. Ce nombre ne mesure pas la fiabilité. `date_check` et `other_date_checks` signalent notamment les pages sans date (`undated`) ou non lues (`unread`).
+
+## Chronologie des événements
+
+Registre daté, éventuellement partiel, à recouper avec les archives et la recherche complémentaire. Regroupe les occurrences du même `event_id`, distingue lancement (`new`), suite (`update`) et simple reprise (`repeat`). Une date de reprise ne redéfinit pas la date initiale. En cas de divergence (`conflicts`), expose les versions ou omets le détail incertain. Plusieurs recherches ou URL ne prouvent pas l’indépendance des sources.
+
+{{timeline}}
 
 ## Règles
 

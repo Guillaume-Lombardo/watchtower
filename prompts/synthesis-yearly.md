@@ -6,6 +6,12 @@ Tu rédiges **ai-yearly**, la rétrospective {{year}} de la newsletter francopho
 2. **La recherche d'impact** (JSON) : pour chaque sujet, la perception initiale, l'impact constaté, des notes `hype` et `impact` de 1 à 5, un verdict (`surestime`, `sous-estime`, `conforme`, `trop-tot`) et des preuves (`evidence`, avec `url`, `role` = `perception` ou `impact`, `link_check`). Une ou deux recherches ont fourni les sujets (`found_by`). Le champ `date_check` signale notamment les pages sans date (`undated`), non lues (`unread`) ou archivées (`archived`). Plusieurs entrées peuvent porter sur le même événement. Fusionne-les et indique les divergences de verdict.
 3. **La rétrospective {{prev_year}}**, si elle existe.
 
+## Chronologie des événements
+
+Registre daté, éventuellement partiel, à recouper avec les archives et la recherche complémentaire. Regroupe les occurrences du même `event_id`, distingue lancement (`new`), suite (`update`) et simple reprise (`repeat`). Une date de reprise ne redéfinit pas la date initiale. En cas de divergence (`conflicts`), expose les versions ou omets le détail incertain. Plusieurs recherches ou URL ne prouvent pas l’indépendance des sources.
+
+{{timeline}}
+
 ## Règles
 
 - Français, ton analytique, pour un lecteur technique, dans le style décrit plus bas.

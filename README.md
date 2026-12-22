@@ -55,6 +55,45 @@ Les limites sont celles de l'outil : une IA peut mal résumer une source, rater 
 surestimer un autre. Le contrôle automatique ne garantit ni l'accessibilité de chaque lien, ni sa date,
 ni l'exactitude du texte.
 
+## Mémoire des événements
+
+Chaque édition ajoute `raw/<type>/<date>/events.json` (version 1) au manifeste de publication.
+Le script reconstruit l’index en mémoire à chaque passage à partir de `origin/main`. Il exige
+l’édition Markdown correspondante et ignore les parutions ultérieures. Un mensuel peut utiliser
+l’hebdo publié le même jour. Pour les anciennes éditions sans registre, il rejoue les sujets
+retenus des hebdos et des recherches complémentaires du mois. Il retrouve aussi les variantes
+des fournisseurs quand leur URL principale correspond sans ambiguïté au sujet validé.
+Les reprises après panne et les brouillons suivent les mêmes règles que les autres données.
+
+- `events` regroupe les sujets (`items`) par `event_id`, dérivé de la première URL principale
+  dans un ordre stable, puis réutilisé. Les variantes (`observations`) conservent le fournisseur,
+  les liens retenus et les formulations. `conflicts` signale les dates, statuts ou échéances
+  divergents. Le nombre de recherches et le nombre d’URL principales distinctes sont séparés.
+  L’indépendance des sources reste inconnue.
+- Le rapprochement utilise la même page (y compris les deux chemins de langue de Mistral),
+  ou un article précis commun le même jour avec des titres concordants. Pour les lancements de
+  poids ouverts, le script rapproche aussi acteur, produit et version sur quatorze jours.
+  Une suite signalée par la recherche peut reprendre un identifiant si les titres concordent.
+  Une tendance X seule ne crée jamais d’événement. Les reprises de lancement reconnues
+  dans les tendances non rattachées figurent dans `echoes` et sortent de la sélection hebdomadaire.
+- L’hebdo propose à la rédaction les nouveautés (`new`) et les suites (`update`).
+  Une suite exige une nouvelle source hors X et un changement signalé, une confirmation ou un
+  indice de mesure. Les répétitions (`repeat`) restent consultables. La recherche reçoit jusqu’à
+  120 pistes connues au début de la période, tirées des quatre dernières semaines et des suites
+  attendues (`follow_up`). Les échéances (`due_date`) arrivant à terme passent en premier.
+  Après quatre semaines, seules les suites dont l’échéance tombe dans la période ou les
+  quatre semaines précédentes reviennent dans la recherche. Le registre conserve l’historique.
+  La dernière mise à jour remplace les attentes précédentes.
+- Le mensuel et la rétrospective ajoutent une chronologie datée (`timeline`) aux archives
+  et aux recherches complémentaires. Les bilans ne créent pas de nouvelles occurrences des
+  sujets déjà couverts. La recherche d’impact et la rédaction annuelle reçoivent au plus
+  240 lignes de cette chronologie, en priorité les nouveautés et suites importantes.
+
+Le rapprochement reste heuristique. Des paraphrases sans lien commun peuvent rester séparées,
+une page réutilisée peut rapprocher deux annonces distinctes et un changement sur une page
+inchangée d’adresse peut passer inaperçu. Les divergences en texte libre ne sont pas arbitrées.
+Une échéance est une piste à vérifier, jamais une preuve de réalisation.
+
 ## Contenu du dépôt
 
 | Chemin | Rôle |
@@ -62,6 +101,7 @@ ni l'exactitude du texte.
 | [`prompts/`](prompts/) | prompts de recherche et de synthèse, versionnés |
 | [`schemas/`](schemas/) | format JSON imposé aux recherches |
 | [`scripts/watchtower.py`](scripts/watchtower.py) | le pipeline : recherche, vérification, synthèse, publication |
+| [`scripts/event_memory.py`](scripts/event_memory.py) | rapprochement, historique et suivi des événements |
 | [`raw/`](raw/) | sorties brutes et vérifications de chaque passage |
 | [`tests/`](tests/) | tests du pipeline (`python3 -m unittest discover -s tests`) |
 
