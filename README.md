@@ -82,7 +82,11 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    SHA-256 permettent de retrouver les URL dans les données de recherche et de comparer les textes
    et extraits, sans publier les extraits, les passages de contrôle ou le texte rejeté. Les identifiants
    E renvoient à une occurrence de `events.json` ou du registre reconstruit, I au rang du sujet
-   dans `impact.validated.json` (à partir de 1). La Méthode distingue présélection et décisions finales.
+   dans `impact.validated.json` (à partir de 1). Chaque sujet annuel conserve ce même identifiant
+   dans `group`, même si ses preuves dépassent la limite du catalogue.
+   Le mensuel et la rétrospective ne retiennent que la première proposition étayée de chaque
+   phrase, toutes rubriques confondues. L’audit garde tous les verdicts. Seules les phrases
+   retenues ont une `published_section` non nulle et une `position` dans l’ordre de lecture.
 
 Le mensuel complète les jours sans hebdo par une recherche. La rétrospective utilise les archives
 pour guider sa recherche d'impact. Les deux bilans relisent les pages des événements historiques
@@ -175,7 +179,8 @@ Les reprises après panne et les brouillons suivent les mêmes règles que les a
   Après quatre semaines, seules les suites dont l’échéance tombe dans la période ou les
   quatre semaines précédentes reviennent dans la recherche. Le registre conserve l’historique.
   Pour un engagement publié, le suivi reste actif même si une suite proposée échoue au contrôle.
-  La prochaine mention publiée du même événement le remplace.
+  Une autre source peut étayer la même suite sans avoir à la reformuler. Les pages déjà
+  examinées restent connues. La prochaine mention publiée du même événement le remplace.
 - Pour les nouveaux hebdos, `coverage` dans `events.json` conserve les phrases effectivement
   publiées avec leur rubrique et leur identifiant. Dans `claims.json`, `section` est la proposition,
   `published_section` la rubrique finale (nulle si écartée), `position` l'ordre de lecture.
