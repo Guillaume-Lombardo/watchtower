@@ -44,6 +44,7 @@ class PublishTests(unittest.TestCase):
             return runner(prompt, workdir, label, schema, search)
 
         patches = [
+            mock.patch.object(wt.feeds, "FEEDS", {}),
             mock.patch.object(wt, "ROOT", self.root),
             mock.patch.object(wt, "PROMPTS", self.root / "prompts"),
             mock.patch.object(wt, "SCHEMAS", self.root / "schemas"),
@@ -64,6 +65,36 @@ class PublishTests(unittest.TestCase):
     def on_origin(self, rel):
         return subprocess.run(["git", "cat-file", "-e", f"main:{rel}"], cwd=self.origin,
                               stderr=subprocess.DEVNULL).returncode == 0
+
+    def test_ordinary_days_feed_weekly_even_during_an_outage(self):
+        feeds = {"OpenAI": ("https://openai.com/news/rss.xml", "https://openai.com/index/")}
+        row = dict(url="https://openai.com/index/new", date="2026-11-17", title="Piste du mardi")
+        cache = wt.RUNS / "rss-openai.json"
+        initial = wt.git("rev-parse", "origin/main")
+        with mock.patch.object(wt.feeds, "FEEDS", feeds), mock.patch.object(wt, "today_paris") as today, \
+                mock.patch.object(wt.feeds, "download") as download, \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            download.return_value = dict(status=200, items=[row, row], validators={})
+            for day in (17, 18):
+                today.return_value = dt.date(2026, 11, day)
+                self.assertEqual(wt.main(["due"]), 0)
+                self.assertEqual(wt.git("rev-parse", "origin/main"), initial)
+                self.assertEqual(self.research_calls, 0)
+                self.assertEqual(json.loads(cache.read_text())["items"], [dict(row, seen="2026-11-17")])
+            self.assertEqual(out.getvalue().count("RIEN À FAIRE"), 2)
+            today.return_value = dt.date(2026, 11, 23)
+            download.side_effect = TimeoutError
+            self.assertEqual(wt.main(["due"]), 0)
+        self.assertIn("Alerte flux RSS", out.getvalue())
+        self.assertIn("PUBLIÉ", out.getvalue())
+        prompt = next(wt.RUNS.glob("weekly-*/research.prompt.md")).read_text()
+        self.assertEqual(prompt.count(row["url"]), 1)
+        self.assertNotIn(row["url"], next(wt.RUNS.glob("weekly-*/synthesis.prompt.md")).read_text())
+        self.assertIn("Alerte flux RSS", self.ed.path.read_text())
+        self.assertIn("OpenAI (1)", self.ed.path.read_text())
+        self.assertFalse(self.on_origin("runs/rss-openai.json"))
+        for path in self.ed.raw_dir.glob("*.json"):
+            self.assertNotIn(row["title"], path.read_text())
 
     def test_failed_push_is_resumed_without_new_research(self):
         rel = "weekly/2026-11-23_ai-weekly.md"

@@ -2,7 +2,7 @@
 """Pipeline de la newsletter watchtower : ai-weekly, ai-monthly, ai-yearly.
 
 Étapes d'un passage :
-  0. relevé des tendances X (Twitter) liées à l'IA, vérifiées par script, qui servent de pistes ;
+  0. collecte RSS quotidienne et relevé des tendances X (Twitter) comme pistes de recherche ;
   1. recherche indépendante par Codex et par Claude (même prompt, sortie JSON) ;
   2. contrôle des liens et des dates disponibles par script ;
   3. rédaction d’affirmations structurées et vérification contradictoire sur extraits ;
@@ -41,9 +41,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory, sources, claims
+    from . import event_memory as memory, sources, claims, feeds
 else:
-    import event_memory as memory, sources, claims
+    import event_memory as memory, sources, claims, feeds
 
 X_HOSTS = memory.X_HOSTS
 normalize_url = memory.normalize_url
@@ -168,6 +168,7 @@ class Edition:
         self.root = root or ROOT
         self.files: dict[str, str] = {}
         self.pages: dict[str, dict] = {}
+        self.feeds = feeds.Snapshot()
         self.kind = kind
         self.published = published
         if kind == "weekly":
@@ -1063,10 +1064,14 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
             f" {dates.get('margin', 0)} dans la marge admise, {dates.get('undated', 0)} réponse(s) sans date,"
             f" {dates.get('unread', 0)} non lue(s)"
             + (f", {dates['archived']} tendance(s) archivée(s)" if dates.get("archived") else "") + ".")
+        if (rss := st.get("feeds")) is not None:
+            lines.append(f"- Flux RSS, {step.lower()} : {rss['sent']} piste(s) transmises"
+                         + (f" ({counts(rss['sources'])})" if rss["sources"] else "")
+                         + ". Un flux ne suffit pas à étayer une affirmation.")
         if (tr := st.get("trends")) is not None:
             lines.append(
                 f"- Relevé des tendances X, {step.lower()} : "
-                + ("en échec, recherche faite sans pistes." if tr.get("error") else
+                + ("en échec, recherche faite sans tendances." if tr.get("error") else
                    f"{tr['kept']} tendance(s) IA vérifiée(s) ({tr['rejected']} écartée(s)), données comme pistes aux"
                    f" recherches ; {tr.get('covered', 0)} rattachée(s) à un sujet sourcé,"
                    f" {tr.get('uncovered', 0)} non rattachée(s)."))
@@ -1085,6 +1090,8 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
             lines.append(f"- Tendances X écartées, {step.lower()} : "
                          + counts({reason: st[f"x_trends_{code}"] for code, reason in TREND_REASONS.items()
                                    if st[f"x_trends_{code}"]}) + ".")
+    if ed.feeds.alerts:
+        lines.append("- **Alerte flux RSS : " + ", ".join(ed.feeds.alerts) + ".**")
     if missing:
         lines.append(f"- Indisponibilité pendant le passage : {', '.join(missing)}.")
     if extra:
@@ -1098,9 +1105,13 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
 def write_atomic(path: Path, text: str) -> None:
     """Écrit puis renomme : un passage interrompu ne laisse pas de fichier tronqué à publier."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as tmp:
-        tmp.write(text)
-    os.replace(tmp.name, path)
+    tmp = tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
+    try:
+        with tmp:
+            tmp.write(text)
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
 
 
 def pick_providers(requested: list[str]) -> tuple[list[str], list[str]]:
@@ -1201,14 +1212,23 @@ def trends_for_prompt(trends: list[dict]) -> str:
                       ensure_ascii=False, indent=1)
 
 
+def feed_leads(ed: Edition, start: dt.date, end: dt.date) -> tuple[str, dict]:
+    leads = ed.feeds.select(start, end, ed.published)
+    stats = {"sent": len(leads), "sources": dict(Counter(r["source"] for r in leads)),
+             "alerts": ed.feeds.alerts}
+    log(f"Flux RSS du {start} au {end} : {stats}")
+    return json.dumps(leads, ensure_ascii=False), stats
+
+
 def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
                   purpose: str, target: str, registry: memory.Registry) -> tuple[list[dict], dict, list[str], list[dict]]:
     """Relevé des tendances, recherche guidée par ces tendances, vérification, contrôle de couverture.
 
     Rend (sujets retenus, statistiques, fournisseurs en échec, tendances qu'aucun sujet ne couvre)."""
     trends, trend_stats = scan_trends(ed, workdir, f"{label}.trends", providers, start, end, purpose)
+    leads, feed_stats = feed_leads(ed, start, end)
     prompt = render(
-        "research.md", today=fr_date(today_paris()), period=fr_range(start, end),
+        "research.md", feeds=leads, today=fr_date(today_paris()), period=fr_range(start, end),
         period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose, target=target,
         history=json.dumps(registry.leads(start, end), ensure_ascii=False),
         trends=trends_for_prompt(trends))
@@ -1218,6 +1238,7 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     kept, rejected, stats = validate_items(results, start, end, ed.pages)
     cited = {normalize_url(u) for e in kept for u in [e["url"], *e["other_urls"]]}
     uncovered = [t for t in trends if normalize_url(t["url"]) not in cited]
+    stats["feeds"] = feed_stats
     stats["trends"] = {**trend_stats, "covered": len(trends) - len(uncovered), "uncovered": len(uncovered)}
     ed.save_raw(f"{label}.validated.json",
               {"kept": kept, "rejected": rejected, "trends_uncovered": uncovered, "stats": stats})
@@ -1327,8 +1348,9 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
                      for path in archive_paths(f"yearly/{prev.path.name}")), "")
     trends = archived_trends(ed.start, ed.end)
     trends_text = "\n".join(f"- {t['date']} · {t.get('title', '')} · {t['url']}" for t in trends) or "(aucune)"
+    leads, feed_stats = feed_leads(ed, ed.start, ed.end)
     research_prompt = render(
-        "research-yearly.md", year=str(ed.published.year), today=fr_date(today_paris()),
+        "research-yearly.md", feeds=leads, year=str(ed.published.year), today=fr_date(today_paris()),
         start_note=NEWSLETTER_START_FR, archive=archive, trends=trends_text, timeline=timeline,
         previous=previous or "(pas de rétrospective l'année précédente)")
     results = research_all(research_prompt, SCHEMAS / "impact.schema.json", workdir, "impact", providers)
@@ -1336,6 +1358,7 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
         ed.save_raw(f"impact.{provider}.json", data)
     topics, rejected, stats = validate_impact(results, ed.start, ed.end,
                                               {normalize_url(t["url"]): t["date"] for t in trends}, ed.pages)
+    stats["feeds"] = feed_stats
     ed.save_raw("impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
     if len(topics) < 6:
         raise PipelineError(f"seulement {len(topics)} sujets d'impact retenus : trop peu pour publier")
@@ -1510,6 +1533,7 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
     workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=RUNS))
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
     built = Edition(ed.kind, ed.published, workdir)
+    built.feeds = ed.feeds
     BUILDERS[ed.kind](built, workdir, providers, missing)
     if not push:
         return built.path
@@ -1524,7 +1548,7 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    p_due = sub.add_parser("due", help="produit les éditions attendues aujourd'hui (tâche quotidienne)")
+    p_due = sub.add_parser("due", help="relève les flux RSS et produit les éditions attendues aujourd'hui")
     p_due.add_argument("--today", type=dt.date.fromisoformat, default=None)
     p_due.add_argument("--dry-run", action="store_true")
     p_due.add_argument("--no-push", action="store_true")
@@ -1558,6 +1582,10 @@ def main(argv: list[str] | None = None) -> int:
             push = not args.no_push and not args.dry_run
             if push:
                 _deadline = time.monotonic() + RUN_BUDGET
+            if not args.dry_run:
+                snapshot = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related,
+                                         write_atomic if push else None)
+            if push:
                 pull_rebase()
             editions = due_editions(today, on_remote if push else None)
             if not editions:
@@ -1569,6 +1597,7 @@ def main(argv: list[str] | None = None) -> int:
             done, failures = [], []
             for ed in editions:  # un échec n'empêche pas les éditions suivantes
                 try:
+                    ed.feeds = snapshot
                     path = produce(ed, list(PROVIDERS), push=push, force=False)
                     if path is not None:
                         done.append(str(path.relative_to(ROOT)))
@@ -1587,6 +1616,7 @@ def main(argv: list[str] | None = None) -> int:
         ed = Edition(args.command, args.date) if args.date else default_edition(args.command, today_paris())
         if not args.no_push:
             pull_rebase()
+        ed.feeds = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related, refresh=False)
         path = produce(ed, providers, push=not args.no_push, force=args.force)
         if path is None:
             print(f"RIEN À FAIRE ({ed.path.relative_to(ROOT)})")

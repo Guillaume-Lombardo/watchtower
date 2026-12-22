@@ -91,6 +91,7 @@ class PipelineTests(unittest.TestCase):
         for d in ("prompts", "schemas"):
             shutil.copytree(REAL_ROOT / d, self.root / d)
         patches = [
+            mock.patch.object(wt.feeds, "FEEDS", {}),
             mock.patch.object(wt, "ROOT", self.root),
             mock.patch.object(wt, "PROMPTS", self.root / "prompts"),
             mock.patch.object(wt, "SCHEMAS", self.root / "schemas"),
@@ -178,6 +179,24 @@ class PipelineTests(unittest.TestCase):
                 self.assertRegex(text, r"\*\[\^generation-ia\]\n\n\[\^generation-ia\]: \*\*Texte généré")
                 _, body = wt.read_front_matter(edition.read_text())
                 self.assertNotIn(f"{wt.REPO_URL}/issues", wt.strip_method_section(body))
+
+    def test_each_gap_and_yearly_search_get_their_own_feeds(self):
+        self.archive(self.produce("weekly", D(2026, 11, 23)))
+        rows = [dict(date=date, url=f"https://openai.com/index/{i}", title=f"Piste {i}", seen=seen)
+                for i, (date, seen) in enumerate([
+                    ("2026-11-15", "2026-11-16"), ("2026-11-16", "2026-11-16"),
+                    ("2026-11-30", "2026-12-01"), ("2026-11-29", "2026-12-02"),
+                    ("2026-12-19", "2026-12-20"), ("2026-12-20", "2026-12-20"),
+                    ("2026-12-18", "2026-12-21")])]
+        for kind, day, expected in (("monthly", 1, {"gap1": [0], "gap2": [2]}),
+                                    ("yearly", 20, {"impact": [0, 1, 2, 3, 4]})):
+            ed = wt.Edition(kind, D(2026, 12, day))
+            ed.feeds = wt.feeds.Snapshot({"OpenAI": rows})
+            path = wt.produce(ed, ["claude"], push=False, force=False)
+            for label, indices in expected.items():
+                prompt = (path.parents[1] / f"{label}.prompt.md").read_text()
+                self.assertEqual([i for i, r in enumerate(rows) if r["url"] in prompt], indices)
+                self.assertIn("Flux RSS", path.read_text())
 
     def test_no_free_markdown_even_with_five_identical_links(self):
         def bad(prompt, workdir, label, schema, search):
