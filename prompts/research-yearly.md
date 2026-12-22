@@ -13,6 +13,12 @@ Le but est de comparer, pour les sujets de l'année, **ce qu'ils semblaient êtr
    - **l'impact constaté** avec des éléments vérifiables et récents (`role` = `impact`) : adoption (utilisateurs, téléchargements, parts de marché, usage par les développeurs et les entreprises), effets économiques (prix, investissements, cours, chiffre d'affaires), suites (concurrents qui ont suivi, régulations, procès), ou au contraire abandon, retard, recul.
 3. Donne un verdict : `surestime`, `sous-estime`, `conforme`, ou `trop-tot` s'il est encore impossible de juger. Les notes `hype` et `impact` (1 à 5) doivent être cohérentes avec le verdict.
 
+## Chronologie des événements
+
+Registre daté, éventuellement partiel, à recouper avec les archives et la recherche complémentaire. Regroupe les occurrences du même `event_id`, distingue lancement (`new`), suite (`update`) et simple reprise (`repeat`). Une date de reprise ne redéfinit pas la date initiale. En cas de divergence (`conflicts`), expose les versions ou omets le détail incertain. Plusieurs recherches ou URL ne prouvent pas l’indépendance des sources.
+
+{{timeline}}
+
 ## Règles
 
 - Chaque URL doit être une page que tu as effectivement vue pendant cette recherche ; n'en reconstruis jamais de mémoire. Un script vérifiera chaque lien et écartera les sujets sans preuve valide.

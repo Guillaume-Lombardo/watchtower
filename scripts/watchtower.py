@@ -42,6 +42,14 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from . import event_memory as memory
+else:
+    import event_memory as memory
+
+X_HOSTS = memory.X_HOSTS
+normalize_url = memory.normalize_url
+
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
 SCHEMAS = ROOT / "schemas"
@@ -79,7 +87,6 @@ BLOCKED_CODES = {401, 402, 403, 405, 406, 408, 425, 429, 451, 999}
 # Liens X (Twitter) : l'identifiant d'un post ou d'une page tendance encode sa date (« snowflake »,
 # millisecondes depuis l'époque X). Les pages tendances (/i/trending/<id>) sont des résumés générés par X :
 # elles attestent qu'un sujet a fait parler, sans être une source primaire.
-X_HOSTS = {"x.com", "twitter.com", "mobile.twitter.com", "mobile.x.com"}
 X_STATUS = re.compile(r"^/(?:[A-Za-z0-9_]{1,15}/status(?:es)?|i/web/status|i/trending)/(\d{6,20})(?:/|$)")
 X_TRENDING = re.compile(r"^/i/trending/\d+")
 # Filtre des pages tendances X : on ne garde que celles dont le titre ou le résumé (rendus par X côté serveur)
@@ -103,7 +110,6 @@ AI_WEAK_TERMS = re.compile(
     r"(\s?-?\d[\w.]*|\s(?:cli|api|code|app|pro|ultra|opus|sonnet|haiku|fable))?\b", re.I)
 X_EPOCH_MS = 1288834974657
 BUZZ_LEVELS = ["inconnu", "faible", "moyen", "fort"]
-TRACKING_PARAMS = re.compile(r"^(utm_|fbclid$|gclid$|mc_|ref$|ref_src$|cmpid$|ocid$|guccounter$)")
 
 
 class PipelineError(RuntimeError):
@@ -454,22 +460,6 @@ def synthesize(prompt: str, workdir: Path, label: str, providers: list[str], all
 # --------------------------------------------------------------------------- liens
 
 
-def normalize_url(url: str) -> str:
-    try:
-        p = urllib.parse.urlsplit(url.strip())
-    except ValueError:
-        return url.strip()
-    host = (p.netloc.rsplit("@", 1)[-1] or "").lower()
-    if host.startswith("www."):
-        host = host[4:]
-    query = urllib.parse.urlencode(
-        [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True) if not TRACKING_PARAMS.match(k)])
-    path = p.path.rstrip("/") or "/"
-    if host in X_HOSTS:  # ?s=20, ?t=… : paramètres de partage, même post
-        host, query = "x.com", ""
-    return urllib.parse.urlunsplit(("https", host, path, query, ""))
-
-
 # Métadonnées de publication d'abord ; les balises génériques (souvent la date de mise à jour) ensuite.
 PUBLISHED_META = re.compile(
     r"""<meta[^>]+(?:property|name|itemprop)\s*=\s*["'](?:article:published_time|og:published_time|"""
@@ -698,7 +688,7 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
 
     merged: dict[str, dict] = {}
     rejected = []
-    for provider, item in raw:
+    for provider, item in sorted(raw, key=lambda pair: (pair[0], json.dumps(pair[1], sort_keys=True))):
         url = str(item.get("url", "")).strip()
         others = [str(u).strip() for u in item.get("other_urls", []) or [] if str(u).strip()]
         candidates = [u for u in [url, *others] if u and usable(u)]
@@ -734,6 +724,12 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
                 and not any(host_of(u) in X_HOSTS for u in candidates)):
             level, notes = "inconnu", ""
         key = normalize_url(main)
+        if not memory.specific(key):
+            key = memory.source_key(main, item["title"])
+        variant = memory.observation(item, provider, main, extra.copy())
+        variant["date"] = claimed.isoformat()
+        due = parse_day(variant["due_date"])
+        variant["due_date"] = due.isoformat() if due and due >= claimed else ""
         entry = merged.get(key)
         if entry is None:
             category = item.get("category") if item.get("category") in CATEGORIES else "usages"
@@ -748,6 +744,7 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
                 "source": item.get("source", "") if main == url else host_of(main),
                 "url": main,
                 "other_urls": extra,
+                "observations": [variant],
                 "found_by": [provider],
                 "link_check": checks[main]["verdict"],
                 "x_buzz": level,
@@ -756,8 +753,7 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         else:
             if provider not in entry["found_by"]:
                 entry["found_by"].append(provider)
-            if len(item.get("summary", "")) > len(entry["summary"]):
-                entry["summary"] = item["summary"].strip()
+            entry["observations"].append(variant)
             entry["importance"] = max(entry["importance"], importance(item.get("importance")))
             if BUZZ_LEVELS.index(level) > BUZZ_LEVELS.index(entry["x_buzz"]):
                 entry["x_buzz"] = level
@@ -768,6 +764,7 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
                     entry["other_urls"].append(u)
     kept = sorted(merged.values(), key=lambda e: (-len(e["found_by"]), -e["importance"], e["category"]))
     for entry in kept:
+        entry["conflicts"] = memory.conflicts(entry["observations"])
         entry["date_check"] = date_check(checks[entry["url"]], start, end)
         entry["other_date_checks"] = [date_check(checks[u], start, end) for u in entry["other_urls"]]
         # Titre et résumé des pages tendances, lus par le script : la synthèse s'appuie dessus pour décrire le buzz.
@@ -895,12 +892,16 @@ def check_markdown(md: str, allowed: set[str]) -> list[str]:
 # --------------------------------------------------------------------------- éditions publiées
 
 
-def archives(pattern: str):
-    """Lire les octets publiés, sans inclure les brouillons ni les résidus locaux."""
+def archive_paths(pattern: str):
     directory = pattern.split("/")[0]
     for name in git("ls-tree", "-r", "--name-only", "-z", "origin/main", "--", directory).split("\0"):
         if name and Path(name).match(pattern):
-            yield ROOT / name, git("show", f"origin/main:{name}")
+            yield ROOT / name
+
+
+def archive_text(path: Path) -> str:
+    """Lire les octets publiés, sans inclure les brouillons ni les résidus locaux."""
+    return git("show", f"origin/main:{path.relative_to(ROOT)}")
 
 
 def read_front_matter(text: str) -> tuple[dict, str]:
@@ -917,10 +918,76 @@ def read_front_matter(text: str) -> tuple[dict, str]:
     return meta, m.group(2)
 
 
+def published_by(path: Path, cutoff: dt.date) -> bool:
+    day = parse_day(path.name[:10])
+    return bool(day and day <= cutoff)
+
+
+def published_raw(cutoff: dt.date, pattern: str):
+    """Le fichier d'édition publié doit exister lui aussi, même pour les anciens raw."""
+    published = {(kind, path.name[:10]) for kind in ("weekly", "monthly")
+                 for path in archive_paths(f"{kind}/*_ai-{kind}.md") if published_by(path, cutoff)}
+    for path in archive_paths(f"raw/*/*/{pattern}"):
+        if (path.parents[1].name, path.parent.name) in published:
+            yield path
+
+
+def rebuild(ed: Edition) -> memory.Registry:
+    try:
+        return load_registry(ed)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise PipelineError(f"registre d’événements illisible : {exc}") from exc
+
+
+def load_registry(ed: Edition) -> memory.Registry:
+    # Les bilans peuvent utiliser l’hebdo déjà publié le même jour. Jamais l’inverse.
+    registry = memory.Registry()
+    folders = {}
+    cutoff = ed.end if ed.kind == "weekly" else ed.published
+    for path in published_raw(cutoff, "*.json"):
+        kind, day = path.parents[1].name, path.parent.name
+        if day == ed.published.isoformat() and kind != "weekly":
+            continue
+        if re.fullmatch(r"events\.json|(?:research|gap[0-9]+)\.(?:validated|claude|codex)\.json", path.name):
+            folders.setdefault((day, kind), {})[path.name] = path
+    for (day, kind), files in sorted(folders.items(), key=lambda p: (p[0][0], p[0][1] != "weekly")):
+        if "events.json" in files:
+            report = json.loads(archive_text(files["events.json"]))
+            if report["version"] != 1 or (report["published"], report["edition"]) != (day, kind):
+                raise PipelineError(f"registre incompatible : {kind} {day}")
+            for event in report["events"]:
+                if (event["published"], event["edition"]) != (day, kind) or any(
+                        i["date"] > day or any(v["date"] > day for v in i["observations"])
+                        for i in event["items"]):
+                    raise PipelineError(f"événement hors édition : {kind} {day}")
+            registry.remember(report["events"])
+            continue
+        items, trends = [], []
+        for name in sorted(files):
+            if not name.endswith(".validated.json"):
+                continue
+            data = json.loads(archive_text(files[name]))
+            label = name.split(".")[0]
+            kept = [item for item in data["kept"] if item["date"] <= day]
+            originals = {}
+            for provider in PROVIDERS:
+                source = files.get(f"{label}.{provider}.json")
+                if source:
+                    originals[provider] = [v for v in json.loads(archive_text(source))["items"]
+                                           if isinstance(v, dict) and str(v.get("date", "")) <= day]
+            memory.restore(kept, originals)
+            items.extend(kept)
+            trends.extend(data.get("trends_uncovered", []))
+        registry.record(kind, day, items, trends)
+    return registry
+
+
 def editions_overlapping(kind: str, start: dt.date, end: dt.date) -> list[tuple[Path, dict, str]]:
     found = []
-    for path, text in archives(f"{kind}/*.md"):
-        meta, body = read_front_matter(text)
+    for path in archive_paths(f"{kind}/*.md"):
+        if not published_by(path, end + dt.timedelta(days=1)):
+            continue
+        meta, body = read_front_matter(archive_text(path))
         s, e = parse_day(meta.get("period_start", "")), parse_day(meta.get("period_end", ""))
         if s and e and s <= end and e >= start:
             found.append((path, meta, body))
@@ -1137,7 +1204,7 @@ def trends_for_prompt(trends: list[dict]) -> str:
 
 
 def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
-                  purpose: str, target: str) -> tuple[list[dict], dict, list[str], list[dict]]:
+                  purpose: str, target: str, registry: memory.Registry) -> tuple[list[dict], dict, list[str], list[dict]]:
     """Relevé des tendances, recherche guidée par ces tendances, vérification, contrôle de couverture.
 
     Rend (sujets retenus, statistiques, fournisseurs en échec, tendances qu'aucun sujet ne couvre)."""
@@ -1145,6 +1212,7 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     prompt = render(
         "research.md", today=fr_date(today_paris()), period=fr_range(start, end),
         period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose, target=target,
+        history=json.dumps(registry.leads(start, end), ensure_ascii=False),
         trends=trends_for_prompt(trends))
     results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers)
     for provider, data in results.items():
@@ -1161,24 +1229,36 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
 
 
 def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
+    registry = rebuild(ed)
     items, stats, failed, uncovered = research_step(
         ed, workdir, "research", providers, ed.start, ed.end,
-        purpose="l'édition hebdomadaire ai-weekly", target="25 à 45")
-    if len(items) < 8:
-        raise PipelineError(f"seulement {len(items)} sujets retenus : trop peu pour publier")
+        purpose="l'édition hebdomadaire ai-weekly", target="25 à 45", registry=registry)
+    report = registry.record(ed.kind, ed.published.isoformat(), items, uncovered)
+    ed.save_raw("events.json", report)
+    events = [e for e in report["events"] if e["status"] != "repeat"]
+    items = [i for event in events for i in event["items"]]
+    echoes = {echo["url"] for echo in report["echoes"]}
+    uncovered = [t for t in uncovered if t["url"] not in echoes]
+    if len(events) < 8:
+        raise PipelineError(f"seulement {len(events)} événements distincts : trop peu pour publier")
     synth_prompt = render(
         "synthesis-weekly.md", period=fr_range(ed.start, ed.end), published=fr_date(ed.published),
-        items_json=json.dumps(items, ensure_ascii=False, indent=1),
+        items_json=json.dumps(events, ensure_ascii=False),
         trends_json=trends_for_prompt(uncovered))
     allowed = {u for e in items for u in [e["url"], *e["other_urls"]]} | {t["url"] for t in uncovered}
     body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
     steps = {"Recherches": stats}
+    counts = Counter(e["status"] for e in report["events"])
+    extra = (f"Registre des événements : {counts['new']} nouveauté(s), {counts['update']} suite(s), "
+             f"{counts['repeat']} reprise(s) et {len(echoes)} tendance(s) déjà connue(s) écartées. "
+             "Le nombre de recherches ou de liens ne garantit pas une confirmation indépendante.")
     text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
-            + body.strip() + "\n" + method_section(ed, steps, writer, missing + failed))
+            + body.strip() + "\n" + method_section(ed, steps, writer, missing + failed, extra))
     ed.write(ed.path, text)
 
 
 def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
+    registry = rebuild(ed)
     weeklies = editions_overlapping("weekly", ed.start, ed.end)
     covered = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in weeklies]
     gaps = uncovered_ranges(ed.start, ed.end, covered)
@@ -1189,7 +1269,7 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
             ed, workdir, f"gap{i}", providers, gs, ge,
             purpose=f"l'édition mensuelle ai-monthly de {MOIS[ed.start.month - 1]} {ed.start.year} "
                     "(jours non couverts par les éditions hebdomadaires)",
-            target=f"{max(5, min(45, days * 4))} environ")
+            target=f"{max(5, min(45, days * 4))} environ", registry=registry)
         gap_items += items
         failed += f
         stats_by_step[f"Recherche complémentaire {fr_range(gs, ge)}"] = stats
@@ -1197,15 +1277,20 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
         raise PipelineError("aucune édition hebdomadaire ni recherche complémentaire pour ce mois")
     for i, item in enumerate(gap_items, 1):
         item["id"] = f"C{i}"
+    report = registry.record(ed.kind, ed.published.isoformat(), gap_items, [])
+    report["timeline"] = registry.timeline(ed.start, ed.end)
+    ed.save_raw("events.json", report)
     weekly_text = "\n\n".join(
         f"=== Édition {p.name} ({m['period_start']} → {m['period_end']}) ===\n{strip_method_section(b)}"
         for p, m, b in weeklies) or "(aucune)"
     allowed = {u for _, _, b in weeklies for u in markdown_urls(strip_method_section(b))}
     allowed |= {u for e in gap_items for u in [e["url"], *e["other_urls"]]}
+    allowed.update(r["url"] for r in report["timeline"])
     month = f"{MOIS[ed.start.month - 1]} {ed.start.year}"
     synth_prompt = render(
         "synthesis-monthly.md", month=month, period_start=ed.start.isoformat(), period_end=ed.end.isoformat(),
-        weeklies=weekly_text, gap_json=json.dumps(gap_items, ensure_ascii=False, indent=1) if gap_items else "[]")
+        timeline=json.dumps(report["timeline"], ensure_ascii=False),
+        weeklies=weekly_text, gap_json=json.dumps(report["events"], ensure_ascii=False))
     body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
     extra = (f"Éditions hebdomadaires utilisées : {', '.join(p.name for p, _, _ in weeklies)}."
              if weeklies else "Aucune édition hebdomadaire sur ce mois.")
@@ -1221,9 +1306,9 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
 def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
     """Tendances X vérifiées lors des passages précédents (raw/), datées de [start, end], sans doublon."""
     found: dict[str, dict] = {}
-    for _, text in archives("raw/*/*/*trends.validated.json"):
+    for path in published_raw(end + dt.timedelta(days=1), "*trends.validated.json"):
         try:
-            data = json.loads(text)
+            data = json.loads(archive_text(path))
         except (OSError, json.JSONDecodeError):
             continue
         for t in data.get("kept", []):
@@ -1234,6 +1319,14 @@ def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
 
 
 def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
+    registry = rebuild(ed)
+    report = registry.record(ed.kind, ed.published.isoformat(), [], [])
+    report["timeline"] = registry.timeline(ed.start, ed.end)
+    ed.save_raw("events.json", report)
+    # Borner le contexte de la rétrospective, sans tronquer le registre publié.
+    selected = sorted(report["timeline"], key=lambda r: (r["status"] == "repeat",
+                      -r["importance"], r["date"]))[:240]
+    timeline = json.dumps(sorted(selected, key=lambda r: r["date"]), ensure_ascii=False)
     monthlies = editions_overlapping("monthly", ed.start, ed.end)
     monthly_periods = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in monthlies]
     # Un hebdo n'est repris que s'il couvre des jours de l'année qu'aucun mensuel ne couvre.
@@ -1244,13 +1337,13 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
         f"=== {p.parent.name}/{p.name} ({m['period_start']} → {m['period_end']}) ===\n{strip_method_section(b)}"
         for p, m, b in [*monthlies, *weeklies]) or "(aucune archive)"
     prev = Edition("yearly", dt.date(ed.published.year - 1, 12, 20))
-    previous = next((strip_method_section(read_front_matter(text)[1])
-                     for _, text in archives(f"yearly/{prev.path.name}")), "")
+    previous = next((strip_method_section(read_front_matter(archive_text(path))[1])
+                     for path in archive_paths(f"yearly/{prev.path.name}")), "")
     trends = archived_trends(ed.start, ed.end)
     trends_text = "\n".join(f"- {t['date']} · {t.get('title', '')} · {t['url']}" for t in trends) or "(aucune)"
     research_prompt = render(
         "research-yearly.md", year=str(ed.published.year), today=fr_date(today_paris()),
-        start_note=NEWSLETTER_START_FR, archive=archive, trends=trends_text,
+        start_note=NEWSLETTER_START_FR, archive=archive, trends=trends_text, timeline=timeline,
         previous=previous or "(pas de rétrospective l'année précédente)")
     results = research_all(research_prompt, SCHEMAS / "impact.schema.json", workdir, "impact", providers)
     for provider, data in results.items():
@@ -1263,9 +1356,10 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     allowed = {u for _, _, b in [*monthlies, *weeklies] for u in markdown_urls(strip_method_section(b))}
     allowed |= {ev["url"] for t in topics for ev in t["evidence"]}
     allowed |= set(markdown_urls(previous))
+    allowed.update(r["url"] for r in selected)
     synth_prompt = render(
         "synthesis-yearly.md", year=str(ed.published.year), prev_year=str(ed.published.year - 1),
-        next_year=str(ed.published.year + 1), archive=archive,
+        next_year=str(ed.published.year + 1), archive=archive, timeline=timeline,
         impact_json=json.dumps(topics, ensure_ascii=False, indent=1),
         previous=previous or "(pas de rétrospective l'année précédente)")
     body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)

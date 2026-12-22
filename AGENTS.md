@@ -27,5 +27,5 @@ Dépôt public : chaque commit est visible de tous.
 - `python3 -m unittest discover -s tests` avant toute PR.
 - `python3 scripts/watchtower.py due --dry-run --today AAAA-MM-JJ` pour voir ce qui serait produit
   un jour donné.
-- Tester un changement de prompt avec `--no-push` : les fichiers sont écrits sans commit ni push ;
-  les supprimer ensuite (`git clean`/`git checkout`) avant de pousser la branche.
+- Tester un changement de prompt avec `--no-push` (et `--force` pour une édition existante).
+  Retirer uniquement le dossier du brouillon créé sous `runs/` après vérification.

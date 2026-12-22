@@ -72,8 +72,8 @@ class PipelineTests(unittest.TestCase):
                 for u in urls}),
             mock.patch.object(wt, "provider_levels", lambda: {}),
             mock.patch.object(wt, "git", lambda *a, **k: ""),
-            mock.patch.object(wt, "archives", lambda pattern: (
-                (p, p.read_text()) for p in sorted(self.root.glob(pattern)))),
+            mock.patch.object(wt, "archive_paths", lambda pattern: sorted(self.root.glob(pattern))),
+            mock.patch.object(wt, "archive_text", Path.read_text),
         ]
         for p in patches:
             p.start()
@@ -105,18 +105,34 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("- Relevé des tendances X, recherches : 3 tendance(s) IA vérifiée(s) (0 écartée(s)), données"
                       " comme pistes aux recherches ; 1 rattachée(s) à un sujet sourcé, 2 non rattachée(s).", text)
 
+        report = json.loads((self.root / "raw/weekly/2026-11-23/events.json").read_text())
+        eid = report["events"][0]["event_id"]
+        self.assertIn(eid, (weekly.parents[1] / "synthesis.prompt.md").read_text())
+        next_week = self.produce("weekly", D(2026, 11, 30))
+        self.assertIn(eid, (next_week.parents[1] / "research.prompt.md").read_text())
+
         monthly = self.produce("monthly", D(2026, 12, 1))
         self.archive(monthly)
         inputs = json.loads((self.root / "raw/monthly/2026-12-01/inputs.json").read_text())
         self.assertEqual(inputs["weeklies"], ["2026-11-23_ai-weekly.md"])
         self.assertEqual(inputs["gaps"], [["2026-11-01", "2026-11-15"], ["2026-11-23", "2026-11-30"]])
         self.assertIn("ai-monthly de novembre 2026", monthly.read_text())
+        month = json.loads((self.root / "raw/monthly/2026-12-01/events.json").read_text())
+        self.assertIn(eid, {r["event_id"] for r in month["timeline"]})
+        self.assertIn(eid, (monthly.parents[1] / "synthesis.prompt.md").read_text())
+        self.assertNotIn(eid, (monthly.parents[1] / "gap1.prompt.md").read_text())
+        self.assertIn(eid, (monthly.parents[1] / "gap2.prompt.md").read_text())
+        gap_id = month["events"][0]["event_id"]
 
         # Hebdo d'octobre sans mensuel d'octobre : il reste dans les archives de l'année.
         legacy = self.produce("weekly", D(2026, 10, 12))
         legacy.write_text(legacy.read_text().replace("<!--\n", "---\n", 1).replace("\n-->\n", "\n---\n", 1))
         self.archive(legacy)
         yearly = self.produce("yearly", D(2026, 12, 20))
+        for prompt in ("impact", "synthesis"):
+            context = (yearly.parents[1] / f"{prompt}.prompt.md").read_text()
+            self.assertIn(eid, context)
+            self.assertIn(gap_id, context)
         text = yearly.read_text()
         self.assertIn("rétrospective 2026", text)
         self.assertIn("1 édition(s) mensuelle(s), 1 hebdomadaire(s), 12 tendance(s) X archivée(s)", text)
