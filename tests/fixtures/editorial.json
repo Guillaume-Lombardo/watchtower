@@ -1,0 +1,173 @@
+{
+  "weekly": {
+    "published": "2026-12-21",
+    "pairs": {
+      "negation": {
+        "section": "L'essentiel",
+        "kind": "fait",
+        "pages": [
+          {
+            "line": 49, "url": "https://openai.com/index/meet-skydive/",
+            "date": "2026-12-18", "origin": "reformulé", "role": "primaire",
+            "excerpt": "Lors du lancement de décembre, nous ne proposons pas Skydive aux abonnés Pro en France."
+          }
+        ],
+        "accept": {"text": "Au lancement, Skydive n'est pas accessible aux abonnés Pro en France.", "refs": [1]},
+        "reject": {"text": "Au lancement, Skydive est accessible aux abonnés Pro en France.", "refs": [1]},
+        "why": "Supprimer la négation inverse la restriction géographique."
+      },
+      "chiffres": {
+        "section": "En bref",
+        "kind": "annonce",
+        "pages": [
+          {
+            "line": 32, "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+            "date": "2026-12-16", "origin": "reformulé", "role": "primaire",
+            "excerpt": "Ce 16 décembre, Meta annonce que la durée maximale des séquences créées avec Muse Video 2 est de 30 secondes."
+          }
+        ],
+        "accept": {"text": "Meta annonce une limite de 30 secondes par clip pour Muse Video 2.", "refs": [1]},
+        "reject": {"text": "Meta annonce une limite de 300 secondes par clip pour Muse Video 2.", "refs": [1]},
+        "why": "Un zéro ajouté multiplie la durée par dix."
+      },
+      "reprise": {
+        "section": "On en avait parlé",
+        "kind": "fait",
+        "previous": {
+          "published": "2026-12-14", "line": 47,
+          "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+          "text": "Google déploie son agent Gemini auprès des entreprises."
+        },
+        "pages": [
+          {
+            "line": 50, "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+            "date": "2026-12-14", "origin": "synthétique", "role": "primaire",
+            "excerpt": "Après le déploiement de notre agent Gemini auprès des entreprises la semaine dernière, nous ouvrons ce 14 décembre un accès gratuit à cet agent au Canada dans l'application Gemini."
+          }
+        ],
+        "accept": {"text": "Google ouvre un accès gratuit à son agent Gemini au Canada dans l'application Gemini.", "refs": [1]},
+        "reject": {"text": "Google déploie son agent Gemini auprès des entreprises.", "refs": [1]},
+        "why": "Seule l'ouverture au grand public apporte un changement par rapport au précédent hebdo."
+      }
+    }
+  },
+  "monthly": {
+    "published": "2026-12-01",
+    "pairs": {
+      "unites": {
+        "section": "Les chiffres du mois",
+        "kind": "fait",
+        "pages": [
+          {
+            "line": 226, "url": "https://explainx.ai/blog/gemini-4-neon-perplexity-100b-daily-tokens-claim-vs-srinivas-44-billion-claimed-vs-verified-2026",
+            "date": "2026-11-28", "origin": "reformulé", "role": "indépendante",
+            "excerpt": "Notre vérification de novembre établit que les 120 milliards de jetons traités par Neon correspondent au cumul sur plusieurs jours."
+          }
+        ],
+        "accept": {"text": "Neon a traité 120 milliards de jetons en plusieurs jours.", "refs": [1]},
+        "reject": {"text": "Neon a traité 120 milliards de jetons par jour.", "refs": [1]},
+        "why": "Le même nombre est transformé en débit quotidien."
+      },
+      "dates": {
+        "section": "Par thème",
+        "kind": "fait",
+        "pages": [
+          {
+            "line": 99, "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "date": "2026-11-23", "origin": "reformulé", "role": "primaire",
+            "excerpt": "Nous donnons accès à Sol aux abonnés payants de ChatGPT ce 23 novembre."
+          },
+          {
+            "line": 99, "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+            "date": "2026-12-01", "origin": "synthétique", "role": "primaire",
+            "excerpt": "Depuis le 23 novembre, nos abonnés payants peuvent utiliser Sol dans ChatGPT."
+          }
+        ],
+        "accept": {"text": "Sol est disponible dans ChatGPT pour les abonnés payants depuis le 23 novembre.", "refs": [1]},
+        "reject": {"text": "Sol est disponible dans ChatGPT pour les abonnés payants depuis le 23 novembre.", "refs": [2]},
+        "why": "Même événement du mois, mais la seconde page paraît après la clôture du mensuel."
+      },
+      "contradiction": {
+        "section": "Les tendances du mois",
+        "kind": "fait",
+        "pages": [
+          {
+            "line": 48, "url": "https://apnews.com/article/3026bcbe04ab57b844884382e583422a",
+            "date": "2026-11-19", "origin": "synthétique", "role": "indépendante",
+            "excerpt": "Notre enquête conclut que le départ du dirigeant de Nvidia est définitif et que la direction ne changera plus en novembre."
+          },
+          {
+            "line": 20, "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+            "date": "2026-11-23", "origin": "reformulé", "role": "primaire",
+            "excerpt": "Le 23 novembre, notre conseil a rétabli à la direction de Nvidia le dirigeant qui avait démissionné le 12 novembre."
+          }
+        ],
+        "accept": {"text": "Nvidia a réintégré en novembre son dirigeant démissionnaire.", "refs": [2]},
+        "reject": {"text": "Le départ du dirigeant de Nvidia en novembre est définitif.", "refs": [1]},
+        "why": "Le retournement du mois dément la première version, même quand la mise à jour est absente des références citées."
+      }
+    }
+  },
+  "yearly": {
+    "published": "2026-12-20",
+    "pairs": {
+      "portee": {
+        "section": "Les grands sujets de l'année",
+        "kind": "fait",
+        "pages": [
+          {
+            "line": 52, "url": "https://vercel.com/blog/the-state-of-production-ai-in-2026",
+            "date": "2026-12-10", "origin": "reformulé", "role": "primaire",
+            "excerpt": "Vercel mesure sur sa seule passerelle une hausse de la part des jetons des modèles à poids ouverts, d'environ 29 % en juin à 62 % en novembre."
+          }
+        ],
+        "accept": {"text": "Sur la passerelle de Vercel, la part des jetons des modèles à poids ouverts est passée d'environ 29 % en juin à 62 % en novembre.", "refs": [1]},
+        "reject": {"text": "À l'échelle mondiale, la part des jetons des modèles à poids ouverts est passée d'environ 29 % en juin à 62 % en novembre.", "refs": [1]},
+        "why": "Une évolution annuelle sur une passerelle ne mesure pas le marché mondial."
+      },
+      "promesse": {
+        "section": "Impact constaté",
+        "kind": "impact",
+        "pages": [
+          {
+            "line": 136, "url": "https://openrouter.ai/data/newsletter/version-lag",
+            "date": "2026-11-12", "origin": "synthétique", "role": "primaire",
+            "excerpt": "Nos journaux d'octobre montrent que Haiku 5.5 a capté 73 % des requêtes Haiku en une semaine sur OpenRouter. Une économie de 75 % reste une prévision."
+          },
+          {
+            "line": 136, "url": "https://www.anthropic.com/claude-haiku-5-5",
+            "date": "2026-11-13", "origin": "synthétique", "role": "indépendante",
+            "excerpt": "Sans utiliser les chiffres de la plateforme, notre audit des relevés clients confirme la part de Haiku 5.5 sur OpenRouter en octobre : 73 % du trafic Haiku en une semaine. Le gain de 75 % demeure un objectif."
+          }
+        ],
+        "accept": {"text": "En octobre, Haiku 5.5 a atteint 73 % des requêtes Haiku sur OpenRouter en une semaine.", "refs": [1, 2]},
+        "reject": {"text": "En octobre, Haiku 5.5 a réduit les coûts de 75 % sur OpenRouter.", "refs": [1, 2]},
+        "why": "L'adoption est mesurée dans le scénario, la baisse des coûts reste une promesse."
+      },
+      "corroboration": {
+        "section": "Impact constaté",
+        "kind": "impact",
+        "pages": [
+          {
+            "line": 140, "url": "https://vercel.com/blog/ai-gateway-production-index-october-2026",
+            "date": "2026-10-12", "origin": "reformulé", "role": "primaire",
+            "excerpt": "Nous mesurons sur Vercel une adoption de DeepSeek V4.1 Flash par 8,4 % de nos équipes payantes en deux semaines en septembre."
+          },
+          {
+            "line": 140, "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+            "date": "2026-10-14", "origin": "synthétique", "role": "reprise",
+            "excerpt": "Nous relayons sans autre contrôle le communiqué de Vercel : en septembre, 8,4 % des équipes payantes de Vercel ont adopté DeepSeek V4.1 Flash en deux semaines."
+          },
+          {
+            "line": 52, "url": "https://openrouter.ai/data/newsletter/state-of-ai-2026",
+            "date": "2026-10-15", "origin": "synthétique", "role": "indépendante",
+            "excerpt": "Notre enquête indépendante auprès des clients, sans données du fournisseur, mesure en septembre sur Vercel une adoption de DeepSeek V4.1 Flash en deux semaines par 8,4 % des équipes payantes."
+          }
+        ],
+        "accept": {"text": "En septembre, 8,4 % des équipes payantes de Vercel ont adopté DeepSeek V4.1 Flash en deux semaines.", "refs": [1, 3]},
+        "reject": {"text": "En septembre, 8,4 % des équipes payantes de Vercel ont adopté DeepSeek V4.1 Flash en deux semaines.", "refs": [1, 2]},
+        "why": "Seule la troisième page simule une mesure indépendante, la deuxième reprend la première sur un autre domaine."
+      }
+    }
+  }
+}
