@@ -254,7 +254,9 @@ pour les recherches d’actualité et d’impact. Le relevé de tendances ayant 
 reste identique, même vide ou partiel. Il sert uniquement de piste.
 Cette fenêtre permet une relance manuelle le jour même tout en limitant le vieillissement des pistes.
 Les tentatives successives ne prolongent pas la fenêtre. Une rédaction qui échoue aux seuils
-finaux est à refaire. Une recherche insuffisante avant rédaction est relancée.
+finaux est à refaire. Une recherche insuffisante avant rédaction est relancée. Si des pages
+sans réponse réseau peuvent encore rétablir le seuil de cinq groupes, le script conserve les
+appels réussis et bloque la publication en attendant une nouvelle lecture.
 
 Chaque tentative reconstruit le registre, relit les pages des preuves, contrôle les verdicts
 et régénère les fichiers dans un nouveau dossier. Chaque appel dépend de son prompt exact,

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import copy
 import datetime as dt
 import fcntl
 import hashlib
@@ -452,8 +453,18 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         stats += ". Écartées avant le catalogue : " + ", ".join(f"{k} ({n})" for k, n in sorted(excluded.items()))
     log(f"références examinées : {stats}")
     usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
-    if len({p["group"] for p in usable.values()}) < 5:
-        ed.steps.clear()
+    groups = {p["group"] for p in usable.values()}
+    if len(groups) < 5:
+        # Une panne de connexion peut masquer des preuves. Ne pas perdre les
+        # appels réussis si le retour du réseau peut encore rétablir le seuil.
+        offline = {url for url, page in ed.pages.items()
+                   if page.get("verdict") == "unverifiable" and page.get("status") is None}
+        if offline:
+            retry = copy.copy(ed)
+            retry.pages = {url: page for url, page in ed.pages.items() if url not in offline}
+            groups.update(r["group"] for r in claims.candidates(retry, events, topics) if r["url"] in offline)
+        if len(groups) < 5:
+            ed.steps.clear()
         raise PipelineError("moins de cinq groupes avec appui lisible et daté")
     period = fr_range(ed.start, ed.end)
     inputs = {ref: {**page, "excerpt": page["excerpt"][:1200]} for ref, page in usable.items()}
@@ -1318,7 +1329,7 @@ def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list
     events = [e for e in report["events"] if e["status"] != "repeat"]
     echoes = {echo["url"] for echo in report["echoes"]}
     if len(events) < 8:
-        ed.steps.forget("research")
+        ed.steps.clear()
         raise PipelineError(f"seulement {len(events)} événements distincts : trop peu pour publier")
     ed.weekly_context = {e["event_id"]: weekly.context(e, registry.history[e["event_id"]], ed.end.isoformat())
                          for e in events}
@@ -1432,6 +1443,7 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     stats["feeds"] = feed_stats
     ed.save_raw("impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
     if len(topics) < 6:
+        ed.steps.clear()
         raise PipelineError(f"seulement {len(topics)} sujets d'impact retenus : trop peu pour publier")
     ed.steps.save("impact", research_prompt, results)
     body, verification = synthesize(ed, workdir, period_events(registry, ed), topics)

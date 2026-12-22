@@ -154,6 +154,39 @@ class ResumeTests(unittest.TestCase):
         self.build()
         self.assertEqual(self.calls["research"], 2)
 
+    def test_network_outage_during_retry_keeps_validated_calls(self):
+        self.interrupt("verification-2")
+        with mock.patch.object(wt, "check_urls", lambda urls: {
+                u: dict(url=u, status=None, verdict="unverifiable", page_date=None) for u in urls}):
+            with self.assertRaisesRegex(wt.PipelineError, "cinq groupes"):
+                self.build()
+        self.build()
+        self.assertEqual(self.calls, {"research.trends": 1, "research": 1, "synthesis": 1,
+                                      "verification-1": 1, "verification-2": 2})
+
+    def test_retry_impact_when_pages_disappeared(self):
+        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        self.interrupt("synthesis", ed=ed)
+
+        def removed(urls):
+            return {u: dict(page, verdict="dead", status=404) if "claude0" not in u else page
+                    for u, page in fake_pages(urls).items()}
+
+        with mock.patch.object(wt, "check_urls", removed), self.assertRaisesRegex(wt.PipelineError, "1 sujets"):
+            self.build(ed)
+        self.build(ed)
+        self.assertEqual(self.calls["impact"], 2)
+
+    def test_failed_trend_scan_retried_with_insufficient_research(self):
+        self.fail = "research.trends"
+        self.change = lambda label, data: {"items": []} if label == "research" else data
+        with self.assertRaisesRegex(wt.PipelineError, "0 événements"):
+            self.build()
+        self.fail = None
+        self.change = lambda label, data: data
+        self.build()
+        self.assertEqual(self.calls["research.trends"], 2)
+
     def test_install_failure_before_attestation(self):
         with mock.patch.object(wt, "install", side_effect=OSError), self.assertRaises(OSError):
             self.build(push=True)
