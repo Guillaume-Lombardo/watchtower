@@ -43,7 +43,8 @@ class BudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(wt.RUNNERS, {"codex": run}), \
                 mock.patch.object(wt.routing, "which", return_value="codex"), \
                 mock.patch.object(wt, "provider_levels", return_value={}):
-            wt.research_all("p", wt.SCHEMAS / "research.schema.json", Path(tmp), "t", ["codex"], budget=budget)
+            wt.research.research_all("p", wt.SCHEMAS / "research.schema.json", Path(tmp), "t", ["codex"],
+                                     clients=wt.clients(), log=wt.log, budget=budget)
         self.assertEqual(timeouts, [3600, 250])
 
 
@@ -357,9 +358,10 @@ class HelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.dict(wt.RUNNERS, {"codex": failing}):
             with self.assertRaises(wt.PipelineError):
-                wt.research_all("p", wt.SCHEMAS / "trends.schema.json", Path(tmp), "t", ["codex"])
+                wt.research.research_all("p", wt.SCHEMAS / "trends.schema.json", Path(tmp), "t", ["codex"],
+                                         clients=wt.clients(), log=wt.log, budget=wt.Budget())
         self.assertEqual(calls, ["trends.schema.json"])
-        self.assertEqual(wt.step_timeout(wt.SCHEMAS / "trends.schema.json", True), 15 * 60)
+        self.assertEqual(wt.research.step_timeout(wt.SCHEMAS / "trends.schema.json", True), 15 * 60)
 
     def test_buzz_without_its_x_links_is_dropped(self):
         start, end = D(2026, 11, 9), D(2026, 11, 15)

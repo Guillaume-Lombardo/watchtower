@@ -124,7 +124,7 @@ class FeedTests(unittest.TestCase):
         self.cache.write_text("{")
         self.assertTrue(self.collect(item()).alerts)
         before = self.cache.read_bytes()
-        with mock.patch.object(wt.os, "replace", side_effect=OSError):
+        with mock.patch("os.replace", side_effect=OSError):
             self.assertTrue(self.collect(item(url=URL + "new")).alerts)
         self.assertEqual(self.cache.read_bytes(), before)
         self.assertEqual(list(self.directory.iterdir()), [self.cache])

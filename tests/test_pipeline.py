@@ -433,7 +433,7 @@ class PipelineTests(PipelineCase):
         for day in (8, 15, 22):
             self.archive(self.produce("weekly", D(2027, 2, day)))
         self.archive(self.produce("weekly", D(2027, 3, 1)))
-        with mock.patch.object(wt, "research_all", side_effect=AssertionError):
+        with mock.patch.object(wt.research, "research_all", side_effect=AssertionError):
             text = self.produce("monthly", D(2027, 3, 1)).read_text()
         self.assertEqual(text.count("sans recherche complémentaire"), 2)
         self.assertIn("Texte généré automatiquement par IA", text)
