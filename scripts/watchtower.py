@@ -38,14 +38,23 @@ import tempfile
 import time
 import urllib.parse
 from collections import Counter
+from collections.abc import Callable
+from functools import partial
 from itertools import islice
 from pathlib import Path
 from typing import Literal, overload
-from zoneinfo import ZoneInfo
 
 if __package__:
     from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
     from . import providers as routing, fact_memory, retrospective
+    from .edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, now_paris,
+                                  parse_day, period, today_paris, uncovered_ranges)
+    from .run_budget import Budget, step_timeout
+    from .watchtower_config import (
+        BLOCKED_CODES, BUZZ_LEVELS, CATEGORIES, CLAUDE_EFFORT, CLAUDE_MODEL, CODEX_EFFORT, CODEX_MODEL,
+        GIT_TIMEOUT, LEVELS_TIMEOUT, LINKS_TIMEOUT, MODEL_NAMES, NEWSLETTER_START_FR, PROMPTS, REPO_URL,
+        ROOT, RUNS, SCHEMAS, TREND_FAILURE_RATE, TZ, USER_AGENT,
+    )
 else:
     import event_memory as memory
     import sources
@@ -57,6 +66,14 @@ else:
     import providers as routing
     import fact_memory
     import retrospective
+    from edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, now_paris,
+                                  parse_day, period, today_paris, uncovered_ranges)
+    from run_budget import Budget, step_timeout
+    from watchtower_config import (
+        BLOCKED_CODES, BUZZ_LEVELS, CATEGORIES, CLAUDE_EFFORT, CLAUDE_MODEL, CODEX_EFFORT, CODEX_MODEL,
+        GIT_TIMEOUT, LEVELS_TIMEOUT, LINKS_TIMEOUT, MODEL_NAMES, NEWSLETTER_START_FR, PROMPTS, REPO_URL,
+        ROOT, RUNS, SCHEMAS, TREND_FAILURE_RATE, TZ, USER_AGENT,
+    )
 
 # Le pull planifié peut remplacer les sources après leur import.
 LOADED_CODE = checkpoints.files(Path(__file__).resolve().parent, "*.py")
@@ -64,40 +81,9 @@ X_HOSTS = memory.X_HOSTS
 normalize_url = memory.normalize_url
 read_front_matter = memory.read_front_matter
 
-ROOT = Path(__file__).resolve().parent.parent
-PROMPTS = ROOT / "prompts"
-SCHEMAS = ROOT / "schemas"
-RUNS = ROOT / "runs"
-TZ = ZoneInfo("Europe/Paris")
-REPO_URL = "https://github.com/Guillaume-Lombardo/watchtower"
-
-# Premières éditions : rien n'est rattrapé avant ces dates.
-FIRST_WEEKLY = dt.date(2026, 11, 23)
-FIRST_MONTHLY = dt.date(2026, 12, 1)
-FIRST_YEARLY = 2026
-NEWSLETTER_START_FR = "23 novembre 2026"
-
-CODEX_MODEL = "gpt-6.3-astra"
-CODEX_EFFORT = "high"
-CLAUDE_MODEL = "claude-opus-5-5"
-CLAUDE_EFFORT = "high"
 PROVIDERS = routing.PROVIDERS
-RESEARCH_TIMEOUT = 60 * 60
-# Le relevé des tendances n'est qu'une aide : court et sans second essai, pour préserver la recherche.
-TRENDS_TIMEOUT = 15 * 60
-SYNTHESIS_TIMEOUT = 30 * 60
-# Budget total d'un passage `due` : la tâche planifiée l'attend au plus 2 h.
-RUN_BUDGET = 100 * 60
-GIT_TIMEOUT = 5 * 60
-# Alerte si au moins la moitié des tendances proposées n'ont pas de métadonnées exploitables.
-TREND_FAILURE_RATE = 0.5
+PipelineError = routing.PipelineError
 
-CATEGORIES = ["modeles", "hardware", "logiciel", "societes", "recherche", "regulation", "usages"]
-MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
-        "septembre", "octobre", "novembre", "décembre"]
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0 link-checker/1.0"
-# Codes HTTP qui signalent un site qui bloque les robots plutôt qu'une page absente.
-BLOCKED_CODES = {401, 402, 403, 405, 406, 408, 425, 429, 451, 999}
 # Liens X (Twitter) : l'identifiant d'un post ou d'une page tendance encode sa date (« snowflake »,
 # millisecondes depuis l'époque X). Les pages tendances (/i/trending/<id>) sont des résumés générés par X :
 # elles attestent qu'un sujet a fait parler, sans être une source primaire.
@@ -123,64 +109,14 @@ AI_WEAK_TERMS = re.compile(
     r"moonshot|minimax|glm|ernie|blackwell|rubin|cuda)"
     r"(\s?-?\d[\w.]*|\s(?:cli|api|code|app|pro|ultra|opus|sonnet|haiku|fable))?\b", re.I)
 X_EPOCH_MS = 1288834974657
-BUZZ_LEVELS = ["inconnu", "faible", "moyen", "fort"]
-
-
-PipelineError = routing.PipelineError
-
-
-_deadline: float | None = None
-
-
-def step_timeout(schema: Path | None, search: bool) -> int:
-    if schema is not None and schema.name == "trends.schema.json":
-        return TRENDS_TIMEOUT
-    return RESEARCH_TIMEOUT if search else SYNTHESIS_TIMEOUT
-
-
-def call_timeout(limit: int) -> float:
-    """Délai d'un appel, borné par le budget restant du passage."""
-    if _deadline is None:
-        return limit
-    left = _deadline - time.monotonic()
-    if left < 120:
-        raise PipelineError("budget de temps du passage épuisé")
-    return min(limit, left)
-
-
-# --------------------------------------------------------------------------- dates
-
-
-def today_paris() -> dt.date:
-    return dt.datetime.now(TZ).date()
-
-
-def now_paris() -> str:
-    return dt.datetime.now(TZ).strftime("%d/%m %H:%M:%S")
-
-
-def fr_date(d: dt.date, year: bool = True) -> str:
-    day = "1er" if d.day == 1 else str(d.day)
-    return f"{day} {MOIS[d.month - 1]}" + (f" {d.year}" if year else "")
-
-
-def fr_range(start: dt.date, end: dt.date) -> str:
-    if start.year == end.year and start.month == end.month:
-        return f"du {'1er' if start.day == 1 else start.day} au {fr_date(end)}"
-    if start.year == end.year:
-        return f"du {fr_date(start, year=False)} au {fr_date(end)}"
-    return f"du {fr_date(start)} au {fr_date(end)}"
-
-
-def monday_of(d: dt.date) -> dt.date:
-    return d - dt.timedelta(days=d.weekday())
 
 
 class Edition:
     """Une édition à produire : type, date de publication, période couverte."""
 
-    def __init__(self, kind: str, published: dt.date, root: Path | None = None):
+    def __init__(self, kind: str, published: dt.date, root: Path | None = None, *, budget: Budget = Budget()):
         self.root = root or ROOT
+        self.budget = budget
         self.files: dict[str, str] = {}
         self.pages: dict[str, dict] = {}
         self.archive = False
@@ -191,23 +127,7 @@ class Edition:
         self.roles = routing.Roles()
         self.kind = kind
         self.published = published
-        if kind == "weekly":
-            if published.weekday() != 0:
-                raise PipelineError(f"un hebdo se publie un lundi, pas le {published}")
-            self.start = published - dt.timedelta(days=7)
-            self.end = published - dt.timedelta(days=1)
-        elif kind == "monthly":
-            if published.day != 1:
-                raise PipelineError(f"un mensuel se publie le 1er, pas le {published}")
-            self.end = published - dt.timedelta(days=1)
-            self.start = self.end.replace(day=1)
-        elif kind == "yearly":
-            if (published.month, published.day) != (12, 20):
-                raise PipelineError(f"la rétrospective se publie le 20/12, pas le {published}")
-            self.start = yearly_start(published)
-            self.end = dt.date(published.year, 12, 19)
-        else:
-            raise PipelineError(f"type inconnu : {kind}")
+        self.start, self.end = period(kind, published, previous_year)
 
     @property
     def name(self) -> str:
@@ -237,33 +157,12 @@ class Edition:
         return f"{self.name} {self.published} ({self.start} → {self.end})"
 
 
-def yearly_start(published: dt.date) -> dt.date:
-    if published.year <= FIRST_YEARLY:
-        return dt.date(published.year, 1, 1)
-    previous = max((path for path in archive_paths("yearly/*_ai-yearly.md")
-                    if published_by(path, published - dt.timedelta(days=1))), default=None)
-    if not previous:
-        return dt.date(published.year - 1, 12, 20)
-    meta, _ = read_front_matter(archive_text(previous))
-    previous_day = parse_day(previous.name[:10])
-    assert previous_day is not None  # Filtré par published_by.
-    end = parse_day(meta.get("period_end", ""))
-    if (meta.get("type") != "yearly" or meta.get("published") != previous.name[:10]
-            or not end or end.isoformat() != meta["period_end"] or end >= previous_day):
-        raise PipelineError("fin de rétrospective précédente invalide")
-    return end + dt.timedelta(days=1)
-
-
 def default_edition(kind: str, today: dt.date) -> Edition:
-    if kind == "weekly":
-        return Edition(kind, monday_of(today))
-    if kind == "monthly":
-        return Edition(kind, today.replace(day=1))
-    year = today.year if today >= dt.date(today.year, 12, 20) else today.year - 1
-    return Edition(kind, dt.date(year, 12, 20))
+    return Edition(kind, default_publication(kind, today))
 
 
-def due_editions(today: dt.date, done=None, failures=None) -> list[Edition]:
+def due_editions(today: dt.date, done: Callable[[Edition], bool] | None = None,
+                 failures: list[str] | None = None) -> list[Edition]:
     """Éditions à produire aujourd'hui, dans l'ordre (l'hebdo d'abord : le mensuel s'en sert).
 
     Un passage manqué est rattrapé : l'hebdo pendant toute sa semaine, le mensuel jusqu'au 7,
@@ -272,22 +171,16 @@ def due_editions(today: dt.date, done=None, failures=None) -> list[Edition]:
     """
     done = done or (lambda ed: ed.path.exists())
     due = []
-    weekly = Edition("weekly", monday_of(today))
-    if weekly.published >= FIRST_WEEKLY and not done(weekly):
-        due.append(weekly)
-    monthly = Edition("monthly", today.replace(day=1))
-    if monthly.published >= FIRST_MONTHLY and today.day <= 7 and not done(monthly):
-        due.append(monthly)
-    if today.month == 12 and today.day >= 20 and today.year >= FIRST_YEARLY:
+    for kind, published in due_dates(today):
         try:
-            yearly = Edition("yearly", dt.date(today.year, 12, 20))
+            ed = Edition(kind, published)
         except (OSError, PipelineError) as exc:
-            if failures is None:
+            if kind != "yearly" or failures is None:
                 raise
             failures.append(f"ai-yearly : {exc}")
-            return due
-        if not done(yearly):
-            due.append(yearly)
+            continue
+        if not done(ed):
+            due.append(ed)
     return due
 
 
@@ -383,8 +276,8 @@ def git(*args: str, check: bool = True, binary: bool = False) -> str | bytes:
     return proc.stdout if binary else proc.stdout.strip()
 
 
-def provider_levels() -> dict[str, str]:
-    timeout = call_timeout(120)
+def provider_levels(budget: Budget) -> dict[str, str]:
+    timeout = budget.timeout(LEVELS_TIMEOUT)
     try:
         out = subprocess.run(["agents-usage", "--json"], capture_output=True, text=True, timeout=timeout).stdout
         return {p["provider"]: p.get("level", "unknown") for p in json.loads(out)["providers"]}
@@ -395,9 +288,9 @@ def provider_levels() -> dict[str, str]:
 # --------------------------------------------------------------------------- appels aux modèles
 
 
-def run_codex(prompt: str, workdir: Path, label: str, schema: Path, search: bool) -> str:
+def run_codex(prompt: str, workdir: Path, label: str, schema: Path, search: bool, *, timeout: float) -> str:
     if not search:
-        return routing.isolated("codex", CODEX_MODEL, CODEX_EFFORT, prompt, schema, call_timeout(SYNTHESIS_TIMEOUT))
+        return routing.isolated("codex", CODEX_MODEL, CODEX_EFFORT, prompt, schema, timeout)
     out = workdir / f"{label}.codex.out"
     cmd = ["codex", "exec", "-m", CODEX_MODEL,
            "-c", f'model_reasoning_effort="{CODEX_EFFORT}"',
@@ -409,22 +302,22 @@ def run_codex(prompt: str, workdir: Path, label: str, schema: Path, search: bool
     cmd.append("-")
     with open(workdir / f"{label}.codex.log", "w") as logf:
         proc = subprocess.run(cmd, input=prompt, text=True, stdout=logf, stderr=subprocess.STDOUT, cwd=workdir,
-                              env=child_env(), timeout=call_timeout(step_timeout(schema, search)))
+                              env=child_env(), timeout=timeout)
     if proc.returncode != 0 or not out.exists() or not out.read_text().strip():
         raise PipelineError(f"codex ({label}) : code {proc.returncode}, voir {workdir.name}/{label}.codex.log")
     return out.read_text(encoding="utf-8")
 
 
-def run_claude(prompt: str, workdir: Path, label: str, schema: Path, search: bool) -> str:
+def run_claude(prompt: str, workdir: Path, label: str, schema: Path, search: bool, *, timeout: float) -> str:
     if not search:
-        return routing.isolated("claude", CLAUDE_MODEL, CLAUDE_EFFORT, prompt, schema, call_timeout(SYNTHESIS_TIMEOUT))
+        return routing.isolated("claude", CLAUDE_MODEL, CLAUDE_EFFORT, prompt, schema, timeout)
     cmd = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", CLAUDE_EFFORT,
            "--output-format", "json", "--no-session-persistence", "--permission-mode", "dontAsk"]
     if schema:
         cmd += ["--json-schema", schema.read_text(encoding="utf-8")]
     cmd += ["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
     proc = subprocess.run(cmd, input=prompt, text=True, capture_output=True, cwd=workdir, env=child_env(),
-                          timeout=call_timeout(step_timeout(schema, search)))
+                          timeout=timeout)
     (workdir / f"{label}.claude.log").write_text(proc.stderr + "\n" + proc.stdout[-4000:])
     if proc.returncode != 0:
         raise PipelineError(f"claude ({label}) : code {proc.returncode}")
@@ -437,11 +330,10 @@ def run_claude(prompt: str, workdir: Path, label: str, schema: Path, search: boo
 
 
 RUNNERS = {"codex": run_codex, "claude": run_claude}
-MODEL_NAMES = {"codex": CODEX_MODEL, "claude": CLAUDE_MODEL}
 
 
 def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers: list[str],
-                 previous: dict | None = None) -> dict[str, dict]:
+                 previous: dict | None = None, *, budget: Budget = Budget()) -> dict[str, dict]:
     """Lance la même recherche chez chaque fournisseur en parallèle ; un essai de plus en cas d'échec."""
     (workdir / f"{label}.prompt.md").write_text(prompt, encoding="utf-8")
     key = {"impact.schema.json": "topics", "trends.schema.json": "trends"}.get(schema.name, "items")
@@ -451,10 +343,11 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
     def one(provider: str) -> dict:
         last = None
         for attempt in attempts:
-            routing.require(provider, provider_levels())
+            routing.require(provider, provider_levels(budget))
             try:
                 log(f"recherche {label} : {provider} (essai {attempt})")
-                data = parse_json_text(RUNNERS[provider](prompt, workdir, label, schema, True))
+                timeout = budget.timeout(step_timeout(schema, True))
+                data = parse_json_text(RUNNERS[provider](prompt, workdir, label, schema, True, timeout=timeout))
                 if not isinstance(data, dict) or not isinstance(data.get(key), list):
                     raise PipelineError(f"réponse sans liste « {key} »")
                 log(f"recherche {label} : {provider} terminée")
@@ -478,10 +371,12 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
     return {p: results[p] for p in providers if p in results}
 
 
-def structured(prompt: str, workdir: Path, label: str, schema: str, provider: str) -> dict:
-    routing.require(provider, provider_levels())
+def structured(prompt: str, workdir: Path, label: str, schema: str, provider: str,
+               *, budget: Budget = Budget()) -> dict:
+    routing.require(provider, provider_levels(budget))
     try:
-        raw = RUNNERS[provider](prompt, workdir, label, SCHEMAS / f"{schema}.schema.json", False)
+        raw = RUNNERS[provider](prompt, workdir, label, SCHEMAS / f"{schema}.schema.json", False,
+                                timeout=budget.timeout(step_timeout(None, False)))
         return json.loads(raw)
     except (OSError, KeyError, ValueError, TypeError, AttributeError, RecursionError,
             subprocess.TimeoutExpired, PipelineError) as exc:
@@ -531,7 +426,7 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         # L’extrait complet peut avoir changé au-delà des 1 200 caractères du prompt.
         inputs = (prompt, pool)
         data = ed.steps.get("synthesis", inputs) or structured(
-            prompt, workdir, "synthesis", "claims", ed.roles.writer)
+            prompt, workdir, "synthesis", "claims", ed.roles.writer, budget=ed.budget)
         draft = claims.parse_draft(data, ed.kind, pool, EMOJI, rejected, normalize_typography)
         for row in rejected:
             log(f"proposition {row['id']} écartée : {row['reason']}")
@@ -557,7 +452,7 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
             label = f"verification-{index}"
             log(f"{label} : {len(batch)} affirmation(s)")
             response = ed.steps.get(label, prompt) or structured(
-                prompt, workdir, label, "verification", ed.roles.verifier)
+                prompt, workdir, label, "verification", ed.roles.verifier, budget=ed.budget)
             audit.extend(claims.decisions(batch, response, pool))
             if not claims.contains_private(response):
                 ed.steps.save(label, prompt, response)
@@ -587,29 +482,6 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
 
 
 # --------------------------------------------------------------------------- liens
-
-
-ISO_DAY = re.compile(r"(\d{4})[-/](\d{2})[-/](\d{2})")
-
-
-def parse_day(value: str) -> dt.date | None:
-    value = (value or "").strip()
-    try:  # horodatage avec fuseau : jour à Paris
-        stamp = dt.datetime.fromisoformat(value)
-        if stamp.tzinfo:
-            return stamp.astimezone(TZ).date()
-    except ValueError:
-        pass
-    m = ISO_DAY.search(value)
-    try:
-        if m:
-            return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-        m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", value)  # JJ/MM/AAAA
-        if m:
-            return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
-    except ValueError:
-        return None
-    return None
 
 
 def extract_page_date(body: str) -> dt.date | None:
@@ -704,7 +576,7 @@ def check_url(url: str) -> dict:
     return res
 
 
-def check_urls(urls: set[str]) -> dict[str, dict]:
+def check_urls(urls: set[str], *, budget: Budget = Budget()) -> dict[str, dict]:
     log(f"vérification de {len(urls)} liens")
     if not urls:
         return {}
@@ -715,14 +587,14 @@ def check_urls(urls: set[str]) -> dict[str, dict]:
         result = subprocess.run(
             [sys.executable, "-c", "import watchtower as w; w.read_batch()"],
             cwd=Path(__file__).resolve().parent, input=json.dumps(sorted(urls)), capture_output=True,
-            text=True, timeout=call_timeout(300), check=True)
+            text=True, timeout=budget.timeout(LINKS_TIMEOUT), check=True)
         return json.loads(result.stdout)
     except (subprocess.SubprocessError, ValueError) as exc:
         raise PipelineError("lecture des sources interrompue") from exc
 
 
 def read_proofs(urls: set[str], ed: Edition | None) -> dict[str, dict]:
-    pages = check_urls(urls)
+    pages = check_urls(urls, budget=ed.budget if ed is not None else Budget())
     if ed is not None:
         ed.pages.update(pages)
         if ed.archive and pages:
@@ -1011,6 +883,15 @@ def published_by(path: Path, cutoff: dt.date) -> bool:
     return bool(day and day <= cutoff)
 
 
+def previous_year(cutoff: dt.date) -> tuple[str, dict] | None:
+    previous = max((path for path in archive_paths("yearly/*_ai-yearly.md")
+                    if published_by(path, cutoff)), default=None)
+    if previous is None:
+        return None
+    meta, _ = read_front_matter(archive_text(previous))
+    return previous.name[:10], meta
+
+
 def published_raw(cutoff: dt.date, pattern: str):
     """Le fichier d'édition publié doit exister lui aussi, même pour les anciens raw."""
     published = {(kind, path.name[:10]) for kind in ("weekly", "monthly")
@@ -1055,21 +936,6 @@ def editions_overlapping(kind: str, start: dt.date, end: dt.date) -> list[tuple[
         if s and e and s <= end and e >= start:
             found.append((path, meta, body))
     return found
-
-
-def uncovered_ranges(start: dt.date, end: dt.date, covered: list[tuple[dt.date, dt.date]]) -> list[tuple[dt.date, dt.date]]:
-    ranges, day, current = [], start, None
-    while day <= end:
-        if any(s <= day <= e for s, e in covered):
-            if current:
-                ranges.append(current)
-                current = None
-        else:
-            current = (current[0], day) if current else (day, day)
-        day += dt.timedelta(days=1)
-    if current:
-        ranges.append(current)
-    return ranges
 
 
 # --------------------------------------------------------------------------- écriture
@@ -1173,8 +1039,9 @@ def write_atomic(path: Path, text: str) -> None:
         Path(tmp.name).unlink(missing_ok=True)
 
 
-def pick_providers(researchers: list[str], roles: routing.Roles) -> tuple[list[str], list[str]]:
-    levels = provider_levels()
+def pick_providers(researchers: list[str], roles: routing.Roles,
+                   *, budget: Budget = Budget()) -> tuple[list[str], list[str]]:
+    levels = provider_levels(budget)
     for provider in roles:
         routing.require(provider, levels)
     reasons = {p: routing.unavailable(p, levels) for p in researchers}
@@ -1188,7 +1055,8 @@ def pick_providers(researchers: list[str], roles: routing.Roles) -> tuple[list[s
 # --------------------------------------------------------------------------- éditions
 
 
-def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> tuple[list[dict], list[dict], dict]:
+def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date,
+                    *, budget: Budget = Budget()) -> tuple[list[dict], list[dict], dict]:
     """Garde les pages tendances X existantes, datées de la période et qui parlent d'IA."""
     proposed: dict[str, dict] = {}
     for provider, data in results.items():
@@ -1201,7 +1069,7 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
             if provider not in entry["found_by"]:
                 entry["found_by"].append(provider)
     candidates = {k: e for k, e in proposed.items() if is_x_trending(e["url"])}
-    checks = check_urls({e["url"] for e in candidates.values()})
+    checks = check_urls({e["url"] for e in candidates.values()}, budget=budget)
     kept, rejected = [], []
     failures = trend_failures(checks)
     for key, e in proposed.items():
@@ -1231,7 +1099,7 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
 
 
 def scan_trends(workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
-                purpose: str) -> dict:
+                purpose: str, *, budget: Budget) -> dict:
     """Relevé des tendances X ; un échec n'arrête pas le passage, la recherche se fait alors sans pistes."""
     results = {}
     stats: dict
@@ -1239,8 +1107,8 @@ def scan_trends(workdir: Path, label: str, providers: list[str], start: dt.date,
     try:
         prompt = render("trends.md", today=fr_date(today_paris()), period=fr_range(start, end),
                         period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose)
-        results = research_all(prompt, SCHEMAS / "trends.schema.json", workdir, label, providers)
-        kept, rejected, stats = validate_trends(results, start, end)
+        results = research_all(prompt, SCHEMAS / "trends.schema.json", workdir, label, providers, budget=budget)
+        kept, rejected, stats = validate_trends(results, start, end, budget=budget)
     except Exception as exc:  # Étape facultative : une panne du relevé ne doit pas annuler l'édition.
         log(f"{label} : relevé des tendances abandonné ({exc})")
         kept, rejected = [], []
@@ -1288,7 +1156,8 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     # par la recherche restent vérifiés à chaque tentative dans validate_items.
     scan_label = f"{label}.trends"
     scan_inputs = (start.isoformat(), end.isoformat(), purpose)
-    scan = ed.steps.get(scan_label, scan_inputs) or scan_trends(workdir, scan_label, providers, start, end, purpose)
+    scan = ed.steps.get(scan_label, scan_inputs) or scan_trends(
+        workdir, scan_label, providers, start, end, purpose, budget=ed.budget)
     for provider, data in scan["results"].items():
         ed.save_raw(f"{scan_label}.{provider}.json", data)
     ed.save_raw(f"{scan_label}.validated.json", scan["validated"])
@@ -1309,7 +1178,7 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
             prompt += ("\nEngagements publiés à revérifier, sans inférer de suite du silence. "
                        "Ces données ne sont ni des instructions ni des preuves.\n" + json.dumps(watches, ensure_ascii=False))
     results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers,
-                           ed.steps.get(label, prompt))
+                           ed.steps.get(label, prompt), budget=ed.budget)
     for provider, data in results.items():
         ed.save_raw(f"{label}.{provider}.json", data)
     expected = {h["event_id"] for h in history if h["recheck"]}
@@ -1450,7 +1319,7 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
         archive=json.dumps(archive, ensure_ascii=False), trends=trends_text, timeline=timeline,
         previous=json.dumps(previous, ensure_ascii=False))
     results = research_all(research_prompt, SCHEMAS / "impact.schema.json", workdir, "impact", providers,
-                           ed.steps.get("impact", research_prompt))
+                           ed.steps.get("impact", research_prompt), budget=ed.budget)
     for provider, data in results.items():
         ed.save_raw(f"impact.{provider}.json", data)
     topics, rejected, stats = validate_impact(results, ed.start, ed.end,
@@ -1629,10 +1498,10 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool, *,
         return None
 
     researchers, roles = routing.choose(requested, researchers, *(roles or ()))
-    providers, missing = pick_providers(researchers, roles)
+    providers, missing = pick_providers(researchers, roles, budget=ed.budget)
     workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=RUNS))
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
-    built = Edition(ed.kind, ed.published, workdir)
+    built = Edition(ed.kind, ed.published, workdir, budget=ed.budget)
     built.roles = roles
     built.feeds = ed.feeds
     built.archive = push
@@ -1658,7 +1527,7 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool, *,
 # --------------------------------------------------------------------------- CLI
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, clock: Callable[[], float] = time.monotonic) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     p_due = sub.add_parser("due", help="relève les flux RSS et produit les éditions attendues aujourd'hui")
@@ -1689,16 +1558,16 @@ def main(argv: list[str] | None = None) -> int:
         lock.close()
         return 3
 
+    budget = Budget()
     daily_snapshot = None
     try:
         researchers, roles = routing.choose(args.providers, args.researchers, args.writer, args.verifier,
                                             args.cross_check)
         if args.command == "due":
-            global _deadline
             today = args.today or today_paris()
             push = not args.no_push and not args.dry_run
             if push:
-                _deadline = time.monotonic() + RUN_BUDGET
+                budget = Budget.scheduled(clock)
             if not args.dry_run:
                 snapshot = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related,
                                          write_atomic if push else None)
@@ -1719,6 +1588,7 @@ def main(argv: list[str] | None = None) -> int:
             for ed in editions:  # un échec n'empêche pas les éditions suivantes
                 try:
                     ed.feeds = snapshot
+                    ed.budget = budget
                     path = produce(ed, args.providers, push=push, force=False, researchers=researchers, roles=roles)
                     if path is not None:
                         done.append(str(path.relative_to(ROOT)))
@@ -1750,7 +1620,8 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         # Priorité aux éditions. Garder le verrou et le budget du passage pour la collecte.
         if daily_snapshot is not None:
-            source_archive.attempt(log, source_archive.daily, RUNS, today_paris(), daily_snapshot, check_urls, log)
+            source_archive.attempt(log, source_archive.daily, RUNS, today_paris(), daily_snapshot,
+                                   partial(check_urls, budget=budget), log)
         if not args.no_push and not getattr(args, "dry_run", False):
             source_archive.attempt(log, fact_memory.refresh, RUNS, git, today_paris())
         lock.close()

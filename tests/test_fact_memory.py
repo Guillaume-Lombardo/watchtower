@@ -111,7 +111,7 @@ class MemoryTests(test_publish.PublishCase):
         self.assertEqual(self.rows(eid)[1]["category"], "unconfirmed")
 
     def test_watch_rejection_and_changed_render(self):
-        def runner(prompt, workdir, label, schema, search):
+        def runner(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
             if label == "research":
                 data["items"][0].update(kind="annonce", follow_up="Ouverture", due_date="2027-01-15")
@@ -141,7 +141,7 @@ class MemoryTests(test_publish.PublishCase):
     def test_rejected_update_does_not_replace_watch(self):
         eid = None
 
-        def runner(prompt, workdir, label, schema, search):
+        def runner(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
             if label == "research":
                 item = data["items"][0]

@@ -314,7 +314,7 @@ class ClaimsTests(unittest.TestCase):
             claims.render_verified("yearly", draft, audit, self.pool)
 
     @mock.patch.object(wt.routing, "which", lambda name: name)
-    @mock.patch.object(wt, "provider_levels", lambda: {})
+    @mock.patch.object(wt, "provider_levels", lambda budget: {})
     def test_check_sees_other_pages_and_never_uses_research_summary_as_evidence(self):
         with tempfile.TemporaryDirectory() as work:
             ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
@@ -323,7 +323,7 @@ class ClaimsTests(unittest.TestCase):
             pages[self.rows[1]["url"]] = page("Démenti publié après vérification.")
             rows[0]["hint"] = "suggestion trompeuse"
 
-            def runner(prompt, directory, label, schema, search):
+            def runner(prompt, directory, label, schema, search, *, timeout=None):
                 self.assertFalse(search)
                 if label == "synthesis":
                     return json.dumps({"claims": [self.row]})

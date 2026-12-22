@@ -108,7 +108,7 @@ class GitTests(test_publish.PublishCase):
         promise = "Le projet Atlas annonce sa prochaine ouverture."
         seen = {}
 
-        def run(prompt, workdir, label, schema, search):
+        def run(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(runner(prompt, workdir, label, schema, search))
             if label == "research":
                 data["items"][0].update(kind="annonce", follow_up="Ouverture", due_date="2026-11-29")
@@ -131,7 +131,7 @@ class GitTests(test_publish.PublishCase):
     def test_grouped_reports_round_trip_through_git(self):
         runner = fake_runner("claude")
 
-        def run(prompt, workdir, label, schema, search):
+        def run(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(runner(prompt, workdir, label, schema, search))
             if label == "impact":
                 data["topics"][0]["evidence"].append(dict(url="https://news.example/2026-02-01/attente",
@@ -202,7 +202,7 @@ class GitTests(test_publish.PublishCase):
         self.assertEqual(wt.fact_memory.context(wt.git, following, D("2027-12-22")), [])
 
     def test_open_promises_follow_into_next_month(self):
-        def run(prompt, workdir, label, schema, search):
+        def run(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
             if label == "research":
                 data["items"][0].update(kind="annonce", follow_up="Ouverture", due_date="")
@@ -221,7 +221,7 @@ class GitTests(test_publish.PublishCase):
         self.assertEqual({r["edition"] for r in rows if r["watch"]}, {"weekly", "monthly"})
 
     def test_monthly_commitment_returns_at_its_structured_deadline(self):
-        def run(prompt, workdir, label, schema, search):
+        def run(prompt, workdir, label, schema, search, *, timeout=None):
             data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
             if label == "gap1":
                 for item in data["items"]:
@@ -237,7 +237,7 @@ class GitTests(test_publish.PublishCase):
         self.assertEqual(row["watch"]["due_date"], "2027-03-15")
 
     def test_bad_year_does_not_prevent_weekly(self):
-        with mock.patch.object(wt, "yearly_start", side_effect=wt.PipelineError("date invalide")):
+        with mock.patch.object(wt, "previous_year", side_effect=wt.PipelineError("date invalide")):
             failures = []
             due = wt.due_editions(D("2027-12-20"), failures=failures)
             self.assertEqual([ed.kind for ed in due], ["weekly"])
