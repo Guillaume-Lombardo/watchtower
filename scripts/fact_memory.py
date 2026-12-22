@@ -61,7 +61,9 @@ def publications(git, commit: str, today: str):
                 for item in event["items"]:
                     yield eid, day, kind, "lead", dict(
                         group=group, status=event["status"], previous=event.get("previous"),
-                        item_id=item.get("id"), title=item["title"], date=item["date"],
+                        # Les anciens fichiers gap… recommencent chacun à S1.
+                        item_id=item.get("id") if "events.json" in files else None,
+                        title=item["title"], date=item["date"],
                         kind=item["kind"], providers=item["found_by"], conflicts=event["conflicts"],
                         url_sha256=claims.digest(item["url"]), legacy="events.json" not in files)
         topics = {}
@@ -79,6 +81,10 @@ def publications(git, commit: str, today: str):
         if audit["version"] != 1:
             raise ValueError("audit incompatible")
         lines = published_lines(body)
+        # Une correction libre ne désigne pas nécessairement une phrase précise.
+        corrections = sorted(dt.datetime.strptime(value, "%d/%m/%Y").date().isoformat()
+                             for value in re.findall(r"^## Correction du (\d{2}/\d{2}/\d{4})\b", body, re.M))
+        corrections = [date for date in corrections if day <= date <= today]
         ids = Counter(d["id"] for d in audit["decisions"] + audit.get("rejected", []))
         positions = Counter(d.get("position") for d in audit["decisions"])
         for d in sorted(audit["decisions"], key=lambda d: d.get("position") or sys.maxsize):
@@ -90,6 +96,7 @@ def publications(git, commit: str, today: str):
             if not d.get("published_section"):
                 yield eid, day, kind, "rejected", detail
                 continue
+            detail["corrections"] = corrections
             position = d.get("position")
             confirmed = None
             if (eid and ids[d["id"]] == positions[position] == 1
@@ -241,6 +248,8 @@ def timeline(runs: Path, git, event_id: str | None = None, *, through: dt.date |
         for row in db.execute(sql + " ORDER BY published, rowid", args):
             day, kind = row["published"], row["edition"]
             detail = json.loads(row["payload"])
+            if "corrections" in detail:
+                detail["corrections"] = [date for date in detail["corrections"] if date <= cutoff]
             for proof in detail.get("proofs", []):
                 proof["version"] = version(db, f"{kind}/{day}", cutoff, proof)
             result.append(dict(event_id=row["event_id"], published=day, edition=kind, commit=commit,

@@ -66,10 +66,24 @@ class MemoryTests(unittest.TestCase):
         self.update()
         lead, = self.rows(eid)
         self.assertTrue(lead["legacy"])
+        self.assertIsNone(lead["item_id"])
         self.assertEqual(lead["providers"], ["claude"])
         self.ed.path.unlink()
         self.update()
         self.assertEqual(self.rows(), [])
+
+    def test_corrections_belong_to_edition_and_respect_cutoff(self):
+        self.publish()
+        with self.ed.path.open("a") as out:
+            out.write("\n## Correction du 30/11/2026\n\nRectification.\n## Correction du 01/01/2027\n")
+        report = json.loads(self.events.read_text())
+        del next(e for e in report["events"] if e.get("coverage"))["coverage"]
+        self.events.write_text(json.dumps(report))
+        self.update()
+        for row in self.rows():
+            if row["category"] in ("published", "unconfirmed"):
+                self.assertEqual(row["corrections"], ["2026-11-30"])
+        self.assertFalse(any(r.get("corrections") for r in self.rows(through=self.ed.published)))
 
     def test_version_needs_exact_origin_hash_date_and_content(self):
         self.publish()

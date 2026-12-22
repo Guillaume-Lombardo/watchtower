@@ -209,7 +209,7 @@ from datetime import date
 from scripts import fact_memory, watchtower
 
 rows = fact_memory.timeline(watchtower.RUNS, watchtower.git, through=date(2026, 12, 20))
-statements = [row for row in rows if row["category"] == "published"]
+statements = [row for row in rows if row["category"] == "published" and not row["corrections"]]
 ```
 
 - `lead` désigne une piste, y compris les recherches anciennes rejouées (`legacy`).
@@ -220,6 +220,9 @@ statements = [row for row in rows if row["category"] == "published"]
   `coverage`. Une incohérence donne `unconfirmed`, sans texte ni preuve utilisable.
   `kind` sépare fait, annonce, perception et impact. Seul un engagement publié et relié
   à sa source primaire porte `watch`. Son échéance et une suite rejetée ne prouvent aucun effet.
+- `corrections` donne les dates des rectifications ajoutées à l’édition jusqu’au jour demandé.
+  Relire ces sections avant de réutiliser une affirmation de cette parution. L’index ne déduit
+  pas les phrases visées. L’exemple ci-dessus écarte ces éditions en attendant cette relecture.
 - `commit`, `path`, `raw`, `group`, `id` et `proofs[].ref` ramènent à la parution, au groupe
   d’origine et à son audit. Un bilan peut citer une occurrence antérieure. Les sujets annuels
   `I…` restent propres à leur édition, sans rapprochement par simple ressemblance de titre.
@@ -232,7 +235,8 @@ Seuls les fichiers ordinaires publiés ensemble dans la référence locale `orig
 Les modifications locales et les brouillons sont ignorés. Les entrées issues de Git suivent
 la durée de vie de ces archives. Chaque reconstruction remplace la table en une transaction,
 sans conserver d’extrait privé. Une erreur laisse l’édition continuer avec une alerte.
-La consultation échoue explicitement si la reconstruction est impossible.
+La consultation échoue explicitement si la reconstruction est impossible. Comme elle écrit
+dans la base, la lancer entre deux passages pour éviter une contention avec la collecte.
 
 ### Coûts et limites
 
