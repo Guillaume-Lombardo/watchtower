@@ -47,16 +47,13 @@ def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
     """Pas de lien tiré du Markdown. Chaque référence appartient à une occurrence ou un sujet d'impact."""
     rows = []
     start, end = ed.start.isoformat(), ed.end.isoformat()
-    # Les recherches finissent dans un ordre variable. Départager les homonymes
-    # par fournisseur avant d'attribuer les groupes et de plafonner les preuves.
-    ordered = sorted(topics, key=lambda t: (t["topic"], t.get("found_by", "")))
-    for i, topic in enumerate(ordered, 1):
+    for topic in topics:
         seen = set()
         for evidence in topic["evidence"]:
             key = (evidence["role"], memory.article(evidence["url"]))
             if start <= evidence["date"] <= end and evidence["role"] in ("impact", "perception") and key not in seen:
                 seen.add(key)
-                rows.append(dict(group=f"I{i}", origin="impact", role=evidence["role"],
+                rows.append(dict(group=topic["group"], origin="impact", role=evidence["role"],
                                  url=evidence["url"], hint=topic["topic"][:160]))
     # Réserver de la place aux archives même si la recherche annuelle sature le catalogue.
     if events:
@@ -239,16 +236,24 @@ def render_verified(edition: str, draft: list[dict], audit: list[dict], pool: di
     rendered = {c["id"]: render_line(c, pool) for c in selected}
     if edition == "weekly":
         selected = weekly.select(draft, audit, pool, rendered)
+    else:
+        # Conserver le verdict de chaque proposition, mais ne compter que la
+        # première occurrence étayée de chaque phrase, toutes rubriques confondues.
+        for decision in audit:
+            decision["published_section"] = None
+        unique = {}
+        for claim in selected:
+            unique.setdefault(claim["text"].casefold().rstrip("."), claim)
+        selected = sorted(unique.values(), key=lambda c: SECTIONS[edition].index(c["section"]))
     sections = {s: [] for s in SECTIONS[edition]}
     groups, urls, impacts = set(), set(), set()
     for position, claim in enumerate(selected, 1):
         name = claim["section"]
         lines = sections[name]
         line = rendered[claim["id"]]
-        if edition == "weekly":
-            decisions[claim["id"]].update(published_section=name, position=position)
-            if name == weekly.DOSSIERS and claim["group"] in groups:
-                line = "  " + line
+        decisions[claim["id"]].update(published_section=name, position=position)
+        if edition == "weekly" and name == weekly.DOSSIERS and claim["group"] in groups:
+            line = "  " + line
         lines.append(line)
         groups.add(claim["group"])
         urls.update(memory.article(pool[r]["url"]) for r in claim["refs"])

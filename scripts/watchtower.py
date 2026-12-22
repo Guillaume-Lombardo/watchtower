@@ -886,6 +886,10 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
             else:
                 rejected.append({"found_by": provider, "topic": topic.get("topic"),
                                  "reason": "aucune preuve d'impact valide"})
+    # Fixer les rangs avant l'archivage, indépendamment de l'ordre de fin des recherches.
+    kept.sort(key=lambda t: (t.get("topic", ""), t["found_by"]))
+    for rank, topic in enumerate(kept, 1):
+        topic["group"] = f"I{rank}"
     stats = {
         "per_provider": {p: len(d.get("topics", [])) for p, d in results.items()},
         "kept": len(kept),

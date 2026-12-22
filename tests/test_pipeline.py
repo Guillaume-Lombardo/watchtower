@@ -165,6 +165,15 @@ class PipelineTests(unittest.TestCase):
         text = yearly.read_text()
         self.assertIn("rétrospective 2026", text)
         self.assertIn("1 édition(s) mensuelle(s), 1 hebdomadaire(s), 12 tendance(s) X archivée(s)", text)
+        raw = yearly.parents[1] / "raw/yearly/2026-12-20"
+        topics = json.loads((raw / "impact.validated.json").read_text())["kept"]
+        audit = json.loads((raw / "claims.json").read_text())
+        for decision in audit["decisions"]:
+            group = decision["group"]
+            topic = topics[int(group[1:]) - 1]
+            self.assertEqual([audit["sources"][r]["url_sha256"] for r in decision["refs"]],
+                             [wt.claims.digest(ev["url"]) for ev in topic["evidence"]])
+            self.assertEqual(topic["group"], group)
 
         for edition in (weekly, monthly, yearly):
             with self.subTest(edition=edition.name):
@@ -213,7 +222,7 @@ class PipelineTests(unittest.TestCase):
                     if mode == "annonce":
                         item.update(kind="annonce", follow_up="Ouverture aux écoles", due_date="2026-11-25")
                     else:
-                        item.update(prior_event_id=eid, development="Inscriptions " + mode)
+                        item.update(prior_event_id=eid, development="Inscriptions ouvertes")
                     data["items"].append(item)
             if label == "synthesis" and mode in ("annonce", "refus", "suite"):
                 claim = data["claims"][0]
@@ -252,9 +261,12 @@ class PipelineTests(unittest.TestCase):
             mode = "refus"
             refused = produce()
             self.assertNotIn("Atlas", refused.read_text())
-            self.assertNotIn("coverage", next(e for e in events(refused) if e["event_id"] == eid))
+            rejected = next(e for e in events(refused) if e["event_id"] == eid)
+            self.assertNotIn("coverage", rejected)
             self.archive(refused)
             day = D(2026, 12, 7)
+            history = wt.rebuild(wt.Edition("weekly", day)).history[eid]
+            self.assertEqual(wt.memory.classify(history, rejected["items"]), "repeat")
             mode = "suite"
             result = produce()
             self.assertIn(promise, prompts[-1])
@@ -262,8 +274,41 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(result.read_text().count(update), 1)
             self.assertNotIn(promise, result.read_text())
             suite = next(e for e in events(result) if e["event_id"] == eid)
+            self.assertEqual(suite["status"], "update")
+            self.assertNotEqual(suite["items"][0]["url"], rejected["items"][0]["url"])
             self.assertEqual(suite["coverage"][0]["text"], update)
             self.assertNotIn("watch", suite)
+            self.archive(result)
+            registry = wt.rebuild(wt.Edition("weekly", D(2026, 12, 14)))
+            item = dict(suite["items"][0], url="https://news.example/2026-12-08/atlas", date="2026-12-08")
+            item["observations"] = [dict(v, url=item["url"], date=item["date"]) for v in item["observations"]]
+            repeat, = registry.record("weekly", "2026-12-14", [item], [])["events"]
+            self.assertEqual((repeat["event_id"], repeat["status"]), (eid, "repeat"))
+
+    def test_reports_publish_identical_claim_only_once(self):
+        runner = fake_runner("claude")
+
+        def duplicate(prompt, workdir, label, schema, search):
+            data = json.loads(runner(prompt, workdir, label, schema, search))
+            if label == "synthesis":
+                data["claims"][-1] = data["claims"][0]
+                if data["claims"][0]["kind"] == "fait":
+                    data["claims"][0]["section"] = "Par thème"
+            return json.dumps(data)
+
+        with mock.patch.dict(wt.RUNNERS, {"claude": duplicate}):
+            for kind, day in (("monthly", 1), ("yearly", 20)):
+                with self.subTest(kind=kind):
+                    path = self.produce(kind, D(2026, 12, day))
+                    text = path.read_text()
+                    self.assertIn("7/8 affirmation(s)", text)
+                    self.assertEqual(text.count("Le projet de recherche publie"), 7)
+                    trace = next((path.parents[1] / "raw").glob("*/*/claims.json"))
+                    audit = json.loads(trace.read_text())["decisions"]
+                    self.assertEqual([d["verdict"] for d in audit], ["appuyé"] * 8)
+                    positions = [7, 1, 2, 3, 4, 5, 6] if kind == "monthly" else list(range(1, 8))
+                    self.assertEqual([d.get("position") for d in audit], [*positions, None])
+                    self.assertIsNone(audit[-1]["published_section"])
 
     def test_each_gap_and_yearly_search_get_their_own_feeds(self):
         self.archive(self.produce("weekly", D(2026, 11, 23)))

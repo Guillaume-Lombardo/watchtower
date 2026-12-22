@@ -107,9 +107,11 @@ def conflicts(variants: list[dict]) -> dict:
 
 
 def classify(prior: list[dict], group: list[dict]) -> str:
-    previous = [i for e in prior for i in e["items"]]
-    old = [v for i in previous for v in i["observations"]]
-    known = {u for i in previous for u in evidence(i)}
+    # Toute page examinée est connue, même après un rejet. Seules les suites
+    # publiées complètent en revanche les faits du signalement initial.
+    known = {u for e in prior for i in e["items"] for u in evidence(i)}
+    old = [v for e in prior if e["status"] == "new" or e.get("coverage")
+           for i in e["items"] for v in i["observations"]]
     summaries = {v["summary"] for v in old}
     developments = {v["development"] for v in old}
     confirmed = any(v["kind"] == "fait" for v in old)

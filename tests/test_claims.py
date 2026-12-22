@@ -87,6 +87,11 @@ class ClaimsTests(unittest.TestCase):
             with mock.patch.object(wt, "check_urls", return_value=pages):
                 topics, _, _ = wt.validate_impact(data, ed.start, ed.end)
             rows = claims.candidates(ed, [event], topics)
+            for row in rows:
+                if row["origin"] == "impact":
+                    topic = topics[int(row["group"][1:]) - 1]
+                    self.assertIn(row["url"], [ev["url"] for ev in topic["evidence"]])
+                    self.assertEqual((row["group"], row["hint"]), (topic["group"], topic["topic"]))
             return claims.catalogue(rows, pages, DAY, DAY)
 
         pool = select(results)
@@ -219,6 +224,23 @@ class ClaimsTests(unittest.TestCase):
             self.pool[str(i)] = dict(self.pool["P1"], url=URL + str(i))
             row.update(section="L'année en bref", refs=[str(i)])
         with self.assertRaisesRegex(ValueError, "insuffisant"):
+            claims.render_verified("yearly", draft, audit, self.pool)
+
+    def test_duplicates_cannot_supply_a_missing_group_page_or_impact(self):
+        draft, audit = [], []
+        for i in range(6):
+            ref = str(i)
+            self.pool[ref] = dict(self.pool["P1"], url=URL + ref)
+            draft.append(dict(id=ref, group=ref, text=f"Résultat {i}.", refs=[ref],
+                              kind="fait", section="Le mois en bref"))
+            audit.append(dict(id=ref, verdict="appuyé"))
+        draft[4].update(text=draft[0]["text"], section="Par thème")
+        with self.assertRaisesRegex(ValueError, "4/5 .*4 groupe.*4 page"):
+            claims.render_verified("monthly", draft[:5], audit[:5], self.pool)
+        for claim in draft:
+            claim["section"] = "L'année en bref"
+        draft[4].update(kind="impact", section="Impact constaté")
+        with self.assertRaisesRegex(ValueError, "5/6 .*5 groupe.*5 page"):
             claims.render_verified("yearly", draft, audit, self.pool)
 
     def test_check_sees_other_pages_and_never_uses_research_summary_as_evidence(self):
