@@ -21,7 +21,6 @@ ni écriture dans les archives, exécuter au choix les commandes suivantes.
 python3 scripts/evaluate.py
 python3 scripts/evaluate.py --max-fp 5
 python3 -m unittest discover -s tests -p test_evaluate.py
-python3 scripts/evaluate.py --semantic
 ```
 
 Le JSON donne chaque décision et la matrice de confusion par horizon et au total.
@@ -29,9 +28,36 @@ Le positif est l'acceptation. TP et TN comptent les acceptations et rejets corre
 Un FP laisse passer une erreur. Un FN élimine une affirmation admissible.
 Le code de sortie vaut **0** si le seuil est tenu, **1** dès le premier FN ou si
 les FP dépassent le seuil (zéro par défaut), **2** en cas d'entrée ou d'appel invalide.
-L'option de tolérance ne modifie aucun résultat. Pour un contrôle hors ligne,
-associer le seuil de cinq aux tests qui vérifient aussi l'identité des erreurs.
-Examiner tout déplacement, y compris une amélioration, avant de changer la référence.
+L'option de tolérance ne modifie aucun résultat. Seul le test par cas permet de
+repérer le remplacement d'une erreur par une autre à total constant.
+
+## Contrôle automatique
+
+Sur chaque demande de fusion et chaque envoi sur `main`, le [workflow](../.github/workflows/tests.yml)
+exécute la suite complète, y compris le [test éditorial](../tests/test_evaluate.py).
+Pour la rejouer localement avec Python et Git, lancer depuis la racine
+
+```sh
+python3 -m unittest discover -s tests
+```
+
+Le téléchargement du dépôt utilise un accès en lecture seule. La suite tourne
+ensuite sans réseau dans un espace réseau Linux isolé, sans secret ni appel
+réel aux fournisseurs. Les tests de publication utilisent des dépôts Git locaux.
+La commande locale seule ne crée pas cette isolation.
+
+Les 18 décisions des trois horizons doivent apparaître une fois chacune.
+Tout faux négatif et tout faux positif absent de `known_fp` font échouer le
+test. Une erreur connue peut disparaître. Par exemple, corriger la négation
+et laisser passer la durée erronée déclenche `weekly/chiffres/reject FP`,
+même avec cinq faux positifs au total.
+
+Quand une correction est confirmée, retirer sa dérogation de `known_fp`
+dans la même demande pour détecter son retour. Cette mise à jour est manuelle.
+Pour une nouvelle paire, compléter aussi `axes` et vérifier la couverture des
+deux variantes. Ne pas relever le seuil pour faire passer une régression.
+
+## Ce que mesure le rapport
 
 Les deux modes utilisent le calendrier de l'édition, le catalogue, les règles de
 rédaction, le contrôle des preuves et l'éligibilité hebdomadaire de production.
@@ -45,7 +71,7 @@ sujets ne sont pas évalués.
   sans inférer la sensibilité. Les contrôles de production peuvent ensuite les
   refuser, notamment pour un chiffre manquant ou un impact sans corroboration.
   Ce score mesure cette combinaison et ne prédit pas celui du vérificateur.
-- **Sémantique**. L'option explicite consomme du quota et requiert la CLI de
+- **Sémantique**. Hors CI, `python3 scripts/evaluate.py --semantic` consomme du quota et requiert la CLI de
   vérification de production déjà authentifiée. Elle transmet les affirmations,
   les pages lisibles des groupes concernés, y compris les pages non citées, et
   le contexte hebdomadaire au service externe. Le script reprend la projection
