@@ -534,16 +534,6 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
 # --------------------------------------------------------------------------- liens
 
 
-# Métadonnées de publication d'abord ; les balises génériques (souvent la date de mise à jour) ensuite.
-PUBLISHED_META = re.compile(
-    r"""<meta[^>]+(?:property|name|itemprop)\s*=\s*["'](?:article:published_time|og:published_time|"""
-    r"""datePublished|pubdate|publish[-_]date|parsely-pub-date|DC\.date\.issued|citation_publication_date)"""
-    r"""["'][^>]*>""", re.I)
-OTHER_DATE_META = re.compile(
-    r"""<meta[^>]+(?:property|name|itemprop)\s*=\s*["'](?:date|sailthru\.date|dc\.date|dcterms\.date|"""
-    r"""citation_date)["'][^>]*>""", re.I)
-CONTENT_ATTR = re.compile(r"""content\s*=\s*["']([^"']+)["']""", re.I)
-JSONLD_DATE = re.compile(r'"datePublished"\s*:\s*"([^"]+)"')
 ISO_DAY = re.compile(r"(\d{4})[-/](\d{2})[-/](\d{2})")
 
 
@@ -568,15 +558,13 @@ def parse_day(value: str) -> dt.date | None:
 
 
 def extract_page_date(body: str) -> dt.date | None:
-    def from_meta(pattern: re.Pattern) -> dt.date | None:
-        for tag in pattern.finditer(body):
-            content = CONTENT_ATTR.search(tag.group(0))
-            if content and (d := parse_day(html.unescape(content.group(1)))):
-                return d
-        return None
-
-    m = JSONLD_DATE.search(body)
-    return from_meta(PUBLISHED_META) or (parse_day(m.group(1)) if m else None) or from_meta(OTHER_DATE_META)
+    if body.lstrip().startswith("{"):  # Objet isolé, sans HTML ni script voisin.
+        try:
+            value = json.loads(body).get("datePublished")
+        except (ValueError, RecursionError):
+            return None
+        return sources.publication.day(value) if isinstance(value, str) else None
+    return sources.extract(body)[1]
 
 
 def x_post_date(url: str) -> dt.date | None:
@@ -639,11 +627,11 @@ def check_url(url: str) -> dict:
                 res["reason"] = f"HTTP {status}"
                 return res
             res["verdict"], res["reason"] = "ok", ""
-            res["excerpt"] = sources.excerpt(body)
+            res["excerpt"], published = sources.extract(body, url)
             if trending:
                 res["x_trend"] = x_trend_text(body)
-            if not res["page_date"] and (d := extract_page_date(body)):
-                res["page_date"] = d.isoformat()
+            if not res["page_date"] and published:
+                res["page_date"] = published.isoformat()
             return res
         except socket.gaierror as exc:
             if exc.errno == socket.EAI_NONAME:
