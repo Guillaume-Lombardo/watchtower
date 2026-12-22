@@ -1,5 +1,6 @@
 """Publication avec un vrai dépôt git (origine nue locale) : reprise après un push raté, garde-fous."""
 import datetime as dt
+import hashlib
 import io
 import json
 import shutil
@@ -58,6 +59,8 @@ class PublishCase(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
+        self.publisher = wt.publisher()
+        self.git = self.publisher.repo.git
         self.ed = wt.Edition("weekly", dt.date(2026, 11, 23))
         self.rel = self.ed.path.relative_to(self.root).as_posix()
         self.due = ["due", "--today", "2026-11-23"]
@@ -68,6 +71,21 @@ class PublishCase(unittest.TestCase):
 
 
 class PublishTests(PublishCase):
+    def test_lock_excludes_another_pass_and_refuses_symlinks(self):
+        lock = wt.lock_runs(wt.RUNS)
+        assert lock is not None
+        with lock:
+            self.assertEqual(wt.main(self.due), 3)
+        self.assertEqual(wt.main(self.due + ["--dry-run"]), 0)
+        path = wt.RUNS / ".lock"
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        path.unlink()
+        target = self.root / "private"
+        path.symlink_to(target)
+        self.assertEqual(wt.main(self.due), 1)
+        self.assertFalse(target.exists())
+        self.assertEqual(self.research_calls, 0)
+
     def test_scheduled_budget_reaches_both_researchers_and_all_steps(self):
         clock = mock.Mock(return_value=0.0)
 
@@ -75,7 +93,7 @@ class PublishTests(PublishCase):
             clock.return_value = 5850.0  # 150 secondes pour le reste du passage.
 
         runners = {name: mock.Mock(wraps=fake_runner(name)) for name in wt.PROVIDERS}
-        with mock.patch.object(wt, "pull_rebase", pull), mock.patch.dict(wt.RUNNERS, runners), \
+        with mock.patch.object(wt.Repository, "pull_rebase", side_effect=pull), mock.patch.dict(wt.RUNNERS, runners), \
                 mock.patch.object(wt, "check_urls", wraps=fake_pages) as read, \
                 mock.patch.object(wt, "provider_levels", return_value={}) as levels:
             self.assertEqual(wt.main(self.due, clock=clock), 0)
@@ -95,7 +113,7 @@ class PublishTests(PublishCase):
         def pull():
             clock.return_value = 6001.0
 
-        with mock.patch.object(wt, "pull_rebase", pull):
+        with mock.patch.object(wt.Repository, "pull_rebase", side_effect=pull):
             self.assertEqual(wt.main(self.due, clock=clock), 1)
         self.assertEqual(self.research_calls, 0)
         self.assertFalse(self.on_origin(self.rel))
@@ -112,7 +130,7 @@ class PublishTests(PublishCase):
         feeds = {"OpenAI": ("https://openai.com/news/rss.xml", "https://openai.com/index/")}
         row = dict(url="https://openai.com/index/new", date="2026-11-17", title="Piste du mardi")
         cache = wt.RUNS / "rss-openai.json"
-        initial = wt.git("rev-parse", "origin/main")
+        initial = self.git("rev-parse", "origin/main")
         with mock.patch.object(wt.feeds, "FEEDS", feeds), mock.patch.object(wt, "today_paris") as today, \
                 mock.patch.object(wt.feeds, "download") as download, \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as out:
@@ -120,7 +138,7 @@ class PublishTests(PublishCase):
             for day in (17, 18):
                 today.return_value = dt.date(2026, 11, day)
                 self.assertEqual(wt.main(["due"]), 0)
-                self.assertEqual(wt.git("rev-parse", "origin/main"), initial)
+                self.assertEqual(self.git("rev-parse", "origin/main"), initial)
                 self.assertEqual(self.research_calls, 0)
                 self.assertEqual(json.loads(cache.read_text())["items"], [dict(row, seen="2026-11-17")])
             self.assertEqual(out.getvalue().count("RIEN À FAIRE"), 2)
@@ -144,15 +162,21 @@ class PublishTests(PublishCase):
         self.assertEqual(wt.main(["due", "--today", "2026-11-23"]), 1)
         self.assertFalse(self.on_origin(rel))
         calls = self.research_calls
-        original = wt.inventory(self.ed)
+        original = self.publisher.inventory(self.ed)
         assert original is not None
+        # Format et emplacements conservés pour une reprise après mise à jour du script.
+        manifest = json.dumps({"edition": "ai-weekly 2026-11-23 (2026-11-16 → 2026-11-22)",
+                               "files": original}, sort_keys=True).encode()
+        self.assertEqual((wt.RUNS / "publish-weekly-2026-11-23.json").read_bytes(), manifest)
+        self.assertEqual((self.root / ".git/publish-weekly-2026-11-23").read_bytes(),
+                         hashlib.sha256(manifest).hexdigest().encode())
         self.assertGreater(calls, 0)
 
         sh(self.root, "git", "remote", "set-url", "--push", "origin", str(self.origin))
         self.assertEqual(wt.main(["due", "--today", "2026-11-24"]), 0)
         self.assertTrue(self.on_origin(rel))
         self.assertEqual(self.research_calls, calls)
-        self.assertEqual(wt.inventory(self.ed), original)
+        self.assertEqual(self.publisher.inventory(self.ed), original)
         self.assertIn("raw/weekly/2026-11-23/events.json", original)
         self.assertIn("raw/weekly/2026-11-23/claims.json", original)
         self.assertTrue(self.on_origin("raw/weekly/2026-11-23/claims.json"))
@@ -170,22 +194,21 @@ class PublishTests(PublishCase):
         self.assertFalse(self.on_origin("weekly/2026-11-30_ai-weekly.md"))
 
     def test_commit_and_pull_failures_resume_exact_bytes(self):
-        real_git = wt.git
         for fail in ("commit", "pull"):
             def fail_git(*args, **kwargs):
                 if args[0] == fail and self.ed.path.exists():
                     raise wt.PipelineError("panne")
-                return real_git(*args, **kwargs)
+                return self.git(*args, **kwargs)
 
-            with mock.patch.object(wt, "git", fail_git):
+            with mock.patch.object(wt.Repository, "git", side_effect=fail_git):
                 self.assertEqual(wt.main(self.due), 1)
             if fail == "commit":
-                self.assertTrue(wt.git("diff", "--cached", "--name-only"))
+                self.assertTrue(self.git("diff", "--cached", "--name-only"))
                 calls = self.research_calls
-                files = wt.inventory(self.ed)
-            self.assertEqual((self.research_calls, wt.inventory(self.ed)), (calls, files))
+                files = self.publisher.inventory(self.ed)
+            self.assertEqual((self.research_calls, self.publisher.inventory(self.ed)), (calls, files))
         self.assertEqual(wt.main(self.due), 0)
-        self.assertEqual((self.research_calls, wt.inventory(self.ed)), (calls, files))
+        self.assertEqual((self.research_calls, self.publisher.inventory(self.ed)), (calls, files))
         self.assertTrue(self.on_origin(self.rel))
 
     def test_drafts_do_not_publish_or_overwrite(self):
@@ -204,10 +227,10 @@ class PublishTests(PublishCase):
             self.assertEqual(wt.main(self.due), 0)
         self.assertIn(f"PUBLIÉ : {self.rel}", out.getvalue())
         self.assertGreater(self.research_calls, calls)
-        files = wt.inventory(self.ed)
+        files = self.publisher.inventory(self.ed)
         self.assertNotEqual(self.ed.path.read_text(), "brouillon")
         self.assertEqual(wt.main(weekly + ["--force", "--no-push"]), 0)
-        self.assertEqual(wt.inventory(self.ed), files)
+        self.assertEqual(self.publisher.inventory(self.ed), files)
         for cmd in (self.due, weekly, weekly + ["--no-push"]):
             with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
                 self.assertEqual(wt.main(cmd), 0)
@@ -239,14 +262,14 @@ class PublishTests(PublishCase):
         self.assertTrue(self.on_origin(self.rel))
 
     def test_invalid_attestation_never_reused(self):
-        manifest, receipt = wt.manifest_paths(self.ed)
+        manifest, receipt = self.publisher.manifest_paths(self.ed)
         for issue in ("modified", "missing", "extra", "corrupt", "edition", "outside", "forged", "symlink"):
             with self.subTest(issue=issue):
-                with mock.patch.object(wt, "publish", side_effect=wt.PipelineError("panne avant git add")):
+                with mock.patch.object(wt.Publisher, "publish", side_effect=wt.PipelineError("panne avant git add")):
                     calls = self.research_calls
                     self.assertEqual(wt.main(self.due), 1)
                     self.assertGreater(self.research_calls, calls)
-                self.assertTrue(wt.attested(self.ed))
+                self.assertTrue(self.publisher.attested(self.ed))
                 data = json.loads(manifest.read_text())
                 if issue == "modified":
                     self.ed.path.write_text("modifié")
@@ -267,11 +290,11 @@ class PublishTests(PublishCase):
                         data["files"]["../autre"] = "0" * 64
                     else:
                         self.ed.path.write_text("forgé")
-                        data["files"] = wt.inventory(self.ed)
+                        data["files"] = self.publisher.inventory(self.ed)
                     manifest.write_text(json.dumps(data))
                     if issue != "forged":
-                        receipt.write_text(wt.hashlib.sha256(manifest.read_bytes()).hexdigest())
-                self.assertIsNone(wt.attested(self.ed))
+                        receipt.write_text(hashlib.sha256(manifest.read_bytes()).hexdigest())
+                self.assertIsNone(self.publisher.attested(self.ed))
         self.assertEqual(wt.main(self.due), 0)
         self.assertTrue(self.on_origin(self.rel))
 
@@ -283,15 +306,15 @@ class PublishTests(PublishCase):
         with mock.patch.dict(wt.BUILDERS, {"weekly": interrupted}):
             self.assertEqual(wt.main(self.due), 1)
         self.assertFalse(self.ed.path.exists())
-        self.assertFalse(wt.manifest_paths(self.ed)[0].exists())
+        self.assertFalse(self.publisher.manifest_paths(self.ed)[0].exists())
         self.assertEqual(wt.main(self.due), 0)
         self.assertNotEqual(self.ed.path.read_text(), "incomplet")
 
     def test_unattested_commit_under_raw_refused(self):
         (self.root / "raw").mkdir()
         (self.root / "raw/foreign").write_text("privé")
-        wt.git("add", "raw")
-        wt.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
+        self.git("add", "raw")
+        self.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
         self.assertEqual(wt.main(self.due), 1)
         self.assertFalse(self.on_origin("raw/foreign"))
         self.assertFalse(self.on_origin(self.rel))
@@ -300,7 +323,7 @@ class PublishTests(PublishCase):
         self.ed.raw_dir.mkdir(parents=True)
         tracked = self.ed.raw_dir / "existing"
         tracked.write_text("local")
-        wt.git("add", "raw")
+        self.git("add", "raw")
         self.assertEqual(wt.main(self.due), 1)
         self.assertEqual(tracked.read_text(), "local")
         self.assertFalse(self.on_origin(self.rel))
@@ -325,17 +348,28 @@ class PublishTests(PublishCase):
         self.assertFalse(wt.rebuild(self.ed).history)
 
     def test_commit_bytes_are_checked_even_with_restored_worktree(self):
-        with mock.patch.object(wt, "publish", side_effect=wt.PipelineError("panne")):
+        with mock.patch.object(wt.Publisher, "publish", side_effect=wt.PipelineError("panne")):
             self.assertEqual(wt.main(self.due), 1)
         original = self.ed.path.read_bytes()
         self.ed.path.write_text("octets étrangers")
-        wt.git("add", "weekly", "raw")
-        wt.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
+        self.git("add", "weekly", "raw")
+        self.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
         self.ed.path.write_bytes(original)
-        self.assertTrue(wt.attested(self.ed))
+        self.assertTrue(self.publisher.attested(self.ed))
         with self.assertRaisesRegex(wt.PipelineError, "ajout non attesté"):
-            wt.check_outgoing(wt.git("rev-parse", "HEAD"))
+            self.publisher.check_outgoing(self.git("rev-parse", "HEAD"))
         self.assertEqual(wt.main(self.due), 1)
+        self.assertFalse(self.on_origin(self.rel))
+
+    def test_executable_commit_refused_even_with_attested_bytes(self):
+        with mock.patch.object(wt.Publisher, "publish", side_effect=wt.PipelineError("panne")):
+            self.assertEqual(wt.main(self.due), 1)
+        self.git("add", "weekly", "raw")
+        self.git("update-index", "--chmod=+x", self.rel)
+        self.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
+        self.assertTrue(self.publisher.attested(self.ed))
+        with self.assertRaisesRegex(wt.PipelineError, "ajout non attesté"):
+            self.publisher.check_outgoing(self.git("rev-parse", "HEAD"))
         self.assertFalse(self.on_origin(self.rel))
 
     def test_symlink_parent_is_refused(self):

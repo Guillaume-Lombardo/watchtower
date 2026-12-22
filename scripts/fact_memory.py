@@ -12,8 +12,14 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
+    from .git_publication import ensure_runs
+    from .git_repository import Repository
+    from .watchtower_config import GIT_TIMEOUT, ROOT, RUNS
     from . import claims, event_memory as memory, source_archive, weekly, retrospective
 else:
+    from git_publication import ensure_runs
+    from git_repository import Repository
+    from watchtower_config import GIT_TIMEOUT, ROOT, RUNS
     import claims
     import event_memory as memory
     import source_archive
@@ -317,14 +323,14 @@ def timeline(runs: Path, git, event_id: str | None = None, *, through: dt.date |
     return refresh(runs, git, today, query=select)
 
 
-def main(wt) -> int:
+def main() -> int:
     parser = argparse.ArgumentParser(description="Chronologie des publications de l’origine Git locale.")
     parser.add_argument("event_id", nargs="?", help="E-… ou yearly/AAAA-MM-JJ/I…")
     parser.add_argument("--through", type=dt.date.fromisoformat, help="dernière parution incluse")
     args = parser.parse_args()
     try:
-        wt.ensure_runs()
-        for row in timeline(wt.RUNS, wt.git, args.event_id, through=args.through):
+        ensure_runs(RUNS)
+        for row in timeline(RUNS, Repository(ROOT, GIT_TIMEOUT).git, args.event_id, through=args.through):
             print(json.dumps(row))
     except Exception as exc:
         print(f"Mémoire inaccessible ({type(exc).__name__}).", file=sys.stderr)
@@ -333,5 +339,4 @@ def main(wt) -> int:
 
 
 if __name__ == "__main__":
-    import watchtower
-    sys.exit(main(watchtower))
+    sys.exit(main())

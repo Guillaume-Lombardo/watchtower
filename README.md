@@ -247,7 +247,7 @@ publiées. Le champ `published` date la parution, `proofs[].date` la page citée
 from datetime import date
 from scripts import fact_memory, watchtower
 
-rows = fact_memory.timeline(watchtower.RUNS, watchtower.git, through=date(2026, 12, 20))
+rows = fact_memory.timeline(watchtower.RUNS, watchtower.repository().git, through=date(2026, 12, 20))
 statements = [row for row in rows if row["category"] == "published" and not row["corrections"]]
 ```
 
@@ -367,7 +367,9 @@ Une échéance est une piste à vérifier, jamais une preuve de réalisation.
 |---|---|
 | [`prompts/`](prompts/) | prompts de recherche et de synthèse, versionnés |
 | [`schemas/`](schemas/) | formats JSON des recherches, affirmations et décisions |
-| [`scripts/watchtower.py`](scripts/watchtower.py) | le pipeline : recherche, vérification, synthèse, publication |
+| [`scripts/watchtower.py`](scripts/watchtower.py) | pilotage de la recherche, de la vérification, de la synthèse et de la publication |
+| [`scripts/git_repository.py`](scripts/git_repository.py) | commandes Git et lecture des archives de `origin/main` |
+| [`scripts/git_publication.py`](scripts/git_publication.py) | verrou, installation, attestations et reprise de la publication |
 | [`scripts/claims.py`](scripts/claims.py) et [`scripts/sources.py`](scripts/sources.py) | preuves, lecture des pages et rendu |
 | [`scripts/checkpoints.py`](scripts/checkpoints.py) | reprise privée après interruption de la génération |
 | [`scripts/source_archive.py`](scripts/source_archive.py) | historique privé des pistes RSS et des pages lues |

@@ -26,7 +26,8 @@ def validate(results, start="2026-12-07", end="2026-12-13"):
 
 
 def history(date, kind="weekly"):
-    with mock.patch.object(wt, "archive_paths", ROOT.glob), mock.patch.object(wt, "archive_text", Path.read_text), \
+    with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
+            mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text), \
             mock.patch.object(wt.fact_memory, "context", return_value=[]):
         return wt.rebuild(wt.Edition(kind, D(date)))
 
@@ -79,7 +80,8 @@ class ArchiveTests(unittest.TestCase):
         wt.memory.restore(data["kept"], {p: weekly(day, p)["items"] for p in wt.PROVIDERS})
         step = data["kept"], {**data["stats"], "date_checks": {}}, [], data["trends_uncovered"]
         with tempfile.TemporaryDirectory() as work, mock.patch.object(wt, "rebuild", return_value=history(day)), \
-                mock.patch.object(wt, "research_step", return_value=step), mock.patch.object(wt, "git", return_value=""), \
+                mock.patch.object(wt, "research_step", return_value=step), \
+                mock.patch.object(wt.Repository, "git", return_value=""), \
                 mock.patch.object(wt, "synthesize", return_value=("texte", "claude")) as synth:
             ed = wt.Edition("weekly", D(day), Path(work))
             wt.build_weekly(ed, Path(work), ["claude"], [])
@@ -108,7 +110,8 @@ class ArchiveTests(unittest.TestCase):
         self.assertFalse(any(e["published"] > "2026-12-19" for h in registry.history.values() for e in h))
         self.assertFalse(any(r["date"] > "2026-11-30"
                              for r in registry.timeline(D("2026-11-01"), D("2026-11-30"))))
-        with mock.patch.object(wt, "archive_paths", ROOT.glob), mock.patch.object(wt, "archive_text", Path.read_text):
+        with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
+                mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text):
             self.assertFalse(wt.editions_overlapping("weekly", D("2026-12-14"), D("2026-12-19")))
             self.assertFalse(wt.archived_trends(D("2026-12-14"), D("2026-12-19")))
 
