@@ -80,6 +80,9 @@ class EvaluationTests(unittest.TestCase):
                             for r, p in data["pages"].items() if p["group"] == claim["group"]))
 
     def test_exit_codes_and_no_silent_fallback(self):
+        with mock.patch("sys.stderr"), self.assertRaises(SystemExit) as invalid:
+            ev.main(["--max-fp", "-1"])
+        self.assertEqual(invalid.exception.code, 2)
         with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(ev.main([]), 1)
             self.assertEqual(json.loads(out.getvalue())["total"]["FP"], 5)

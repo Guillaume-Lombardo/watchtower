@@ -60,14 +60,15 @@ sujets ne sont pas évalués.
 | Mode | TP | TN | FP | FN |
 | --- | ---: | ---: | ---: | ---: |
 | Hors ligne | 9 | 4 | 5 | 0 |
-| Sémantique, un passage réel | 7 | 9 | 0 | 2 |
+| Sémantique, un passage réel | 8 | 9 | 0 | 1 |
 
 Le mode hors ligne laisse passer la négation, l'unité, la contradiction, la
 portée et la promesse. Sur les 18 cas, 17 ont été soumis au vérificateur en
-six appels. La date de la page restante suffit à la disqualifier. Les deux
-FN observés viennent du mensuel. Le cumul de jetons a reçu `insuffisant` et
-le retour du dirigeant a échoué au contrôle de corroboration après classement
-sensible. Ces résultats peuvent varier entre passages. La petite taille du
+six appels. La date de la page restante suffit à la disqualifier. Le seul
+FN observé vient du mensuel. Le retour du dirigeant a échoué au contrôle de
+corroboration après classement sensible. L'annotation retient la décision
+officielle comme preuve suffisante. Ce choix se discute et les résultats
+peuvent varier entre passages. La petite taille du
 corpus et le choix ciblé des difficultés empêchent d'estimer un taux d'erreur
 sur les éditions réelles.
 

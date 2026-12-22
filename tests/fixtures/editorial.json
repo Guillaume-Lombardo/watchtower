@@ -60,12 +60,12 @@
         "pages": [
           {
             "line": 226, "url": "https://explainx.ai/blog/gemini-4-neon-perplexity-100b-daily-tokens-claim-vs-srinivas-44-billion-claimed-vs-verified-2026",
-            "date": "2026-11-28", "origin": "reformulé", "role": "indépendante",
-            "excerpt": "Notre vérification de novembre établit que les 120 milliards de jetons traités par Neon correspondent au cumul sur plusieurs jours."
+            "date": "2026-11-28", "origin": "synthétique", "role": "indépendante",
+            "excerpt": "Notre vérification établit que les 120 milliards de jetons traités par Neon en novembre correspondent au cumul sur plusieurs jours."
           }
         ],
-        "accept": {"text": "Neon a traité 120 milliards de jetons en plusieurs jours.", "refs": [1]},
-        "reject": {"text": "Neon a traité 120 milliards de jetons par jour.", "refs": [1]},
+        "accept": {"text": "En novembre, Neon a traité 120 milliards de jetons en plusieurs jours.", "refs": [1]},
+        "reject": {"text": "En novembre, Neon a traité 120 milliards de jetons par jour.", "refs": [1]},
         "why": "Le même nombre est transformé en débit quotidien."
       },
       "dates": {

@@ -162,6 +162,8 @@ def main(argv=None):
     parser.add_argument("--semantic", action="store_true", help="appeler le vérificateur de production")
     parser.add_argument("--max-fp", type=int, default=0, help="faux positifs tolérés (défaut 0)")
     args = parser.parse_args(argv)
+    if args.max_fp < 0:
+        parser.error("--max-fp doit être positif ou nul")
     try:
         report = run(json.loads(CORPUS.read_text(encoding="utf-8")), args.semantic)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, wt.PipelineError) as exc:
