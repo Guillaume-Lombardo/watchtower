@@ -1,10 +1,12 @@
 """Contrat de rédaction, rapprochement avec les pages et rendu des seules affirmations étayées."""
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import re
 import urllib.parse
-from collections import Counter
+from collections import Counter, defaultdict
+from itertools import zip_longest
 
 if __package__:
     from . import event_memory as memory, sources, weekly
@@ -21,6 +23,7 @@ SECTIONS = {
 KINDS = {"fait": "Fait", "annonce": "Annonce", "perception": "Perception", "impact": "Impact"}
 MAX_CLAIMS = 32
 MAX_PAGES = 160
+MAX_BATCH_PAGES = 60
 PRIVATE = re.compile(
     r"(?<![\w.-])/(?:home|Users|root|tmp|private|var|etc|opt)/|\bfile://"
     r"|[\w.+-]{1,64}@(?:[a-z0-9-]+\.)+[a-z]{2,63}\b"
@@ -43,32 +46,87 @@ def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def balanced(rows: list[dict], kind: str):
+    """À priorité égale, alterner les périodes des faits, indépendamment de l'ordre du registre."""
+    buckets = defaultdict(lambda: defaultdict(list))
+    for row in sorted(rows, key=lambda r: (r["event_id"], r["published"], r.get("edition", ""), r.get("url", ""))):
+        day = dt.date.fromisoformat(row["date"])
+        period = day.month if kind == "yearly" else day.isocalendar()[:2] if kind == "monthly" else day
+        priority = (row["status"] == "repeat", -row["importance"])
+        buckets[priority][period].append(row)
+    for priority in sorted(buckets):
+        periods = buckets[priority]
+        for turn in zip_longest(*(periods[p] for p in sorted(periods))):
+            yield from (row for row in turn if row is not None)
+
+
+def page_info(url: str, role: str, page: dict | None, start: str, end: str) -> dict:
+    """Même contrôle avant le plafond et après lecture des pages manquantes."""
+    day = page.get("page_date") if page is not None else None
+    text = page.get("excerpt", "")[:sources.MAX_EXCERPT] if page is not None else ""
+    valid = sources.public_url(url)
+    host = (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.") if valid else ""
+    if not valid or PRIVATE.search(url):
+        state = "adresse_refusée"
+    elif host in memory.X_HOSTS or host.endswith((".x.com", ".twitter.com")) or host == "t.co":
+        state = "signal_X"
+    elif role == "rumeur":
+        state = "rumeur"
+    elif page is None:
+        state = "à_lire"
+    elif page.get("verdict") != "ok":
+        state = "indisponible"
+    elif not text.strip():
+        state = "vide"
+    elif not day:
+        state = "sans_date"
+    elif not start <= day <= end:
+        state = "hors_période"
+    else:
+        state = "lisible"
+    return dict(state=state, date=day, excerpt=text, host=host)
+
+
 def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
     """Pas de lien tiré du Markdown. Chaque référence appartient à une occurrence ou un sujet d'impact."""
     rows = []
     start, end = ed.start.isoformat(), ed.end.isoformat()
+
+    def eligible(url, role):
+        return page_info(url, role, ed.pages.get(url), start, end)["state"] in ("à_lire", "lisible")
+
+    def include(group, limit):
+        if len(group) <= MAX_BATCH_PAGES and len(rows) + len(group) <= limit:
+            rows.extend(group)
+
+    # Le rang I… reste celui du sujet archivé, même si un groupe précédent ne tient pas.
     for topic in topics:
-        seen = set()
+        proofs, seen = [], set()
         for evidence in topic["evidence"]:
-            key = (evidence["role"], memory.article(evidence["url"]))
-            if start <= evidence["date"] <= end and evidence["role"] in ("impact", "perception") and key not in seen:
+            url, role = evidence["url"], evidence["role"]
+            if not (start <= evidence["date"] <= end and role in ("impact", "perception") and eligible(url, role)):
+                continue
+            key = (role, memory.article(url))
+            if key not in seen:
                 seen.add(key)
-                rows.append(dict(group=topic["group"], origin="impact", role=evidence["role"],
-                                 url=evidence["url"], hint=topic["topic"][:160]))
-    # Réserver de la place aux archives même si la recherche annuelle sature le catalogue.
-    if events:
-        rows = rows[:120]
-    ranked = sorted(events, key=lambda e: -max(i["importance"] for i in e["items"]))
-    for event in ranked:
-        if event["status"] == "repeat":
+                proofs.append(dict(group=topic["group"], origin="impact", role=role,
+                                   url=url, hint=topic["topic"][:160]))
+        include(proofs, min(120, MAX_PAGES) if events else MAX_PAGES)
+
+    archives = []
+    for event in events:
+        items = [i for i in event["items"] if start <= i["date"] <= end]
+        if not items or event["status"] == "repeat":
             continue
         group = f'{event["event_id"]}/{event["edition"]}/{event["published"]}'
-        items = [i for i in event["items"] if start <= i["date"] <= end]
         kinds = {v["kind"] for item in items for v in [item, *item["observations"]]}
         role = "rumeur" if "rumeur" in kinds else "annonce" if "annonce" in kinds else "source"
-        seen = set()
+        lead = min(items, key=lambda i: (-i["importance"], i["date"]))
+        proofs, seen = [], set()
         for item in items:
             for url in [item["url"], *item["other_urls"]]:
+                if not eligible(url, role):
+                    continue
                 key = memory.article(url)
                 if key in seen:
                     continue
@@ -76,39 +134,19 @@ def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
                 extra = {}
                 if ed.kind == "weekly":
                     info = ed.weekly_context.get(event["event_id"], {})
-                    extra = dict(importance=max(i["importance"] for i in items), **weekly.page_context(info, url))
-                rows.append(dict(group=group, origin=event["status"], url=url, role=role,
-                                 hint=item["title"][:160], conflicts=list(event["conflicts"]), **extra))
-    return rows[:MAX_PAGES]
+                    extra = dict(importance=lead["importance"], **weekly.page_context(info, url))
+                proofs.append(dict(group=group, origin=event["status"], url=url, role=role,
+                                   hint=item["title"][:160], conflicts=list(event["conflicts"]), **extra))
+        if proofs:
+            archives.append(dict(event, date=lead["date"], importance=lead["importance"], proofs=proofs))
+    for event in balanced(archives, ed.kind):
+        include(event["proofs"], MAX_PAGES)
+    return rows
 
 
 def catalogue(rows: list[dict], pages: dict, start: str, end: str) -> dict:
-    result = {}
-    for i, row in enumerate(rows, 1):
-        url = row["url"]
-        page = pages.get(url, {})
-        day = page.get("page_date")
-        text = page.get("excerpt", "")[:sources.MAX_EXCERPT]
-        valid = sources.public_url(url)
-        host = (urllib.parse.urlsplit(url).hostname or "").removeprefix("www.") if valid else ""
-        if not valid or PRIVATE.search(url):
-            state = "adresse_refusée"
-        elif host in memory.X_HOSTS or host.endswith((".x.com", ".twitter.com")) or host == "t.co":
-            state = "signal_X"
-        elif row["role"] == "rumeur":
-            state = "rumeur"
-        elif page.get("verdict") != "ok":
-            state = "indisponible"
-        elif not text.strip():
-            state = "vide"
-        elif not day:
-            state = "sans_date"
-        elif not start <= day <= end:
-            state = "hors_période"
-        else:
-            state = "lisible"
-        result[f"P{i}"] = {**row, "state": state, "date": day, "excerpt": text, "host": host}
-    return result
+    return {f"P{i}": {**row, **page_info(row["url"], row["role"], pages.get(row["url"], {}), start, end)}
+            for i, row in enumerate(rows, 1)}
 
 
 def audit_sources(pool: dict) -> dict:
@@ -164,9 +202,9 @@ def batches(draft: list[dict], usable: dict):
     batch, groups = [], set()
     for claim in draft:
         group = claim["group"]
-        if sizes[group] > 60:
+        if sizes[group] > MAX_BATCH_PAGES:
             raise ValueError("groupe trop volumineux")
-        if len(batch) == 8 or sum(sizes[g] for g in groups | {group}) > 60:
+        if len(batch) == 8 or sum(sizes[g] for g in groups | {group}) > MAX_BATCH_PAGES:
             yield batch
             batch, groups = [], set()
         batch.append(claim)

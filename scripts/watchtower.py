@@ -35,8 +35,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections import Counter
 import urllib.parse
+from collections import Counter
+from itertools import islice
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -1354,15 +1355,18 @@ def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
     return sorted(found.values(), key=lambda t: (t["date"], t["url"]))
 
 
+def impact_timeline(rows: list[dict]) -> list[dict]:
+    """Borner le contexte de la rétrospective, sans tronquer le registre publié."""
+    selected = islice(claims.balanced(rows, "yearly"), 240)
+    return sorted(selected, key=lambda r: (r["date"], r["event_id"], r["url"]))
+
+
 def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
     registry = rebuild(ed)
     report = registry.record(ed.kind, ed.published.isoformat(), [], [])
     report["timeline"] = registry.timeline(ed.start, ed.end)
     ed.save_raw("events.json", report)
-    # Borner le contexte de la rétrospective, sans tronquer le registre publié.
-    selected = sorted(report["timeline"], key=lambda r: (r["status"] == "repeat",
-                      -r["importance"], r["date"]))[:240]
-    timeline = json.dumps(sorted(selected, key=lambda r: r["date"]), ensure_ascii=False)
+    timeline = json.dumps(impact_timeline(report["timeline"]), ensure_ascii=False)
     monthlies = editions_overlapping("monthly", ed.start, ed.end)
     monthly_periods = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in monthlies]
     # Un hebdo n'est repris que s'il couvre des jours de l'année qu'aucun mensuel ne couvre.
