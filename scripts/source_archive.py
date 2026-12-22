@@ -77,9 +77,16 @@ def _database(runs: Path, *, write=False):
                 db.execute("PRAGMA user_version = 1")
             # Ne migrer qu'une version connue dans cette transaction. Même une base
             # existante vide peut résulter d'une troncature et ne doit pas être recréée.
+            version, = db.execute("PRAGMA user_version").fetchone()
             if (db.execute("PRAGMA application_id").fetchone() != (APPLICATION_ID,)
-                    or db.execute("PRAGMA user_version").fetchone() != (1,)):
+                    or version not in (1, 2)):
                 raise ValueError("format de l’archive inconnu")
+            if write and version == 1:
+                db.execute("""CREATE TABLE entries (
+                    event_id TEXT, published TEXT NOT NULL, edition TEXT NOT NULL,
+                    category TEXT NOT NULL, payload TEXT NOT NULL)""")
+                db.execute("CREATE INDEX chronology ON entries(event_id, published)")
+                db.execute("PRAGMA user_version = 2")
             db.row_factory = sqlite3.Row
             yield db
 

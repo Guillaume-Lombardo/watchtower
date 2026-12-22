@@ -43,14 +43,17 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive, providers as routing
+    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
+    from . import providers as routing, fact_memory
 else:
-    import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive, providers as routing
+    import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
+    import providers as routing, fact_memory
 
 # Le pull planifié peut remplacer les sources après leur import.
 LOADED_CODE = checkpoints.files(Path(__file__).resolve().parent, "*.py")
 X_HOSTS = memory.X_HOSTS
 normalize_url = memory.normalize_url
+read_front_matter = memory.read_front_matter
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "prompts"
@@ -956,20 +959,6 @@ def archive_text(path: Path) -> str:
     return git("show", f"origin/main:{path.relative_to(ROOT)}")
 
 
-def read_front_matter(text: str) -> tuple[dict, str]:
-    m = re.match(r"^<!--\n(.*?)\n-->\n(.*)$", text, re.S)
-    if not m:
-        m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
-    if not m:
-        return {}, text
-    meta = {}
-    for line in m.group(1).splitlines():
-        if ":" in line:
-            k, v = line.split(":", 1)
-            meta[k.strip()] = v.strip()
-    return meta, m.group(2)
-
-
 def published_by(path: Path, cutoff: dt.date) -> bool:
     day = parse_day(path.name[:10])
     return bool(day and day <= cutoff)
@@ -1000,37 +989,10 @@ def load_registry(ed: Edition) -> memory.Registry:
         kind, day = path.parents[1].name, path.parent.name
         if day == ed.published.isoformat() and kind != "weekly":
             continue
-        if re.fullmatch(r"events\.json|(?:research|gap[0-9]+)\.(?:validated|claude|codex)\.json", path.name):
+        if memory.RESEARCH.fullmatch(path.name):
             folders.setdefault((day, kind), {})[path.name] = path
     for (day, kind), files in sorted(folders.items(), key=lambda p: (p[0][0], p[0][1] != "weekly")):
-        if "events.json" in files:
-            report = json.loads(archive_text(files["events.json"]))
-            if report["version"] != 1 or (report["published"], report["edition"]) != (day, kind):
-                raise PipelineError(f"registre incompatible : {kind} {day}")
-            for event in report["events"]:
-                if (event["published"], event["edition"]) != (day, kind) or any(
-                        i["date"] > day or any(v["date"] > day for v in i["observations"])
-                        for i in event["items"]):
-                    raise PipelineError(f"événement hors édition : {kind} {day}")
-            registry.remember(report["events"])
-            continue
-        items, trends = [], []
-        for name in sorted(files):
-            if not name.endswith(".validated.json"):
-                continue
-            data = json.loads(archive_text(files[name]))
-            label = name.split(".")[0]
-            kept = [item for item in data["kept"] if item["date"] <= day]
-            originals = {}
-            for provider in PROVIDERS:
-                source = files.get(f"{label}.{provider}.json")
-                if source:
-                    originals[provider] = [v for v in json.loads(archive_text(source))["items"]
-                                           if isinstance(v, dict) and str(v.get("date", "")) <= day]
-            memory.restore(kept, originals)
-            items.extend(kept)
-            trends.extend(data.get("trends_uncovered", []))
-        registry.record(kind, day, items, trends)
+        memory.replay(registry, kind, day, files, archive_text)
     return registry
 
 
@@ -1738,6 +1700,8 @@ def main(argv: list[str] | None = None) -> int:
         # Priorité aux éditions. Garder le verrou et le budget du passage pour la collecte.
         if daily_snapshot is not None:
             source_archive.attempt(log, source_archive.daily, RUNS, today_paris(), daily_snapshot, check_urls, log)
+        if not args.no_push and not getattr(args, "dry_run", False):
+            source_archive.attempt(log, fact_memory.refresh, RUNS, git, today_paris())
         lock.close()
 
 

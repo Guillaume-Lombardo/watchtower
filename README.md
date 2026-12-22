@@ -1,5 +1,7 @@
 # watchtower
 
+Construire une mémoire vérifiable de l'évolution de l'intelligence artificielle, capable d'expliquer chaque semaine ce qui change, chaque mois ce qui se transforme et chaque année ce qui a réellement compté.
+
 Veille sur l'intelligence artificielle, en français : IA générative surtout, mais aussi modèles,
 hardware, logiciel, sociétés, recherche et régulation.
 
@@ -173,7 +175,8 @@ retrouver une version précise. L’archive seule ne certifie aucune affirmation
 La collecte supprime les lectures et les pistes de plus de 400 jours (respectivement depuis
 la lecture et la publication RSS), puis les textes sans observation. Cette durée couvre
 le bilan annuel. SQLite réutilise l’espace libéré. Le dossier privé (0700) et la base (0600)
-restent sous `runs/`, ignoré par Git. La création du schéma version 1 est transactionnelle.
+restent sous `runs/`, ignoré par Git. La première écriture migre le schéma de la version 1 à la version 2
+dans la même transaction, en conservant les lectures et leurs identifiants.
 Une version inconnue, un fichier illisible ou un lien suspect déclenchent une alerte dans
 le journal et la publication peut continuer. Avant toute intervention, conserver une copie
 privée du dossier hors passage et vérifier les permissions, l’intégrité et la version de la base.
@@ -183,6 +186,57 @@ dossier sans base ou un fichier vide. Si vous avez confirmé qu’il s’agit bi
 création interrompue, déplacez ce dossier à part sous `runs/` entre deux passages pour laisser
 le suivant initialiser l’archive. Si la base contenait déjà des données, restaurez une copie
 saine du dossier.
+
+### Retrouver un événement et ses preuves
+
+Après un passage destiné à la publication, même un jour sans édition, Watchtower reconstruit
+la table privée `entries` dans la même base. La commande suivante refait cette opération hors
+ligne et affiche une ligne JSON par entrée, par ordre de parution puis de lecture. Sans
+identifiant, elle renvoie tous les événements. La limite `--through` est inclusive et ne peut
+pas dépasser le jour courant à Paris.
+
+```sh
+python3 scripts/fact_memory.py --through 2026-12-20
+python3 scripts/fact_memory.py E-098c95b1350834a6ad98
+python3 scripts/fact_memory.py yearly/2026-12-20/I1
+```
+
+Pour préparer un bilan en Python, lire l’ensemble une fois et sélectionner les affirmations
+publiées. Le champ `published` date la parution, `proofs[].date` la page citée.
+
+```python
+from datetime import date
+from scripts import fact_memory, watchtower
+
+rows = fact_memory.timeline(watchtower.RUNS, watchtower.git, through=date(2026, 12, 20))
+statements = [row for row in rows if row["category"] == "published" and not row["corrections"]]
+```
+
+- `lead` désigne une piste, y compris les recherches anciennes rejouées (`legacy`).
+  `status` distingue nouveauté, suite et reprise. `rejected` conserve le verdict ou le motif
+  des propositions écartées, sans texte. Les rejets sans groupe restent sans événement.
+- `published` exige une décision appuyée et sélectionnée, le texte et les liens exacts au
+  rang publié, les empreintes des preuves datées et, pour l’hebdo, la même mention dans
+  `coverage`. Une incohérence donne `unconfirmed`, sans texte ni preuve utilisable.
+  `kind` sépare fait, annonce, perception et impact. Seul un engagement publié et relié
+  à sa source primaire porte `watch`. Son échéance et une suite rejetée ne prouvent aucun effet.
+- `corrections` donne les dates des rectifications ajoutées à l’édition jusqu’au jour demandé.
+  Relire ces sections avant de réutiliser une affirmation de cette parution. L’index ne déduit
+  pas les phrases visées. L’exemple ci-dessus écarte ces éditions en attendant cette relecture.
+- `commit`, `path`, `raw`, `group`, `id` et `proofs[].ref` ramènent à la parution, au groupe
+  d’origine et à son audit. Un bilan peut citer une occurrence antérieure. Les sujets annuels
+  `I…` restent propres à leur édition, sans rapprochement par simple ressemblance de titre.
+- `proofs[].version` désigne la dernière observation privée compatible à la date demandée.
+  L’origine, l’URL, la date de page et les empreintes de l’URL et de l’extrait doivent concorder.
+  Si la version manque ou expire après 400 jours, le lien vaut `null`. La trace publique reste
+  consultable. Il faut relire les pages pour publier de nouveau.
+
+Seuls les fichiers ordinaires publiés ensemble dans la référence locale `origin/main` font foi.
+Les modifications locales et les brouillons sont ignorés. Les entrées issues de Git suivent
+la durée de vie de ces archives. Chaque reconstruction remplace la table en une transaction,
+sans conserver d’extrait privé. Une erreur laisse l’édition continuer avec une alerte.
+La consultation échoue explicitement si la reconstruction est impossible. Comme elle écrit
+dans la base, la lancer entre deux passages pour éviter une contention avec la collecte.
 
 ### Coûts et limites
 

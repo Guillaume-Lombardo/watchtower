@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import re
 import urllib.parse
 from collections import defaultdict
 
+RESEARCH = re.compile(r"events\.json|(?:research|gap[0-9]+)\.(?:validated|claude|codex)\.json")
 X_HOSTS = {"x.com", "twitter.com", "mobile.twitter.com", "mobile.x.com"}
 TRACKING_PARAMS = re.compile(r"^(utm_|fbclid$|gclid$|mc_|ref$|ref_src$|cmpid$|ocid$|guccounter$)")
 
@@ -261,3 +263,49 @@ class Registry:
                               "coverage": previous(past)["coverage"] if weekly else []})
         return sorted(leads, key=lambda l: (l["due"], l["recheck"], bool(l["pending"]), l["date"], l["event_id"]),
                       reverse=True)[:120]
+
+
+def read_front_matter(text: str) -> tuple[dict, str]:
+    m = re.match(r"^<!--\n(.*?)\n-->\n(.*)$", text, re.S)
+    if not m:
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    if not m:
+        return {}, text
+    meta = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.strip()
+    return meta, m.group(2)
+
+
+def replay(registry: Registry, kind: str, day: str, files: dict, read) -> list[dict]:
+    """Occurrences du registre publié ou reconstruction depuis les anciennes recherches."""
+    if "events.json" in files:
+        report = json.loads(read(files["events.json"]))
+        if report["version"] != 1 or (report["published"], report["edition"]) != (day, kind):
+            raise ValueError(f"registre incompatible : {kind} {day}")
+        for event in report["events"]:
+            if (event["published"], event["edition"]) != (day, kind) or any(
+                    i["date"] > day or any(v["date"] > day for v in i["observations"])
+                    for i in event["items"]):
+                raise ValueError(f"événement hors édition : {kind} {day}")
+        registry.remember(report["events"])
+        return report["events"]
+    items, trends = [], []
+    for name in sorted(files):
+        if not name.endswith(".validated.json"):
+            continue
+        data = json.loads(read(files[name]))
+        label = name.split(".")[0]
+        kept = [item for item in data["kept"] if item["date"] <= day]
+        originals = {}
+        for provider in sorted({p for item in kept for p in item["found_by"]}):
+            source = files.get(f"{label}.{provider}.json")
+            if source:
+                originals[provider] = [v for v in json.loads(read(source))["items"]
+                                       if isinstance(v, dict) and str(v.get("date", "")) <= day]
+        restore(kept, originals)
+        items.extend(kept)
+        trends.extend(data.get("trends_uncovered", []))
+    return registry.record(kind, day, items, trends)["events"]
