@@ -30,7 +30,7 @@ class ClaimsTests(unittest.TestCase):
         self.rows = [source(), source(url="https://presse.example/test"), source("Autre")]
         self.pages = {URL: page(), self.rows[1]["url"]: page("Un test distinct confirme 42 cas.")}
         self.pool = claims.catalogue(self.rows, self.pages, DAY, DAY)
-        self.row = dict(text=TEXT, kind="fait", section="Recherche", group="G", refs=["P1"])
+        self.row = dict(text=TEXT, kind="fait", section="En bref", group="G", refs=["P1"])
 
     def parse(self, edition="weekly", **kwargs):
         return claims.parse_draft({"claims": [{**self.row, **kwargs}]}, edition, self.pool, wt.EMOJI)

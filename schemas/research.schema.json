@@ -2,7 +2,7 @@
   "title": "Recherche d'actualités ai-weekly",
   "type": "object",
   "additionalProperties": false,
-  "required": ["items", "notes"],
+  "required": ["items", "notes", "rechecks"],
   "properties": {
     "items": {
       "type": "array",
@@ -29,6 +29,10 @@
         }
       }
     },
+    "rechecks": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["event_id", "query"],
+      "properties": {"event_id": {"type": "string"}, "query": {"type": "string"}}
+    }},
     "notes": {"type": "string", "description": "Remarques sur la recherche : zones mal couvertes, doutes"}
   }
 }

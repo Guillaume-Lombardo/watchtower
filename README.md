@@ -18,6 +18,29 @@ hardware, logiciel, sociétés, recherche et régulation.
 Les fichiers sont nommés `AAAA-MM-JJ_<newsletter>.md`, d'après leur date de parution. Première
 édition : ai-weekly du 23 novembre 2026.
 
+### Cinq minutes pour lire l'hebdo
+
+Une semaine riche vise 1 200 à 1 800 mots. Le plafond de 1 800 porte sur le corps de l'édition,
+titres de rubrique, balisage et références compris (éléments séparés par des espaces, hors
+en-tête et Méthode). Le script écarte des sujets entiers, sans couper les phrases. Il ne complète
+pas une semaine pauvre en preuves pour atteindre un minimum de mots.
+
+- **L'essentiel** présente jusqu'à cinq changements et leurs conséquences concrètes documentées.
+- **Dossiers de la semaine** approfondit deux ou trois autres sujets si possible. Chaque dossier
+  réunit deux à quatre phrases vérifiées séparément. Une phrase restée seule peut rejoindre
+  l'essentiel ou les brèves.
+- **En bref** vise dix à quinze autres informations.
+- **On en avait parlé** revient sur un changement vérifié depuis une mention publiée.
+- **Bruit et réalité** exige une source primaire ou indépendante qui établit à la fois
+  l'affirmation en circulation et ce qui la corrige. X seul ne suffit pas.
+- **À surveiller** retient les engagements explicites encore à venir, attribués à une source primaire.
+
+Après vérification, le script classe les événements par importance, puis privilégie l'essentiel
+proposé et l'ordre de rédaction en cas d'égalité. Il ne garde qu'une rubrique par identifiant,
+écarte les phrases identiques et omet les rubriques vides. Les seuils restent de huit événements
+distincts hors reprises avant rédaction et de cinq groupes et cinq pages distinctes dans le rendu.
+La qualification des conséquences, des rectifications et des suites dépend du contrôle de sens.
+
 ## Méthode
 
 Chaque jour, le script relève des [flux RSS officiels](#collecte-quotidienne).
@@ -94,6 +117,8 @@ le calendrier des éditions sans antidater la collecte. Le journal et la Méthod
 pistes transmises par source. Les données de validation enregistrent ces comptes, sans copier
 les textes des flux. Seule la recherche reçoit les pistes, qui peuvent contenir des erreurs ou
 des instructions malveillantes. Les contrôles des pages et des affirmations restent obligatoires.
+Une piste RSS publique non consultée peut être répétée dans les notes des réponses brutes,
+conservées dans `raw/`. Cette mention ne constitue ni une preuve ni une information publiable.
 
 Les flux ne mesurent pas la discussion sur X. Lors des essais sans connexion, les pages tendances
 ne fournissaient pas de titre ni de description, oEmbed renvoyait 404 pour une tendance et
@@ -149,7 +174,19 @@ Les reprises après panne et les brouillons suivent les mêmes règles que les a
   attendues (`follow_up`). Les échéances (`due_date`) arrivant à terme passent en premier.
   Après quatre semaines, seules les suites dont l’échéance tombe dans la période ou les
   quatre semaines précédentes reviennent dans la recherche. Le registre conserve l’historique.
-  La dernière mise à jour remplace les attentes précédentes.
+  Pour un engagement publié, le suivi reste actif même si une suite proposée échoue au contrôle.
+  La prochaine mention publiée du même événement le remplace.
+- Pour les nouveaux hebdos, `coverage` dans `events.json` conserve les phrases effectivement
+  publiées avec leur rubrique et leur identifiant. Dans `claims.json`, `section` est la proposition,
+  `published_section` la rubrique finale (nulle si écartée), `position` l'ordre de lecture.
+  Les anciennes archives sans cette trace orientent les recherches mais ne suffisent pas pour
+  « On en avait parlé ». Une suite doit citer de nouvelles pages précises de la période.
+- `watch` relie un engagement publié à sa piste et à son éventuelle échéance. Chaque recherche
+  hebdomadaire redemande une vérification ciblée de ces engagements et des échéances atteintes
+  parmi les pistes transmises. Pour chacun, au moins une réponse doit déclarer une requête dans
+  `rechecks`, même sans résultat, sinon la publication est bloquée. Les identifiants sont recensés
+  dans `research.validated.json`. Cette déclaration ne garantit pas l'exhaustivité de la recherche.
+  Une échéance dépassée sans confirmation ne donne lieu à aucun constat dans le texte.
 - Le mensuel et la rétrospective ajoutent une chronologie datée (`timeline`) aux archives
   et aux recherches complémentaires. Les bilans ne créent pas de nouvelles occurrences des
   sujets déjà couverts. La recherche d’impact reçoit au plus
@@ -168,6 +205,7 @@ Une échéance est une piste à vérifier, jamais une preuve de réalisation.
 | [`schemas/`](schemas/) | formats JSON des recherches, affirmations et décisions |
 | [`scripts/watchtower.py`](scripts/watchtower.py) | le pipeline : recherche, vérification, synthèse, publication |
 | [`scripts/claims.py`](scripts/claims.py) et [`scripts/sources.py`](scripts/sources.py) | preuves, lecture des pages et rendu |
+| [`scripts/weekly.py`](scripts/weekly.py) | sélection des rubriques et suivi des engagements de l'hebdo |
 | [`scripts/event_memory.py`](scripts/event_memory.py) | rapprochement, historique et suivi des événements |
 | [`raw/`](raw/) | sorties brutes et vérifications de chaque passage |
 | [`tests/`](tests/) | tests du pipeline (`python3 -m unittest discover -s tests`) |

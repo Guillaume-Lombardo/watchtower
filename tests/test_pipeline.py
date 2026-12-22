@@ -180,6 +180,89 @@ class PipelineTests(unittest.TestCase):
                 _, body = wt.read_front_matter(edition.read_text())
                 self.assertNotIn(f"{wt.REPO_URL}/issues", wt.strip_method_section(body))
 
+    def test_published_commitment_rechecked_until_supported_update(self):
+        day = D(2026, 11, 23)
+        eid = None
+        mode = "annonce"
+        runner = fake_runner("claude")
+        promise = "Atlas annonce une ouverture aux écoles le 25 novembre."
+        update = "Projet Atlas ouvre ses inscriptions aux écoles."
+        prompts = []
+
+        def pages(urls):
+            result = fake_pages(urls)
+            for url, page in result.items():
+                if url.endswith("/atlas"):
+                    page["excerpt"] = promise if mode == "annonce" else update
+            return result
+
+        def run(prompt, workdir, label, schema, search):
+            data = json.loads(runner(prompt, workdir, label, schema, search))
+            if label == "research":
+                if eid:
+                    self.assertIn(promise, prompt)
+                    self.assertIn('"recheck": true', prompt)
+                    self.assertIn('"due": true', prompt)
+                    if mode != "oubli":
+                        data["rechecks"] = [{"event_id": eid, "query": "Projet Atlas écoles ouverture"}]
+                if mode in ("annonce", "refus", "suite"):
+                    item = fake_item("atlas", day - dt.timedelta(days=7))
+                    item.update(title="Projet Atlas pour les écoles", importance=5)
+                    if mode == "annonce":
+                        item.update(kind="annonce", follow_up="Ouverture aux écoles", due_date="2026-11-25")
+                    else:
+                        item.update(prior_event_id=eid, development="Inscriptions " + mode)
+                    data["items"].append(item)
+            if label == "synthesis" and mode in ("annonce", "refus", "suite"):
+                claim = data["claims"][0]
+                self.assertEqual(claim["text"], promise if mode == "annonce" else update)
+                if mode == "annonce":
+                    claim.update(section="À surveiller", kind="annonce")
+                else:
+                    claim.update(section="On en avait parlé")
+            if label.startswith("verification") and mode in ("refus", "suite"):
+                prompts.append(prompt)
+                if mode == "refus":
+                    data["decisions"][0].update(verdict="insuffisant", proofs=[])
+            return json.dumps(data)
+
+        def produce():
+            return wt.produce(wt.Edition("weekly", day), ["claude"], push=False, force=True)
+
+        def events(path):
+            return json.loads(next((path.parents[1] / "raw").glob("weekly/*/events.json")).read_text())["events"]
+
+        with mock.patch.dict(wt.RUNNERS, {"claude": run}), mock.patch.object(wt, "check_urls", pages):
+            first = produce()
+            self.archive(first)
+            watch, = [e for e in events(first) if e.get("watch")]
+            eid = watch["event_id"]
+            self.assertEqual(watch["coverage"][0]["text"], promise)
+            self.assertEqual(watch["watch"]["due_date"], "2026-11-25")
+            day = D(2026, 11, 30)
+            mode = "oubli"
+            with self.assertRaisesRegex(wt.PipelineError, "relance"):
+                produce()
+            mode = "silence"
+            silent = produce().read_text()
+            self.assertNotIn("Atlas", silent)
+            self.assertIn("Relances déclarées : 1", silent)
+            mode = "refus"
+            refused = produce()
+            self.assertNotIn("Atlas", refused.read_text())
+            self.assertNotIn("coverage", next(e for e in events(refused) if e["event_id"] == eid))
+            self.archive(refused)
+            day = D(2026, 12, 7)
+            mode = "suite"
+            result = produce()
+            self.assertIn(promise, prompts[-1])
+            self.assertIn("## On en avait parlé", result.read_text())
+            self.assertEqual(result.read_text().count(update), 1)
+            self.assertNotIn(promise, result.read_text())
+            suite = next(e for e in events(result) if e["event_id"] == eid)
+            self.assertEqual(suite["coverage"][0]["text"], update)
+            self.assertNotIn("watch", suite)
+
     def test_each_gap_and_yearly_search_get_their_own_feeds(self):
         self.archive(self.produce("weekly", D(2026, 11, 23)))
         rows = [dict(date=date, url=f"https://openai.com/index/{i}", title=f"Piste {i}", seen=seen)

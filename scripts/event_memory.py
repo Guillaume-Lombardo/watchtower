@@ -126,6 +126,14 @@ def classify(prior: list[dict], group: list[dict]) -> str:
     return "repeat"
 
 
+def previous(history: list[dict]) -> dict:
+    """Dernière mention publiée, à défaut dernière piste. Ne jamais en faire une preuve."""
+    event = next((e for e in reversed(history) if e.get("coverage")), history[-1])
+    item = event["items"][0]
+    return {"published": event["published"], "title": item["title"], "kind": item["kind"],
+            "coverage": [c["text"] for c in event.get("coverage", [])]}
+
+
 class Registry:
     """Index jetable. Une ligne d'historique par événement et édition, sans copie des antécédents."""
 
@@ -223,7 +231,7 @@ class Registry:
                              "importance": item["importance"], "kind": item["kind"]})
         return sorted(rows, key=lambda r: (r["date"], r["event_id"], r["url"]))
 
-    def leads(self, start: dt.date, end: dt.date) -> list[dict]:
+    def leads(self, start: dt.date, end: dt.date, weekly: bool = False) -> list[dict]:
         leads = []
         since = (start - dt.timedelta(days=28)).isoformat()
         for eid, history in self.history.items():
@@ -231,13 +239,23 @@ class Registry:
             if not past:
                 continue
             latest = past[-1]
+            # Une proposition rejetée au contrôle ne solde pas un engagement publié.
+            if weekly:
+                covered = next((e for e in reversed(past) if e.get("coverage")), None)
+                if covered and covered.get("watch"):
+                    latest = covered
             item = latest["items"][0]
             pending = [{"follow_up": v["follow_up"], "due_date": v["due_date"]}
                        for i in latest["items"] for v in i["observations"] if v.get("follow_up")
                        and (latest["published"] >= since or since <= v["due_date"] <= end.isoformat())]
+            watch = latest.get("watch") if weekly else None
+            if watch:
+                pending = [watch] if latest["published"] >= since or since <= watch["due_date"] <= end.isoformat() else []
             if pending or latest["published"] >= since:
+                due = any(p["due_date"] and p["due_date"] <= end.isoformat() for p in pending)
                 leads.append({"event_id": eid, "title": item["title"], "date": item["date"],
                               "kind": item["kind"], "conflicts": latest["conflicts"], "pending": pending,
-                              "due": any(p["due_date"] and p["due_date"] <= end.isoformat() for p in pending)})
-        return sorted(leads, key=lambda l: (l["due"], bool(l["pending"]), l["date"], l["event_id"]),
+                              "due": due, "recheck": weekly and (due or bool(watch)),
+                              "coverage": previous(past)["coverage"] if weekly else []})
+        return sorted(leads, key=lambda l: (l["due"], l["recheck"], bool(l["pending"]), l["date"], l["event_id"]),
                       reverse=True)[:120]
