@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import copy
 import datetime as dt
 import fcntl
 import hashlib
@@ -42,10 +43,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory, sources, claims, feeds, weekly
+    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints
 else:
-    import event_memory as memory, sources, claims, feeds, weekly
+    import event_memory as memory, sources, claims, feeds, weekly, checkpoints
 
+# Le pull planifié peut remplacer les sources après leur import.
+LOADED_CODE = checkpoints.files(Path(__file__).resolve().parent, "*.py")
 X_HOSTS = memory.X_HOSTS
 normalize_url = memory.normalize_url
 
@@ -171,6 +174,7 @@ class Edition:
         self.pages: dict[str, dict] = {}
         self.weekly_context: dict[str, dict] = {}
         self.feeds = feeds.Snapshot()
+        self.steps = checkpoints.Checkpoints()
         self.kind = kind
         self.published = published
         if kind == "weekly":
@@ -390,7 +394,8 @@ RUNNERS = {"codex": run_codex, "claude": run_claude}
 MODEL_NAMES = {"codex": CODEX_MODEL, "claude": CLAUDE_MODEL}
 
 
-def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers: list[str]) -> dict[str, dict]:
+def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers: list[str],
+                 previous: dict | None = None) -> dict[str, dict]:
     """Lance la même recherche chez chaque fournisseur en parallèle ; un essai de plus en cas d'échec."""
     (workdir / f"{label}.prompt.md").write_text(prompt, encoding="utf-8")
     key = {"impact.schema.json": "topics", "trends.schema.json": "trends"}.get(schema.name, "items")
@@ -412,9 +417,9 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
                 log(f"recherche {label} : {provider} en échec : {exc}")
         raise PipelineError(f"{provider} : {last}")
 
-    results: dict[str, dict] = {}
+    results = dict(previous or {})
     with cf.ThreadPoolExecutor(max_workers=len(providers)) as pool:
-        futures = {pool.submit(one, p): p for p in providers}
+        futures = {pool.submit(one, p): p for p in providers if p not in results}
         for fut in cf.as_completed(futures):
             provider = futures[fut]
             try:
@@ -423,7 +428,7 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
                 log(f"recherche {label} : {provider} abandonné ({exc})")
     if not results:
         raise PipelineError(f"recherche {label} : aucun fournisseur n'a répondu")
-    return results
+    return {p: results[p] for p in providers if p in results}
 
 
 def structured(prompt: str, workdir: Path, label: str, schema: str) -> dict:
@@ -448,7 +453,18 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         stats += ". Écartées avant le catalogue : " + ", ".join(f"{k} ({n})" for k, n in sorted(excluded.items()))
     log(f"références examinées : {stats}")
     usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
-    if len({p["group"] for p in usable.values()}) < 5:
+    groups = {p["group"] for p in usable.values()}
+    if len(groups) < 5:
+        # Une panne de connexion peut masquer des preuves. Ne pas perdre les
+        # appels réussis si le retour du réseau peut encore rétablir le seuil.
+        offline = {url for url, page in ed.pages.items()
+                   if page.get("verdict") == "unverifiable" and page.get("status") is None}
+        if offline:
+            retry = copy.copy(ed)
+            retry.pages = {url: page for url, page in ed.pages.items() if url not in offline}
+            groups.update(r["group"] for r in claims.candidates(retry, events, topics) if r["url"] in offline)
+        if len(groups) < 5:
+            ed.steps.clear()
         raise PipelineError("moins de cinq groupes avec appui lisible et daté")
     period = fr_range(ed.start, ed.end)
     inputs = {ref: {**page, "excerpt": page["excerpt"][:1200]} for ref, page in usable.items()}
@@ -457,15 +473,22 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         data=json.dumps(inputs, ensure_ascii=False))
     (workdir / "synthesis.prompt.md").write_text(prompt, encoding="utf-8")
     log("rédaction structurée")
-    audit = []
+    audit, rejected = [], []
     try:
-        data = structured(prompt, workdir, "synthesis", "claims")
-        for row in data["claims"]:
-            row["text"] = normalize_typography(row["text"]).replace("\u00a0", " ").replace("\u202f", " ")
-        draft = claims.parse_draft(data, ed.kind, pool, EMOJI)
+        # L’extrait complet peut avoir changé au-delà des 1 200 caractères du prompt.
+        inputs = (prompt, pool)
+        data = ed.steps.get("synthesis", inputs) or structured(prompt, workdir, "synthesis", "claims")
+        draft = claims.parse_draft(data, ed.kind, pool, EMOJI, rejected, normalize_typography)
+        for row in rejected:
+            log(f"proposition {row['id']} écartée : {row['reason']}")
         batches = list(claims.batches(draft, usable))
         if len(batches) > 8:
             raise PipelineError("trop de lots de vérification")
+        try:
+            if not claims.contains_private(data):
+                ed.steps.save("synthesis", inputs, data)
+        except RecursionError:
+            log("rédaction non mémorisée : proposition trop imbriquée")
         for index, batch in enumerate(batches, 1):
             groups = {c["group"] for c in batch}
             # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
@@ -480,13 +503,20 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
                 {"claims": batch, "pages": pages}, ensure_ascii=False))
             label = f"verification-{index}"
             log(f"{label} : {len(batch)} affirmation(s)")
-            response = structured(prompt, workdir, label, "verification")
+            response = ed.steps.get(label, prompt) or structured(prompt, workdir, label, "verification")
             audit.extend(claims.decisions(batch, response, pool))
+            if not claims.contains_private(response):
+                ed.steps.save(label, prompt, response)
         try:
             body, summary = claims.render_verified(ed.kind, draft, audit, pool)
+        except ValueError:
+            # Une rédaction insuffisante doit pouvoir être remplacée à la relance.
+            ed.steps.forget("synthesis")
+            raise
         finally:
             ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool),
-                                        "excluded": dict(sorted(excluded.items())), "decisions": audit})
+                                        "excluded": dict(sorted(excluded.items())), "decisions": audit,
+                                        "rejected": rejected})
         if ed.kind == "weekly":
             selected = [dict(c, section=d["published_section"]) for c, d in zip(draft, audit)
                         if d["published_section"]]
@@ -494,6 +524,8 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         reason = str(exc) if type(exc) is ValueError else "réponse mal formée"
         raise PipelineError(f"contrôle des affirmations refusé : {reason}") from exc
+    if rejected:
+        summary += f" Propositions écartées avant vérification : {len(rejected)}."
     log(summary)
     return body, (f"Références examinées : {stats}. Vérification séparée sans outils sur extraits datés "
                   f"(claude, {CLAUDE_MODEL}). {summary}")
@@ -1188,8 +1220,8 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
     return kept, rejected, stats
 
 
-def scan_trends(ed: Edition, workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
-                purpose: str) -> tuple[list[dict], dict]:
+def scan_trends(workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
+                purpose: str) -> dict:
     """Relevé des tendances X ; un échec n'arrête pas le passage, la recherche se fait alors sans pistes."""
     results = {}
     alerts = []
@@ -1218,12 +1250,7 @@ def scan_trends(ed: Edition, workdir: Path, label: str, providers: list[str], st
             alerts.append(f"{provider} sans réponse")
     if alerts:
         stats["alert"] = "Alerte tendances X : " + ", ".join(alerts) + "."
-        log(f"{label} : {stats['alert']}")
-    for provider, data in results.items():
-        ed.save_raw(f"{label}.{provider}.json", data)
-    ed.save_raw(f"{label}.validated.json", {"kept": kept, "rejected": rejected, "stats": stats})
-    log(f"{label} : {stats}")
-    return kept, stats
+    return dict(results=results, validated=dict(kept=kept, rejected=rejected, stats=stats))
 
 
 def trends_for_prompt(trends: list[dict]) -> str:
@@ -1246,7 +1273,18 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     """Relevé des tendances, recherche guidée par ces tendances, vérification, contrôle de couverture.
 
     Rend (sujets retenus, statistiques, fournisseurs en échec, tendances qu'aucun sujet ne couvre)."""
-    trends, trend_stats = scan_trends(ed, workdir, f"{label}.trends", providers, start, end, purpose)
+    # Figer les pistes du relevé, même partiel. Les liens proposés comme preuves
+    # par la recherche restent vérifiés à chaque tentative dans validate_items.
+    scan_label = f"{label}.trends"
+    scan_inputs = (start.isoformat(), end.isoformat(), purpose)
+    scan = ed.steps.get(scan_label, scan_inputs) or scan_trends(workdir, scan_label, providers, start, end, purpose)
+    for provider, data in scan["results"].items():
+        ed.save_raw(f"{scan_label}.{provider}.json", data)
+    ed.save_raw(f"{scan_label}.validated.json", scan["validated"])
+    trends, trend_stats = scan["validated"]["kept"], scan["validated"]["stats"]
+    log(f"{scan_label} : {trend_stats}")
+    if not trend_stats.get("error"):
+        ed.steps.save(scan_label, scan_inputs, scan)
     leads, feed_stats = feed_leads(ed, start, end)
     history = registry.leads(start, end, weekly=ed.kind == "weekly")
     prompt = render(
@@ -1254,7 +1292,8 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
         period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose, target=target,
         history=json.dumps(history, ensure_ascii=False),
         trends=trends_for_prompt(trends))
-    results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers)
+    results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers,
+                           ed.steps.get(label, prompt))
     for provider, data in results.items():
         ed.save_raw(f"{label}.{provider}.json", data)
     expected = {h["event_id"] for h in history if h["recheck"]}
@@ -1274,6 +1313,9 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     ed.save_raw(f"{label}.validated.json",
               {"kept": kept, "rejected": rejected, "trends_uncovered": uncovered, "stats": stats})
     log(f"{label} : " + str({k: v for k, v in stats.items() if k != "x_trend_failures"}))
+    if trend_stats.get("error"):
+        ed.steps.save(scan_label, scan_inputs, scan)
+    ed.steps.save(label, prompt, results)
     failed = [p for p in providers if p not in results]
     return kept, stats, [f"{p} (échec)" for p in failed], uncovered
 
@@ -1287,6 +1329,7 @@ def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list
     events = [e for e in report["events"] if e["status"] != "repeat"]
     echoes = {echo["url"] for echo in report["echoes"]}
     if len(events) < 8:
+        ed.steps.clear()
         raise PipelineError(f"seulement {len(events)} événements distincts : trop peu pour publier")
     ed.weekly_context = {e["event_id"]: weekly.context(e, registry.history[e["event_id"]], ed.end.isoformat())
                          for e in events}
@@ -1325,6 +1368,7 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
         failed += f
         stats_by_step[f"Recherche complémentaire {fr_range(gs, ge)}"] = stats
     if not weeklies and not gap_items:
+        ed.steps.clear()
         raise PipelineError("aucune édition hebdomadaire ni recherche complémentaire pour ce mois")
     for i, item in enumerate(gap_items, 1):
         item["id"] = f"C{i}"
@@ -1390,7 +1434,8 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
         "research-yearly.md", feeds=leads, year=str(ed.published.year), today=fr_date(today_paris()),
         start_note=NEWSLETTER_START_FR, archive=archive, trends=trends_text, timeline=timeline,
         previous=previous or "(pas de rétrospective l'année précédente)")
-    results = research_all(research_prompt, SCHEMAS / "impact.schema.json", workdir, "impact", providers)
+    results = research_all(research_prompt, SCHEMAS / "impact.schema.json", workdir, "impact", providers,
+                           ed.steps.get("impact", research_prompt))
     for provider, data in results.items():
         ed.save_raw(f"impact.{provider}.json", data)
     topics, rejected, stats = validate_impact(results, ed.start, ed.end,
@@ -1398,7 +1443,9 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     stats["feeds"] = feed_stats
     ed.save_raw("impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
     if len(topics) < 6:
+        ed.steps.clear()
         raise PipelineError(f"seulement {len(topics)} sujets d'impact retenus : trop peu pour publier")
+    ed.steps.save("impact", research_prompt, results)
     body, verification = synthesize(ed, workdir, period_events(registry, ed), topics)
     failed = [f"{p} (échec)" for p in providers if p not in results]
     extra = (f"Archives fournies à la recherche : {len(monthlies)} édition(s) mensuelle(s), {len(weeklies)} hebdomadaire(s)"
@@ -1571,12 +1618,23 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
     built = Edition(ed.kind, ed.published, workdir)
     built.feeds = ed.feeds
+    name = f"resume-{'publish' if push else 'draft'}-{ed.kind}-{ed.published}"
+    receipt = git("rev-parse", "--git-path", name)
+    if receipt:
+        context = dict(today=today_paris().isoformat(), published=str(ed), force=force,
+                       requested=requested, providers=providers,
+                       versions=[sys.version, CODEX_MODEL, CODEX_EFFORT, CLAUDE_MODEL, CLAUDE_EFFORT],
+                       loaded=LOADED_CODE, code=checkpoints.files(Path(__file__).resolve().parent, "*.py"),
+                       prompts=checkpoints.files(PROMPTS, "*.md"), schemas=checkpoints.files(SCHEMAS, "*.json"))
+        built.steps.open(RUNS, ROOT / receipt, context, write_atomic, log)
     BUILDERS[ed.kind](built, workdir, providers, missing)
-    if not push:
-        return built.path
-    install(ed, built)
-    publish(ed)
-    return ed.path
+    if push:
+        install(ed, built)
+    built.steps.clear()
+    if push:
+        publish(ed)
+        return ed.path
+    return built.path
 
 
 # --------------------------------------------------------------------------- CLI

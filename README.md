@@ -75,8 +75,10 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    jugée indépendante, sur des hôtes différents. Une perception n'établit jamais un impact.
 5. **Décision et traçabilité.** Les affirmations non étayées ou contredites sont écartées. Il faut
    au moins cinq groupes et cinq URL distinctes après normalisation, avec au moins un impact pour
-   la rétrospective. Une réponse invalide, un contrôle incomplet, une panne ou un résultat insuffisant
-   bloque la publication. Le passage suivant peut réessayer pendant la fenêtre de rattrapage.
+   la rétrospective. Le script écarte une proposition mal formée et conserve son numéro initial et
+   le motif dans `rejected` de `claims.json`, sans recopier son texte. Les autres numéros ne changent
+   pas. Une enveloppe de rédaction invalide, un contrôle invalide ou incomplet, une panne ou un
+   résultat insuffisant bloque la publication.
    Les recherches et leurs rejets restent dans [`raw/`](raw/). Le manifeste de publication inclut
    `claims.json` (version 1), avec les identifiants, rôles, dates, états et décisions. Les empreintes
    SHA-256 permettent de retrouver les URL dans les données de recherche et de comparer les textes
@@ -219,6 +221,7 @@ Une échéance est une piste à vérifier, jamais une preuve de réalisation.
 | [`schemas/`](schemas/) | formats JSON des recherches, affirmations et décisions |
 | [`scripts/watchtower.py`](scripts/watchtower.py) | le pipeline : recherche, vérification, synthèse, publication |
 | [`scripts/claims.py`](scripts/claims.py) et [`scripts/sources.py`](scripts/sources.py) | preuves, lecture des pages et rendu |
+| [`scripts/checkpoints.py`](scripts/checkpoints.py) | reprise privée après interruption de la génération |
 | [`scripts/weekly.py`](scripts/weekly.py) | sélection des rubriques et suivi des engagements de l'hebdo |
 | [`scripts/event_memory.py`](scripts/event_memory.py) | rapprochement, historique et suivi des événements |
 | [`raw/`](raw/) | sorties brutes et vérifications de chaque passage |
@@ -240,6 +243,35 @@ même pendant le même `due --no-push`. Utilisez `--force --no-push` pour simule
 `due --dry-run` ne contacte aucun service et ne touche pas au cache RSS.
 `due --no-push` actualise les pistes en mémoire seulement. Une édition lancée à la main
 lit le cache sans le modifier.
+
+### Reprendre après une panne
+
+Relancez la même commande dans le même checkout. Pendant **12 heures** à partir du début de
+la première tentative, et au plus tard jusqu’au changement de jour à Paris, le script réutilise
+les réponses validées des recherches (tendances, compléments mensuels et impact compris), de
+la rédaction et de chaque lot de vérification. Il interroge de nouveau les fournisseurs manquants
+pour les recherches d’actualité et d’impact. Le relevé de tendances ayant guidé la recherche
+reste identique, même vide ou partiel. Il sert uniquement de piste.
+Cette fenêtre permet une relance manuelle le jour même tout en limitant le vieillissement des pistes.
+Les tentatives successives ne prolongent pas la fenêtre. Une rédaction qui échoue aux seuils
+finaux est à refaire. Une recherche insuffisante avant rédaction est relancée. Si des pages
+sans réponse réseau peuvent encore rétablir le seuil de cinq groupes, le script conserve les
+appels réussis et bloque la publication en attendant une nouvelle lecture.
+
+Chaque tentative reconstruit le registre, relit les pages des preuves, contrôle les verdicts
+et régénère les fichiers dans un nouveau dossier. Chaque appel dépend de son prompt exact,
+la rédaction aussi du catalogue complet. Une correction dans un extrait peut donc relancer la
+rédaction et les contrôles concernés. Un changement de version du format, de Python, du code,
+des modèles ou de leurs réglages, des prompts, des schémas ou des fournisseurs invalide la
+reprise. Les flux et les archives de `origin/main` ne relancent que les appels dont les entrées
+ont changé. Le type et la date de parution, le mode brouillon ou publication
+et l’option `--force` doivent correspondre. Les budgets et le verrou habituel restent en vigueur.
+
+Les fichiers privés `runs/resume-*.json` alternent à chaque étape. Ils peuvent contenir des
+propositions et des passages de vérification. Un témoin remplacé atomiquement dans les métadonnées
+Git du checkout désigne la dernière version complète et son empreinte SHA-256. Sans correspondance
+ou en cas de fichier illisible, la génération reprend à zéro. Le script retire ces points de reprise
+après génération réussie. Ils ne servent jamais d’attestation de publication.
 
 Avant publication, le script enregistre sous `runs/` les chemins et les SHA-256 des fichiers
 générés, avec une empreinte du manifeste dans les métadonnées locales du checkout. Conservez
