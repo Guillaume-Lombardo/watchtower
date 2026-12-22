@@ -112,7 +112,7 @@ def claude_text(stream: str, model: str) -> str:
     texts = []
     for event in messages:
         if event["type"] == "rate_limit_event" or (
-                event["type"] == "system" and event["subtype"] == "thinking_tokens"):
+                event["type"] == "system" and event["subtype"] in ("thinking_tokens", "api_retry")):
             continue
         if (event["type"] != "assistant" or event["message"]["model"] != model or
                 any(block["type"] not in ("text", "thinking", "redacted_thinking")

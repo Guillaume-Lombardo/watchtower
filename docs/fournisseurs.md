@@ -43,8 +43,9 @@ fichier de travail, outil local ou outil web n'est fourni au modèle.
 
 - La CLI Claude doit accepter le mode restreint, le mode sûr, la liste vide
   d'outils, le filtrage MCP strict et la désactivation des hooks. Le schéma
-  passe en texte car `--json-schema` ajouterait un outil. Le flux doit confirmer
-  le modèle, l'absence d'outils et de serveurs MCP et une réponse textuelle complète.
+  passe en texte car `--json-schema` ajouterait un outil. Ces restrictions
+  s'appliquent au lancement. Après l'appel, le script vérifie aussi dans le flux
+  le modèle, l'absence d'outils et de serveurs MCP et la réponse textuelle complète.
 - Pour Codex, la lecture seule autorise encore des commandes. Un processus Python
   isolé adresse directement une requête Responses au service Codex, sans outil,
   sans reprise de conversation et sans stockage demandé. Seul ce transport lit la

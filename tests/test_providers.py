@@ -21,6 +21,7 @@ def stream(*, tools=None, block="text", servers=None, model=MODEL):
     text = '```json\n{"decisions":[]}\n```'
     return "\n".join(map(json.dumps, [
         dict(type="system", subtype="init", model=model, tools=tools or [], mcp_servers=servers or []),
+        dict(type="system", subtype="api_retry", attempt=1),
         dict(type="system", subtype="thinking_tokens"),
         dict(type="assistant", message=dict(model=model, content=[dict(type=block, text=text)])),
         dict(type="result", subtype="success", is_error=False, stop_reason="end_turn",
