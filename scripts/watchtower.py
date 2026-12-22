@@ -723,10 +723,10 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         if (any(host_of(u) in X_HOSTS | {"t.co"} for u in [url, *others])
                 and not any(host_of(u) in X_HOSTS for u in candidates)):
             level, notes = "inconnu", ""
+        variant = memory.observation(item, provider, main, extra.copy())
         key = normalize_url(main)
         if not memory.specific(key):
-            key = memory.source_key(main, item["title"])
-        variant = memory.observation(item, provider, main, extra.copy())
+            key = memory.source_key(main, variant["title"])
         variant["date"] = claimed.isoformat()
         due = parse_day(variant["due_date"])
         variant["due_date"] = due.isoformat() if due and due >= claimed else ""
@@ -734,8 +734,8 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         if entry is None:
             category = item.get("category") if item.get("category") in CATEGORIES else "usages"
             merged[key] = {
-                "title": item.get("title", "").strip(),
-                "summary": item.get("summary", "").strip(),
+                "title": variant["title"],
+                "summary": variant["summary"],
                 "category": category,
                 "kind": item.get("kind", "fait"),
                 "importance": importance(item.get("importance")),

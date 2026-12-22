@@ -62,9 +62,9 @@ def launch(title: str) -> tuple | None:
     if not re.search(r"\b(?:open[- ]weights?|poids)\b", title, re.I):
         return None
     match = re.match(r"^([A-Z][\w.-]+) (?:ouvre|publie|dévoile|lance|présente) "
-                     r"(?:les poids d['’])?([A-Z][\w.-]+(?: [A-Z][\w.-]+)*"
+                     r"(?:les poids (?:de |d['’]))?([A-Z][\w.-]+(?: [A-Z][\w.-]+)*"
                      r"(?:[- ]\d+(?:\.\d+)*(?: [A-Z][\w.-]+)*)?)", title)
-    return match.groups() if match else None
+    return tuple(g.casefold() for g in match.groups()) if match else None
 
 
 def evidence(item: dict) -> set[str]:
@@ -154,7 +154,7 @@ class Registry:
         return {eid for eid, when in self.launches.get(launch(item["title"]), ())
                 if abs((day - dt.date.fromisoformat(when)).days) <= 14}
 
-    def identify(self, item: dict) -> str:
+    def identify(self, item: dict) -> str | None:
         key = source_key(item["url"], item["title"])
         if key in self.sources:
             return self.sources[key]
@@ -169,16 +169,22 @@ class Registry:
                     related(variant["title"], i["title"])
                     for e in self.history.get(prior, ()) for i in e["items"]):
                 candidates.add(prior)
-        if len(candidates) == 1:
-            return candidates.pop()
-        return "E-" + hashlib.sha256(key.encode()).hexdigest()[:20]
+        return candidates.pop() if len(candidates) == 1 else None
 
     def record(self, edition: str, published: str, items: list[dict], trends: list[dict]) -> dict:
         groups = defaultdict(list)
-        for item in sorted(items, key=lambda x: (article(x["url"]), x["url"], x["title"], x["date"])):
-            eid = self.identify(item)
+        ordered = sorted(items, key=lambda x: (article(x["url"]), x["url"], x["title"], x["date"]))
+        # Ancrer les suites dans l'historique avant de créer les identifiants de cette édition.
+        matches = [(self.identify(item), item) for item in ordered]
+        for eid, item in matches:
+            if eid:
+                self.index(eid, item)
+        for eid, item in matches:
+            if not eid:
+                key = source_key(item["url"], item["title"])
+                eid = self.identify(item) or "E-" + hashlib.sha256(key.encode()).hexdigest()[:20]
+                self.index(eid, item)
             groups[eid].append(item)
-            self.index(eid, item)
         events = []
         for eid, group in groups.items():
             prior = self.history.get(eid, [])
@@ -187,7 +193,7 @@ class Registry:
             if status == "repeat":
                 variants.extend(v for e in prior for i in e["items"] for v in i["observations"])
             event = {"event_id": eid, "edition": edition, "published": published, "status": status,
-                     "previous": prior[-1]["published"] if prior else None,
+                     "previous": next((e["published"] for e in reversed(prior) if e["status"] != "repeat"), None),
                      "conflicts": conflicts(variants), "items": group,
                      "providers": sorted({p for i in group for p in i["found_by"]}),
                      "primary_source_count": len({article(i["url"]) for i in group}),
@@ -219,6 +225,7 @@ class Registry:
 
     def leads(self, start: dt.date, end: dt.date) -> list[dict]:
         leads = []
+        since = (start - dt.timedelta(days=28)).isoformat()
         for eid, history in self.history.items():
             past = [e for e in history if e["published"] <= start.isoformat() and e["status"] != "repeat"]
             if not past:
@@ -226,8 +233,9 @@ class Registry:
             latest = past[-1]
             item = latest["items"][0]
             pending = [{"follow_up": v["follow_up"], "due_date": v["due_date"]}
-                       for i in latest["items"] for v in i["observations"] if v.get("follow_up")]
-            if pending or (start - dt.date.fromisoformat(latest["published"])).days <= 28:
+                       for i in latest["items"] for v in i["observations"] if v.get("follow_up")
+                       and (latest["published"] >= since or since <= v["due_date"] <= end.isoformat())]
+            if pending or latest["published"] >= since:
                 leads.append({"event_id": eid, "title": item["title"], "date": item["date"],
                               "kind": item["kind"], "conflicts": latest["conflicts"], "pending": pending,
                               "due": any(p["due_date"] and p["due_date"] <= end.isoformat() for p in pending)})

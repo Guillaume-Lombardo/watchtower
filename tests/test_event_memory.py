@@ -125,6 +125,41 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(report["events"]), 4)
         self.assertEqual(report, wt.memory.Registry().record("weekly", "2026-12-14", kept[::-1], []))
 
+    def test_existing_event_precedes_new_alphabetical_source(self):
+        for by_url in (True, False):
+            with self.subTest(by_url=by_url):
+                registry = wt.memory.Registry()
+                intro = {**fake_item(1, D("2026-12-10")), "title": "Projet Atlas annoncé",
+                         "url": "https://z.example/atlas"}
+                items = validate({"a": {"items": [intro]}})
+                first, = registry.record("weekly", "2026-12-14", items, [])["events"]
+                registry.record("weekly", "2026-12-21", items, [])
+                update = {**intro, "date": "2026-12-22", "development": "Ouvert à tous",
+                          "other_urls": ["https://info.example/ouverture"]}
+                if not by_url:
+                    update.update(url="https://z.example/suite", prior_event_id=first["event_id"])
+                other = {**update, "url": "https://a.example/atlas", "prior_event_id": ""}
+                items = validate({"b": {"items": [other, update]}}, "2026-12-21", "2026-12-27")
+                event, = registry.record("weekly", "2026-12-28", items, [])["events"]
+                self.assertEqual((event["event_id"], event["status"], event["previous"]),
+                                 (first["event_id"], "update", "2026-12-14"))
+
+    def test_open_weights_versions_and_capitalization(self):
+        launch = wt.memory.launch
+        key = launch("Z.AI publie les poids de Llama 4")
+        self.assertIsNotNone(key)
+        self.assertEqual(key, launch("Z.ai dévoile Llama 4, en open weights"))
+        self.assertNotEqual(key, launch("Z.ai dévoile Llama 5, en open weights"))
+
+    def test_overdue_and_undated_leads_expire_without_losing_history(self):
+        registry = wt.memory.Registry()
+        items = [{**fake_item(n, D("2026-12-10")), "follow_up": "Vérifier",
+                  "due_date": due} for n, due in enumerate(("", "2026-12-31", "2027-02-01"))]
+        registry.record("weekly", "2026-12-14", validate({"a": {"items": items}}), [])
+        lead, = registry.leads(D("2027-02-01"), D("2027-02-07"))
+        self.assertTrue(lead["due"])
+        self.assertEqual(len(registry.history), 3)
+
     def test_due_follow_up_and_durable_replay(self):
         item = {**fake_item(1, D("2026-12-10")), "title": "Arrivée de Projet Atlas",
                 "follow_up": "Vérifier la disponibilité", "due_date": "2027-02-02", "kind": "annonce"}

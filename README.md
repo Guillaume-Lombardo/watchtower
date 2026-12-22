@@ -81,6 +81,8 @@ Les reprises après panne et les brouillons suivent les mêmes règles que les a
   indice de mesure. Les répétitions (`repeat`) restent consultables. La recherche reçoit jusqu’à
   120 pistes connues au début de la période, tirées des quatre dernières semaines et des suites
   attendues (`follow_up`). Les échéances (`due_date`) arrivant à terme passent en premier.
+  Après quatre semaines, seules les suites dont l’échéance tombe dans la période ou les
+  quatre semaines précédentes reviennent dans la recherche. Le registre conserve l’historique.
   La dernière mise à jour remplace les attentes précédentes.
 - Le mensuel et la rétrospective ajoutent une chronologie datée (`timeline`) aux archives
   et aux recherches complémentaires. Les bilans ne créent pas de nouvelles occurrences des
