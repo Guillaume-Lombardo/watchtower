@@ -7,14 +7,12 @@ import urllib.parse
 from collections import Counter
 
 if __package__:
-    from . import event_memory as memory, sources
+    from . import event_memory as memory, sources, weekly
 else:
-    import event_memory as memory, sources
+    import event_memory as memory, sources, weekly
 
 SECTIONS = {
-    "weekly": ["L'essentiel", "Modèles", "Hardware et infrastructure", "Logiciel et outils",
-               "Sociétés et marché", "Recherche", "Régulation et société",
-               "À surveiller"],
+    "weekly": weekly.SECTIONS,
     "monthly": ["Le mois en bref", "Les tendances du mois", "Par thème", "Les chiffres du mois",
                 "Ce qui monte, ce qui retombe", "À surveiller le mois prochain"],
     "yearly": ["L'année en bref", "Les grands sujets de l'année", "Perceptions initiales",
@@ -78,8 +76,12 @@ def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
                 if key in seen:
                     continue
                 seen.add(key)
+                extra = {}
+                if ed.kind == "weekly":
+                    info = ed.weekly_context.get(event["event_id"], {})
+                    extra = dict(importance=max(i["importance"] for i in items), **weekly.page_context(info, url))
                 rows.append(dict(group=group, origin=event["status"], url=url, role=role,
-                                 hint=item["title"][:160], conflicts=list(event["conflicts"])))
+                                 hint=item["title"][:160], conflicts=list(event["conflicts"]), **extra))
     return rows[:MAX_PAGES]
 
 
@@ -222,26 +224,38 @@ def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
     return audit
 
 
+def render_line(claim: dict, pool: dict) -> str:
+    links = []
+    for ref in claim["refs"]:
+        page = pool[ref]
+        day = "/".join(reversed(page["date"].split("-")))
+        links.append(f'[{page["host"]}]({page["url"]}), {day}')
+    return f'- **{KINDS[claim["kind"]]}** : {claim["text"]} ({" · ".join(links)})'
+
+
 def render_verified(edition: str, draft: list[dict], audit: list[dict], pool: dict) -> tuple[str, str]:
-    accepted = {d["id"] for d in audit if d["verdict"] == "appuyé"}
+    decisions = {d["id"]: d for d in audit}
+    selected = [c for c in draft if decisions[c["id"]]["verdict"] == "appuyé"]
+    rendered = {c["id"]: render_line(c, pool) for c in selected}
+    if edition == "weekly":
+        selected = weekly.select(draft, audit, pool, rendered)
     sections = {s: [] for s in SECTIONS[edition]}
     groups, urls, impacts = set(), set(), set()
-    for claim in draft:
-        if claim["id"] not in accepted:
-            continue
-        links = []
-        for ref in claim["refs"]:
-            page = pool[ref]
-            urls.add(memory.article(page["url"]))
-            day = "/".join(reversed(page["date"].split("-")))
-            links.append(f'[{page["host"]}]({page["url"]}), {day}')
+    for position, claim in enumerate(selected, 1):
+        name = claim["section"]
+        lines = sections[name]
+        line = rendered[claim["id"]]
+        if edition == "weekly":
+            decisions[claim["id"]].update(published_section=name, position=position)
+            if name == weekly.DOSSIERS and claim["group"] in groups:
+                line = "  " + line
+        lines.append(line)
         groups.add(claim["group"])
+        urls.update(memory.article(pool[r]["url"]) for r in claim["refs"])
         if claim["kind"] == "impact":
             impacts.add(claim["group"])
-        label = KINDS[claim["kind"]]
-        sections[claim["section"]].append(f'- **{label}** : {claim["text"]} ({" · ".join(links)})')
     counts = Counter(d["verdict"] for d in audit)
-    summary = (f"{len(accepted)}/{len(draft)} affirmation(s) retenue(s), {len(groups)} groupe(s), "
+    summary = (f"{len(selected)}/{len(draft)} affirmation(s) retenue(s), {len(groups)} groupe(s), "
                f"{len(urls)} page(s) citée(s). Décisions : "
                + ", ".join(f"{key} ({n})" for key, n in sorted(counts.items())) + ".")
     if len(groups) < 5 or len(urls) < 5 or (edition == "yearly" and not impacts):

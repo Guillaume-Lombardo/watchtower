@@ -41,9 +41,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory, sources, claims, feeds
+    from . import event_memory as memory, sources, claims, feeds, weekly
 else:
-    import event_memory as memory, sources, claims, feeds
+    import event_memory as memory, sources, claims, feeds, weekly
 
 X_HOSTS = memory.X_HOSTS
 normalize_url = memory.normalize_url
@@ -168,6 +168,7 @@ class Edition:
         self.root = root or ROOT
         self.files: dict[str, str] = {}
         self.pages: dict[str, dict] = {}
+        self.weekly_context: dict[str, dict] = {}
         self.feeds = feeds.Snapshot()
         self.kind = kind
         self.published = published
@@ -466,14 +467,25 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
             # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
             pages = {ref: {k: p[k] for k in ("group", "date", "url", "excerpt")}
                      for ref, p in usable.items() if p["group"] in groups}
-            prompt = render("verify.md", period=period, data=json.dumps(
+            rules = ""
+            if ed.kind == "weekly":
+                rules = render("verify-weekly.md")
+                for ref, page in pages.items():
+                    page.update({k: usable[ref].get(k) for k in ("previous", "fresh", "pending")})
+            prompt = rules + render("verify.md", period=period, data=json.dumps(
                 {"claims": batch, "pages": pages}, ensure_ascii=False))
             label = f"verification-{index}"
             log(f"{label} : {len(batch)} affirmation(s)")
             response = structured(prompt, workdir, label, "verification")
             audit.extend(claims.decisions(batch, response, pool))
-        ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool), "decisions": audit})
-        body, summary = claims.render_verified(ed.kind, draft, audit, pool)
+        try:
+            body, summary = claims.render_verified(ed.kind, draft, audit, pool)
+        finally:
+            ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool), "decisions": audit})
+        if ed.kind == "weekly":
+            selected = [dict(c, section=d["published_section"]) for c, d in zip(draft, audit)
+                        if d["published_section"]]
+            weekly.remember(events, selected, pool)
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         reason = str(exc) if type(exc) is ValueError else "réponse mal formée"
         raise PipelineError(f"contrôle des affirmations refusé : {reason}") from exc
@@ -1227,18 +1239,28 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     Rend (sujets retenus, statistiques, fournisseurs en échec, tendances qu'aucun sujet ne couvre)."""
     trends, trend_stats = scan_trends(ed, workdir, f"{label}.trends", providers, start, end, purpose)
     leads, feed_stats = feed_leads(ed, start, end)
+    history = registry.leads(start, end, weekly=ed.kind == "weekly")
     prompt = render(
         "research.md", feeds=leads, today=fr_date(today_paris()), period=fr_range(start, end),
         period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose, target=target,
-        history=json.dumps(registry.leads(start, end), ensure_ascii=False),
+        history=json.dumps(history, ensure_ascii=False),
         trends=trends_for_prompt(trends))
     results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers)
     for provider, data in results.items():
         ed.save_raw(f"{label}.{provider}.json", data)
+    expected = {h["event_id"] for h in history if h["recheck"]}
+    checked = {r["event_id"] for data in results.values() if isinstance(data.get("rechecks"), list)
+               for r in data["rechecks"]
+               if isinstance(r, dict) and isinstance(r.get("event_id"), str)
+               and isinstance(r.get("query"), str) and r["query"].strip()}
+    if expected - checked:
+        raise PipelineError(f"{len(expected - checked)} relance(s) sans recherche déclarée")
     kept, rejected, stats = validate_items(results, start, end, ed.pages)
     cited = {normalize_url(u) for e in kept for u in [e["url"], *e["other_urls"]]}
     uncovered = [t for t in trends if normalize_url(t["url"]) not in cited]
     stats["feeds"] = feed_stats
+    if ed.kind == "weekly":
+        stats["rechecks"] = sorted(expected)
     stats["trends"] = {**trend_stats, "covered": len(trends) - len(uncovered), "uncovered": len(uncovered)}
     ed.save_raw(f"{label}.validated.json",
               {"kept": kept, "rejected": rejected, "trends_uncovered": uncovered, "stats": stats})
@@ -1253,16 +1275,19 @@ def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list
         ed, workdir, "research", providers, ed.start, ed.end,
         purpose="l'édition hebdomadaire ai-weekly", target="25 à 45", registry=registry)
     report = registry.record(ed.kind, ed.published.isoformat(), items, uncovered)
-    ed.save_raw("events.json", report)
     events = [e for e in report["events"] if e["status"] != "repeat"]
     echoes = {echo["url"] for echo in report["echoes"]}
     if len(events) < 8:
         raise PipelineError(f"seulement {len(events)} événements distincts : trop peu pour publier")
+    ed.weekly_context = {e["event_id"]: weekly.context(e, registry.history[e["event_id"]], ed.end.isoformat())
+                         for e in events}
     body, verification = synthesize(ed, workdir, events, [])
+    ed.save_raw("events.json", report)
     steps = {"Recherches": stats}
     counts = Counter(e["status"] for e in report["events"])
     extra = (f"Registre des événements : {counts['new']} nouveauté(s), {counts['update']} suite(s), "
              f"{counts['repeat']} reprise(s) et {len(echoes)} tendance(s) déjà connue(s) écartées. "
+             f"Relances déclarées : {len(stats.get('rechecks', []))}. "
              "Le nombre de recherches ou de liens ne garantit pas une confirmation indépendante.")
     text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
             + body.strip() + "\n" + method_section(ed, steps, "claude", missing + failed, extra + " " + verification))
