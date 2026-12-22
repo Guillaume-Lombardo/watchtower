@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -34,6 +35,39 @@ class TransportTests(unittest.TestCase):
         self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(mock.patch.object(wt, "provider_levels", return_value={}))
         self.enterContext(mock.patch.object(routing, "which", side_effect=lambda name: name))
+
+    def test_web_permissions_schema_and_workdir(self):
+        schema = wt.SCHEMAS / "research.schema.json"
+        prompt = "données de recherche"
+        payload = '{"items": []}'
+        env = dict(PATH="/bin", CLAUDECODE="1", CLAUDE_CODE_ENTRYPOINT="x", CLAUDE_CODE_SSE_PORT="1")
+        for provider, runner in wt.transports.RUNNERS.items():
+            label = "research"
+            output = json.dumps({"structured_output": json.loads(payload), "result": "autre"})
+            if provider == "codex":
+                (self.work / "research.codex.out").write_text(payload)
+            with self.subTest(provider=provider), mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+                        [], 0, output, "")) as run:
+                self.assertEqual(runner(prompt, self.work, label, schema, True, timeout=153), payload)
+                cmd, = run.call_args.args
+                args = run.call_args.kwargs
+                self.assertEqual((args["input"], args["cwd"], args["timeout"]), (prompt, self.work, 153))
+                self.assertEqual(args["env"], {"PATH": "/bin"})
+                self.assertNotIn(prompt, cmd)
+                self.assertTrue((self.work / f"research.{provider}.log").exists())
+                if provider == "codex":
+                    self.assertIn('web_search="live"', cmd)
+                    self.assertIn("--ephemeral", cmd)
+                    self.assertEqual(cmd[cmd.index("-s") + 1], "read-only")
+                    self.assertEqual(cmd[cmd.index("-C") + 1], str(self.work))
+                    self.assertEqual(cmd[cmd.index("--output-schema") + 1], str(schema))
+                else:
+                    for flag in ("--tools", "--allowedTools"):
+                        self.assertEqual(cmd[cmd.index(flag) + 1], "WebSearch,WebFetch")
+                    self.assertIn("--no-session-persistence", cmd)
+                    self.assertEqual(cmd[cmd.index("--permission-mode") + 1], "dontAsk")
+                    self.assertEqual(cmd[cmd.index("--json-schema") + 1], schema.read_text())
 
     def test_separate_clean_sessions_without_tools_or_files(self):
         for provider in wt.PROVIDERS:
@@ -123,6 +157,52 @@ class TransportTests(unittest.TestCase):
                 codex_response.validated({**response, **override}, "m", "high")
 
 
+class ResearchTests(unittest.TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(routing, "which", side_effect=lambda name: name))
+
+    def test_parallel_research_preserves_order_and_retries_wrong_schema(self):
+        barrier = threading.Barrier(2, timeout=5)
+
+        def first(*args, timeout):
+            barrier.wait()
+            return 'réponse : {"topics": [1]}'
+
+        def second(*args, timeout):
+            if second_runner.call_count == 1:
+                barrier.wait()
+                return '{"items":[]}'
+            return '```json\n{"topics": [2]}\n```'
+
+        second_runner = mock.Mock(side_effect=second)
+        runners = {"claude": mock.Mock(side_effect=first), "codex": second_runner}
+        levels = mock.Mock(return_value={})
+        clients = wt.transports.Clients(wt.SCHEMAS, runners, levels)
+        budget = wt.Budget()
+        schema = wt.SCHEMAS / "impact.schema.json"
+        results = wt.research.research_all("p", schema, self.work, "impact", ["codex", "claude"],
+                                           clients=clients, log=mock.Mock(), budget=budget)
+        self.assertEqual(list(results.items()), [("codex", {"topics": [2]}), ("claude", {"topics": [1]})])
+        self.assertEqual((self.work / "impact.prompt.md").read_text(), "p")
+        self.assertEqual(levels.call_args_list, [mock.call(budget)] * 3)
+        for provider, count in (("codex", 2), ("claude", 1)):
+            self.assertEqual(runners[provider].call_args_list,
+                             [mock.call("p", self.work, "impact", schema, True, timeout=3600)] * count)
+
+    def test_resume_keeps_previous_result_if_other_provider_turns_red(self):
+        previous = {"claude": {"items": []}}
+        levels = mock.Mock(side_effect=[{}, {"codex": "red"}])
+        failed = mock.Mock(side_effect=subprocess.TimeoutExpired("recherche", 120))
+        clients = wt.transports.Clients(wt.SCHEMAS, {"codex": failed}, levels)
+        results = wt.research.research_all("p", wt.SCHEMAS / "research.schema.json", self.work, "gap1",
+                                           ["codex", "claude"], previous, clients=clients,
+                                           log=mock.Mock(), budget=wt.Budget())
+        self.assertEqual(results, previous)
+        self.assertEqual(levels.call_count, 2)
+        failed.assert_called_once()
+
+
 class RoleTests(test_pipeline.PipelineCase):
     def setUp(self):
         super().setUp()
@@ -155,15 +235,15 @@ class RoleTests(test_pipeline.PipelineCase):
                 routing.choose(**options)
 
     def test_unavailable_or_red_never_replaces_requested_role(self):
-        with mock.patch.object(wt, "provider_levels", return_value={"codex": "red", "claude": "amber"}):
-            usable, missing = wt.pick_providers(list(wt.PROVIDERS), routing.Roles())
-            self.assertEqual(usable, ["claude"])
-            self.assertIn("red", missing[0])
-            for roles in (routing.Roles("codex", "claude"), routing.Roles("claude", "codex")):
-                with self.assertRaisesRegex(wt.PipelineError, "red"):
-                    wt.pick_providers(["claude"], roles)
+        levels = {"codex": "red", "claude": "amber"}
+        usable, missing = routing.pick_providers(list(wt.PROVIDERS), routing.Roles(), levels)
+        self.assertEqual(usable, ["claude"])
+        self.assertIn("red", missing[0])
+        for roles in (routing.Roles("codex", "claude"), routing.Roles("claude", "codex")):
+            with self.assertRaisesRegex(wt.PipelineError, "red"):
+                routing.pick_providers(["claude"], roles, levels)
         with mock.patch.object(routing, "which", return_value=None), self.assertRaisesRegex(wt.PipelineError, "absente"):
-            wt.pick_providers(["codex"], routing.Roles())
+            routing.pick_providers(["codex"], routing.Roles(), {})
 
     def test_incomplete_cross_check_blocks_the_edition(self):
         verifier = mock.Mock(return_value='{"decisions":[]}')

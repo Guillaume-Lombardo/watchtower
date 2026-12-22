@@ -367,7 +367,10 @@ Une échéance est une piste à vérifier, jamais une preuve de réalisation.
 |---|---|
 | [`prompts/`](prompts/) | prompts de recherche et de synthèse, versionnés |
 | [`schemas/`](schemas/) | formats JSON des recherches, affirmations et décisions |
-| [`scripts/watchtower.py`](scripts/watchtower.py) | pilotage de la recherche, de la vérification, de la synthèse et de la publication |
+| [`scripts/watchtower.py`](scripts/watchtower.py) | pilotage des éditions, de la vérification, de la synthèse et de la publication |
+| [`scripts/providers.py`](scripts/providers.py) | choix des fournisseurs par rôle et contrôle de leur disponibilité |
+| [`scripts/transports.py`](scripts/transports.py) | appels web et sessions isolées sans outils |
+| [`scripts/research.py`](scripts/research.py) | relevé des tendances, recherches parallèles, reprise et recherche d’impact |
 | [`scripts/git_repository.py`](scripts/git_repository.py) | commandes Git et lecture des archives de `origin/main` |
 | [`scripts/git_publication.py`](scripts/git_publication.py) | verrou, installation, attestations et reprise de la publication |
 | [`scripts/claims.py`](scripts/claims.py) et [`scripts/sources.py`](scripts/sources.py) | preuves, lecture des pages et rendu |

@@ -80,7 +80,7 @@ class ArchiveTests(unittest.TestCase):
         wt.memory.restore(data["kept"], {p: weekly(day, p)["items"] for p in wt.PROVIDERS})
         step = data["kept"], {**data["stats"], "date_checks": {}}, [], data["trends_uncovered"]
         with tempfile.TemporaryDirectory() as work, mock.patch.object(wt, "rebuild", return_value=history(day)), \
-                mock.patch.object(wt, "research_step", return_value=step), \
+                mock.patch.object(wt.research.Research, "step", return_value=step), \
                 mock.patch.object(wt.Repository, "git", return_value=""), \
                 mock.patch.object(wt, "synthesize", return_value=("texte", "claude")) as synth:
             ed = wt.Edition("weekly", D(day), Path(work))
