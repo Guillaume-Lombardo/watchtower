@@ -133,6 +133,53 @@ ne fournissaient pas de titre ni de description, oEmbed renvoyait 404 pour une t
 [l'API Trends](https://docs.x.com/xdks/python/reference/clients/trends) renvoyait 401.
 Faute d'alternative publique vérifiable, le relevé et son alerte sont maintenus.
 
+### Historique privé des sources
+
+Chaque `due` normal garde les pistes du relevé RSS dans `runs/sources/archive.sqlite3`, même
+les jours sans édition. Après les éditions, le script visite au plus 24 URL des 14 derniers
+jours de publication, parmi les pistes encore présentes dans le cache validé. Il traite les
+pistes inédites puis les pages les moins récemment relues, à ancienneté égale les publications
+les plus anciennes en premier. Une relance décompte les lectures RSS déjà enregistrées le jour
+même, échecs compris. Le lot utilise le lecteur habituel et le temps restant du passage.
+En cas d’interruption du lot, les pistes déjà enregistrées restent disponibles. La prochaine
+collecte peut retenter ces pages. Les jours manqués restent sans observation et certaines
+pistes peuvent sortir de la fenêtre avant lecture.
+
+Chaque génération destinée à la publication enregistre aussi les pages contrôlées pour
+la recherche, l’impact et la rédaction, y compris si la vérification échoue ensuite. Elle
+relit les sources à chaque reprise. Aucun extrait de cette base ne rejoint les prompts, les
+éditions ou Git. Les commandes `--no-push` et `--dry-run` n’ouvrent jamais l’archive.
+
+Une observation associe le jour réel à Paris, l’origine (`rss` ou type et date d’édition),
+l’URL exacte, l’hôte, la date de page, le verdict du lecteur, le statut HTTP et l’état du texte.
+Les liens refusés et les signaux X sont exclus. Un extrait suspect de contenir des données
+privées est masqué. Les autres extraits sont bornés par le lecteur et stockés une fois par
+SHA-256. Une même lecture répétée dans la journée pour la même origine ne crée pas de doublon.
+Un changement puis un retour à la version précédente restent visibles. Seuls les changements
+du texte extrait sont détectables. La date de page ne garantit pas la date de modification.
+
+Pour inspecter localement les observations, passer l’URL exacte ou le champ `url_sha256`
+de `claims.json`. La commande affiche une ligne JSON par lecture, sans URL, titre ni extrait.
+
+```sh
+python3 scripts/source_archive.py https://news.example/article
+```
+
+En Python, `source_archive.history(runs, url_sha256)` renvoie les observations dans l’ordre
+avec l’extrait disponible et les métadonnées RSS éventuelles. Elle vérifie les empreintes de
+l’URL et du texte. Comparer aussi `origin` et `excerpt_sha256` à l’audit de l’édition pour
+retrouver une version précise. L’archive seule ne certifie aucune affirmation.
+
+La collecte supprime les lectures et les pistes de plus de 400 jours (respectivement depuis
+la lecture et la publication RSS), puis les textes sans observation. Cette durée couvre
+le bilan annuel. SQLite réutilise l’espace libéré. Le dossier privé (0700) et la base (0600)
+restent sous `runs/`, ignoré par Git. La création du schéma version 1 est transactionnelle.
+Une version inconnue, un fichier illisible ou un lien suspect déclenchent une alerte dans
+le journal et la publication peut continuer. Avant toute intervention, conserver une copie
+privée du dossier hors passage et vérifier les permissions, l’intégrité et la version de la base.
+Le script ne réinitialise pas une base existante. Les observations perdues pendant une panne
+ne sont pas reconstituées.
+
 ### Coûts et limites
 
 - Le lecteur réutilise les pages de la recherche courante. Il traite au plus 360 URL par lot en cinq
@@ -222,6 +269,7 @@ Une échéance est une piste à vérifier, jamais une preuve de réalisation.
 | [`scripts/watchtower.py`](scripts/watchtower.py) | le pipeline : recherche, vérification, synthèse, publication |
 | [`scripts/claims.py`](scripts/claims.py) et [`scripts/sources.py`](scripts/sources.py) | preuves, lecture des pages et rendu |
 | [`scripts/checkpoints.py`](scripts/checkpoints.py) | reprise privée après interruption de la génération |
+| [`scripts/source_archive.py`](scripts/source_archive.py) | historique privé des pistes RSS et des pages lues |
 | [`scripts/weekly.py`](scripts/weekly.py) | sélection des rubriques et suivi des engagements de l'hebdo |
 | [`scripts/event_memory.py`](scripts/event_memory.py) | rapprochement, historique et suivi des événements |
 | [`raw/`](raw/) | sorties brutes et vérifications de chaque passage |

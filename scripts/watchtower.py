@@ -43,9 +43,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints
+    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
 else:
-    import event_memory as memory, sources, claims, feeds, weekly, checkpoints
+    import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
 
 # Le pull planifié peut remplacer les sources après leur import.
 LOADED_CODE = checkpoints.files(Path(__file__).resolve().parent, "*.py")
@@ -172,6 +172,7 @@ class Edition:
         self.root = root or ROOT
         self.files: dict[str, str] = {}
         self.pages: dict[str, dict] = {}
+        self.archive = False
         self.weekly_context: dict[str, dict] = {}
         self.feeds = feeds.Snapshot()
         self.steps = checkpoints.Checkpoints()
@@ -445,7 +446,7 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
     rows = claims.candidates(ed, events, topics, excluded)
     missing = {r["url"] for r in rows} - ed.pages.keys()
     if missing:
-        ed.pages.update(check_urls(missing))
+        read_proofs(missing, ed)
     pool = claims.catalogue(rows, ed.pages, ed.start.isoformat(), ed.end.isoformat())
     states = Counter(p["state"] for p in pool.values())
     stats = ", ".join(f"{key} ({n})" for key, n in sorted(states.items())) or "aucune"
@@ -666,6 +667,16 @@ def check_urls(urls: set[str]) -> dict[str, dict]:
         raise PipelineError("lecture des sources interrompue") from exc
 
 
+def read_proofs(urls: set[str], ed: Edition | None) -> dict[str, dict]:
+    pages = check_urls(urls)
+    if ed is not None:
+        ed.pages.update(pages)
+        if ed.archive and pages:
+            source_archive.attempt(log, source_archive.record, RUNS, today_paris(),
+                                   f"{ed.kind}/{ed.published}", pages)
+    return pages
+
+
 def read_batch() -> None:
     ordered = json.load(sys.stdin)
     with cf.ThreadPoolExecutor(max_workers=12) as pool:
@@ -740,7 +751,7 @@ def trend_counts(failures: dict[str, str]) -> dict:
 
 
 def validate_items(results: dict[str, dict], start: dt.date, end: dt.date,
-                   pages: dict | None = None) -> tuple[list[dict], list[dict], dict]:
+                   ed: Edition | None = None) -> tuple[list[dict], list[dict], dict]:
     """Vérifie et fusionne les sujets des recherches. Rend (retenus, écartés, statistiques)."""
     raw = [(provider, item) for provider, data in results.items() for item in data.get("items", [])
            if isinstance(item, dict)]
@@ -748,9 +759,7 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date,
     for _, item in raw:
         urls.add(str(item.get("url", "")).strip())
         urls.update(str(u).strip() for u in item.get("other_urls", []) or [])
-    checks = check_urls({u for u in urls if u})
-    if pages is not None:
-        pages.update(checks)
+    checks = read_proofs({u for u in urls if u}, ed)
 
     failures = trend_failures(checks)
 
@@ -866,16 +875,14 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date,
 
 def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
                     archived: dict[str, str] | None = None,
-                    pages: dict | None = None) -> tuple[list[dict], list[dict], dict]:
+                    ed: Edition | None = None) -> tuple[list[dict], list[dict], dict]:
     """Vérifie les preuves de la recherche d'impact ; un sujet sans preuve valide est écarté."""
     def dicts(values) -> list[dict]:
         return [v for v in values if isinstance(v, dict)] if isinstance(values, list) else []
 
     urls = {str(ev.get("url", "")).strip() for data in results.values()
             for t in dicts(data.get("topics")) for ev in dicts(t.get("evidence"))}
-    checks = check_urls({u for u in urls if u})
-    if pages is not None:
-        pages.update(checks)
+    checks = read_proofs({u for u in urls if u}, ed)
     failures = trend_failures({url: c for url, c in checks.items()
                                if not parse_day((archived or {}).get(normalize_url(url), ""))})
     kept, rejected = [], []
@@ -1291,7 +1298,7 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
                and isinstance(r.get("query"), str) and r["query"].strip()}
     if expected - checked:
         raise PipelineError(f"{len(expected - checked)} relance(s) sans recherche déclarée")
-    kept, rejected, stats = validate_items(results, start, end, ed.pages)
+    kept, rejected, stats = validate_items(results, start, end, ed)
     cited = {normalize_url(u) for e in kept for u in [e["url"], *e["other_urls"]]}
     uncovered = [t for t in trends if normalize_url(t["url"]) not in cited]
     stats["feeds"] = feed_stats
@@ -1427,7 +1434,7 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     for provider, data in results.items():
         ed.save_raw(f"impact.{provider}.json", data)
     topics, rejected, stats = validate_impact(results, ed.start, ed.end,
-                                              {normalize_url(t["url"]): t["date"] for t in trends}, ed.pages)
+                                              {normalize_url(t["url"]): t["date"] for t in trends}, ed)
     stats["feeds"] = feed_stats
     ed.save_raw("impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
     if len(topics) < 6:
@@ -1606,6 +1613,7 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
     built = Edition(ed.kind, ed.published, workdir)
     built.feeds = ed.feeds
+    built.archive = push
     name = f"resume-{'publish' if push else 'draft'}-{ed.kind}-{ed.published}"
     receipt = git("rev-parse", "--git-path", name)
     if receipt:
@@ -1658,6 +1666,7 @@ def main(argv: list[str] | None = None) -> int:
         lock.close()
         return 3
 
+    daily_snapshot = None
     try:
         if args.command == "due":
             global _deadline
@@ -1669,6 +1678,7 @@ def main(argv: list[str] | None = None) -> int:
                 snapshot = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related,
                                          write_atomic if push else None)
             if push:
+                daily_snapshot = snapshot
                 pull_rebase()
             editions = due_editions(today, on_remote if push else None)
             if not editions:
@@ -1710,6 +1720,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ÉCHEC : {exc}", file=sys.stderr)
         return 1
     finally:
+        # Priorité aux éditions. Garder le verrou et le budget du passage pour la collecte.
+        if daily_snapshot is not None:
+            source_archive.attempt(log, source_archive.daily, RUNS, today_paris(), daily_snapshot, check_urls, log)
         lock.close()
 
 
