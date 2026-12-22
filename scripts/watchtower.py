@@ -4,7 +4,7 @@
 Étapes d'un passage :
   0. relevé des tendances X (Twitter) liées à l'IA, vérifiées par script, qui servent de pistes ;
   1. recherche indépendante par Codex et par Claude (même prompt, sortie JSON) ;
-  2. vérification des liens par script (page joignable, date dans la période) ;
+  2. contrôle des liens et des dates disponibles par script ;
   3. synthèse en markdown à partir des seules entrées vérifiées ;
   4. contrôle que chaque lien du markdown vient des entrées, puis commit et push.
 
@@ -23,6 +23,7 @@ import argparse
 import concurrent.futures as cf
 import datetime as dt
 import fcntl
+import hashlib
 import html
 import http.client
 import json
@@ -32,7 +33,9 @@ import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import time
+from collections import Counter
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -64,8 +67,8 @@ SYNTHESIS_TIMEOUT = 30 * 60
 # Budget total d'un passage `due` : la tâche planifiée l'attend au plus 2 h.
 RUN_BUDGET = 100 * 60
 GIT_TIMEOUT = 5 * 60
-# Chemins qu'un passage a le droit de pousser sur main.
-PUBLISHABLE = ("weekly/", "monthly/", "yearly/", "raw/")
+# Alerte si au moins la moitié des tendances proposées n'ont pas de métadonnées exploitables.
+TREND_FAILURE_RATE = 0.5
 
 CATEGORIES = ["modeles", "hardware", "logiciel", "societes", "recherche", "regulation", "usages"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
@@ -157,7 +160,9 @@ def monday_of(d: dt.date) -> dt.date:
 class Edition:
     """Une édition à produire : type, date de publication, période couverte."""
 
-    def __init__(self, kind: str, published: dt.date):
+    def __init__(self, kind: str, published: dt.date, root: Path | None = None):
+        self.root = root or ROOT
+        self.files: dict[str, str] = {}
         self.kind = kind
         self.published = published
         if kind == "weekly":
@@ -184,11 +189,21 @@ class Edition:
 
     @property
     def path(self) -> Path:
-        return ROOT / self.kind / f"{self.published.isoformat()}_{self.name}.md"
+        return self.root / self.kind / f"{self.published.isoformat()}_{self.name}.md"
 
     @property
     def raw_dir(self) -> Path:
-        return ROOT / "raw" / self.kind / self.published.isoformat()
+        return self.root / "raw" / self.kind / self.published.isoformat()
+
+    def write(self, path: Path, text: str) -> None:
+        # L'inventaire vient des écritures du générateur, jamais du contenu trouvé sur disque.
+        if any(parent.is_symlink() for parent in path.parents if parent.is_relative_to(RUNS)):
+            raise PipelineError("lien symbolique dans le dossier de travail")
+        write_atomic(path, text)
+        self.files[path.relative_to(self.root).as_posix()] = hashlib.sha256(text.encode()).hexdigest()
+
+    def save_raw(self, name: str, data) -> None:
+        self.write(self.raw_dir / name, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
     def __repr__(self) -> str:
         return f"{self.name} {self.published} ({self.start} → {self.end})"
@@ -304,14 +319,15 @@ def child_env() -> dict[str, str]:
     return env
 
 
-def git(*args: str, check: bool = True) -> str:
+def git(*args: str, check: bool = True, binary: bool = False) -> str | bytes:
     try:
-        proc = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=GIT_TIMEOUT)
+        proc = subprocess.run(["git", "--no-replace-objects", *args], cwd=ROOT, capture_output=True,
+                              text=not binary, timeout=GIT_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise PipelineError(f"git {' '.join(args)} : délai dépassé") from None
     if check and proc.returncode != 0:
         raise PipelineError(f"git {' '.join(args)} : {proc.stderr.strip()}")
-    return proc.stdout.strip()
+    return proc.stdout if binary else proc.stdout.strip()
 
 
 def provider_levels() -> dict[str, str]:
@@ -620,8 +636,45 @@ def buzz(value) -> str:
     return value if value in BUZZ_LEVELS else "inconnu"
 
 
-def in_window(day: dt.date | None, start: dt.date, end: dt.date, before: int, after: int) -> bool:
-    return day is None or (start - dt.timedelta(days=before)) <= day <= (end + dt.timedelta(days=after))
+def in_window(day: dt.date, start: dt.date, end: dt.date, before: int, after: int) -> bool:
+    return start - dt.timedelta(days=before) <= day <= end + dt.timedelta(days=after)
+
+
+def date_check(check: dict, start: dt.date, end: dt.date) -> str:
+    if check["verdict"] != "ok":
+        return "unread"
+    day = parse_day(check.get("page_date") or "")
+    if not day:
+        return "undated"
+    return "in_period" if start <= day <= end else "margin"
+
+
+TREND_REASONS = {
+    "unavailable": "page tendance X indisponible",
+    "no_metadata": "page tendance X sans métadonnées",
+    "off_topic": "page tendance X sans rapport avec l'IA",
+}
+
+
+def trend_failures(checks: dict[str, dict]) -> dict[str, str]:
+    failures = {}
+    for url, c in checks.items():
+        if not is_x_trending(url):
+            continue
+        trend = c.get("x_trend") or {}
+        text = f"{trend.get('title', '')} {trend.get('description', '')}".strip()
+        if c["verdict"] != "ok":
+            failures[url] = "unavailable"
+        elif not text:
+            failures[url] = "no_metadata"
+        elif not is_ai_related(text):
+            failures[url] = "off_topic"
+    return failures
+
+
+def trend_counts(failures: dict[str, str]) -> dict:
+    counts = Counter(failures.values())
+    return {f"x_trends_{code}": counts[code] for code in TREND_REASONS}
 
 
 def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tuple[list[dict], list[dict], dict]:
@@ -634,21 +687,14 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         urls.update(str(u).strip() for u in item.get("other_urls", []) or [])
     checks = check_urls({u for u in urls if u})
 
-    def ai_trend(url: str) -> bool:
-        """Une page tendance X ne compte que si le script a pu la lire et qu'elle parle d'IA."""
-        c = checks.get(url) or {}
-        trend = c.get("x_trend") or {}
-        return c.get("verdict") == "ok" and is_ai_related(f"{trend.get('title', '')} {trend.get('description', '')}")
-
-    off_topic = sorted(u for u in checks if is_x_trending(u) and checks[u]["verdict"] != "dead" and not ai_trend(u))
+    failures = trend_failures(checks)
 
     def usable(url: str) -> bool:
         c = checks.get(url)
         if not c or c["verdict"] == "dead":
             return False
-        if is_x_trending(url) and not ai_trend(url):
-            return False
-        return in_window(parse_day(c["page_date"] or ""), start, end, before=3, after=1)
+        day = parse_day(c["page_date"] or "")
+        return url not in failures and (day is None or in_window(day, start, end, before=3, after=1))
 
     merged: dict[str, dict] = {}
     rejected = []
@@ -659,25 +705,27 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         # Une page tendance X complète une source, elle ne la remplace pas.
         candidates.sort(key=is_x_trending)
         claimed = parse_day(str(item.get("date", "")))
-        reason = None
+        reason = detail = None
         if candidates and is_x_trending(candidates[0]):
             reason = "seule source : une page tendance X"
         elif not candidates:
-            c = checks.get(url, {})
-            if c.get("verdict") == "dead":
-                reason = f"lien mort ({c.get('reason')})"
-            elif url in off_topic:
-                reason = "page tendance X illisible ou sans rapport avec l'IA"
+            first = url or next(iter(others), "")
+            c = checks.get(first, {})
+            if first in failures:
+                reason = TREND_REASONS[failures[first]]
+            elif c.get("verdict") == "dead":
+                reason, detail = "lien mort ou invalide", c.get("reason")
             elif c:
-                reason = f"page datée du {c.get('page_date')}, hors période"
+                reason, detail = "page hors période", c.get("page_date")
             else:
                 reason = "aucun lien"
         elif not claimed:
-            reason = f"date annoncée illisible ({item.get('date')!r})"
+            reason, detail = "date annoncée illisible", item.get("date")
         elif not in_window(claimed, start, end, before=0, after=1):
-            reason = f"date annoncée {claimed}, hors période"
+            reason, detail = "date annoncée hors période", claimed.isoformat()
         if reason:
-            rejected.append({"found_by": provider, "title": item.get("title"), "url": url, "reason": reason})
+            rejected.append({"found_by": provider, "title": item.get("title"), "url": url,
+                             "reason": reason, "detail": detail})
             continue
         main, extra = candidates[0], candidates[1:]
         level, notes = buzz(item.get("x_buzz")), str(item.get("x_buzz_notes") or "").strip()
@@ -720,6 +768,8 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
                     entry["other_urls"].append(u)
     kept = sorted(merged.values(), key=lambda e: (-len(e["found_by"]), -e["importance"], e["category"]))
     for entry in kept:
+        entry["date_check"] = date_check(checks[entry["url"]], start, end)
+        entry["other_date_checks"] = [date_check(checks[u], start, end) for u in entry["other_urls"]]
         # Titre et résumé des pages tendances, lus par le script : la synthèse s'appuie dessus pour décrire le buzz.
         entry["x_trends"] = [{"url": u, **checks[u]["x_trend"]} for u in [entry["url"], *entry["other_urls"]]
                              if is_x_trending(u) and checks.get(u, {}).get("x_trend")]
@@ -734,7 +784,10 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         "x_buzz": sum(1 for e in kept if e["x_buzz"] == "fort"),
         "x_posts": sum(1 for e in kept if any(host_of(u) in X_HOSTS for u in [e["url"], *e["other_urls"]])),
         "x_trends": len({t["url"] for e in kept for t in e["x_trends"]}),
-        "x_trends_off_topic": len(off_topic),
+        "date_checks": dict(Counter(state for e in kept for state in [e["date_check"], *e["other_date_checks"]])),
+        "reasons": dict(Counter(r["reason"] for r in rejected)),
+        "x_trend_failures": failures,
+        **trend_counts(failures),
     }
     return kept, rejected, stats
 
@@ -748,6 +801,8 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
     urls = {str(ev.get("url", "")).strip() for data in results.values()
             for t in dicts(data.get("topics")) for ev in dicts(t.get("evidence"))}
     checks = check_urls({u for u in urls if u})
+    failures = trend_failures({url: c for url, c in checks.items()
+                               if not parse_day((archived or {}).get(normalize_url(url), ""))})
     kept, rejected = [], []
     for provider, data in results.items():
         for topic in dicts(data.get("topics")):
@@ -759,20 +814,21 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
                 # Une page tendance X atteste le bruit d'une époque, jamais l'impact. Elle doit parler d'IA :
                 # archivée par un passage précédent (déjà filtrée), ou relue maintenant.
                 if is_x_trending(url):
-                    trend = (c or {}).get("x_trend") or {}
                     if ev.get("role") != "perception":
                         continue
                     day = parse_day((archived or {}).get(normalize_url(url), ""))
                     if day:
                         if claimed and in_window(day, start, end, before=60, after=1):
-                            evidence.append({**ev, "date": day.isoformat(), "link_check": "archived"})
+                            evidence.append({**ev, "date": day.isoformat(), "link_check": "archived",
+                                             "date_check": "archived"})
                         continue
-                    if not is_ai_related(f"{trend.get('title', '')} {trend.get('description', '')}"):
+                    if url in failures:
                         continue
+                day = parse_day((c or {}).get("page_date") or "")
                 if (c and c["verdict"] != "dead" and claimed
-                        and in_window(parse_day(c["page_date"] or ""), start, end, before=60, after=1)
+                        and (day is None or in_window(day, start, end, before=60, after=1))
                         and in_window(claimed, start, end, before=60, after=1)):
-                    evidence.append({**ev, "link_check": c["verdict"]})
+                    evidence.append({**ev, "link_check": c["verdict"], "date_check": date_check(c, start, end)})
             # Un verdict d'impact sans preuve d'impact valide n'est pas étayé.
             if any(ev.get("role") == "impact" for ev in evidence):
                 kept.append({**topic, "evidence": evidence, "found_by": provider})
@@ -785,6 +841,10 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
         "both": 0,
         "unverifiable": sum(1 for t in kept for ev in t["evidence"] if ev["link_check"] == "unverifiable"),
         "rejected": len(rejected),
+        "reasons": dict(Counter(r["reason"] for r in rejected)),
+        "date_checks": dict(Counter(ev["date_check"] for t in kept for ev in t["evidence"])),
+        "x_trend_failures": failures,
+        **trend_counts(failures),
     }
     return kept, rejected, stats
 
@@ -835,8 +895,15 @@ def check_markdown(md: str, allowed: set[str]) -> list[str]:
 # --------------------------------------------------------------------------- éditions publiées
 
 
-def read_front_matter(path: Path) -> tuple[dict, str]:
-    text = path.read_text(encoding="utf-8")
+def archives(pattern: str):
+    """Lire les octets publiés, sans inclure les brouillons ni les résidus locaux."""
+    directory = pattern.split("/")[0]
+    for name in git("ls-tree", "-r", "--name-only", "-z", "origin/main", "--", directory).split("\0"):
+        if name and Path(name).match(pattern):
+            yield ROOT / name, git("show", f"origin/main:{name}")
+
+
+def read_front_matter(text: str) -> tuple[dict, str]:
     m = re.match(r"^<!--\n(.*?)\n-->\n(.*)$", text, re.S)
     if not m:
         m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -852,8 +919,8 @@ def read_front_matter(path: Path) -> tuple[dict, str]:
 
 def editions_overlapping(kind: str, start: dt.date, end: dt.date) -> list[tuple[Path, dict, str]]:
     found = []
-    for path in sorted((ROOT / kind).glob("*.md")):
-        meta, body = read_front_matter(path)
+    for path, text in archives(f"{kind}/*.md"):
+        meta, body = read_front_matter(text)
         s, e = parse_day(meta.get("period_start", "")), parse_day(meta.get("period_end", ""))
         if s and e and s <= end and e >= start:
             found.append((path, meta, body))
@@ -883,7 +950,10 @@ def strip_method_section(body: str) -> str:
 # --------------------------------------------------------------------------- écriture
 
 
-def header(ed: Edition, title: str, subtitle: str) -> str:
+def header(ed: Edition, title: str, subtitle: str, steps: dict[str, dict]) -> str:
+    providers = sorted({p for st in steps.values() for p in st["per_provider"]})
+    research = ("Recherche effectuée par " + " et ".join(providers) + "." if providers else
+                "Synthèse des hebdos sans recherche complémentaire.")
     return (
         "<!--\n"
         f"type: {ed.kind}\n"
@@ -896,9 +966,9 @@ def header(ed: Edition, title: str, subtitle: str) -> str:
         "-->\n\n"
         f"# {title}\n\n"
         f"*{subtitle}*[^generation-ia]\n\n"
-        "[^generation-ia]: **Texte généré automatiquement par IA**, sans relecture humaine systématique : deux assistants "
-        "ont mené des recherches indépendantes, un script a vérifié les liens, un assistant a rédigé la "
-        "synthèse. Chaque information renvoie à sa source : vérifiez-la avant de la reprendre. "
+        "[^generation-ia]: **Texte généré automatiquement par IA**, sans relecture humaine systématique. "
+        f"{research} Un script a contrôlé les liens et les dates disponibles. "
+        "Vérifiez les sources avant de les reprendre. "
         f"Une erreur ? [Ouvrez une issue]({REPO_URL}/issues).\n\n"
     )
 
@@ -908,14 +978,26 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
     raw_rel = f"../raw/{ed.kind}/{ed.published.isoformat()}/"
     lines = ["", "---", "", "## Méthode", ""]
     lines.append(f"- Période couverte : {fr_range(ed.start, ed.end)} (heure de Paris).")
+    if not stats_by_step:
+        lines.append("- Mois entièrement couvert par les hebdos, sans recherche complémentaire.")
+
+    def counts(values: dict) -> str:
+        return ", ".join(f"{key} ({n})" for key, n in sorted(values.items()))
+
     for step, st in stats_by_step.items():
-        per = ", ".join(f"{p} ({MODEL_NAMES[p]}) : {n}" for p, n in st["per_provider"].items())
+        per = ", ".join(f"{p} ({MODEL_NAMES[p]}) : {n}" for p, n in sorted(st["per_provider"].items()))
         lines.append(
-            f"- {step} : {per} ; retenus après vérification : {st['kept']}"
-            + (f" (dont {st['both']} trouvés par les deux)" if st.get("both") else "")
-            + (f", {st['unverifiable']} liens non vérifiables automatiquement (site qui bloque les robots)"
-               if st.get("unverifiable") else "")
-            + f" ; écartés : {st['rejected']} (lien mort ou hors période).")
+            f"- {step} : {per}. Sujets retenus : {st['kept']}."
+            + (f" Les deux recherches ont proposé la même URL principale normalisée pour {st['both']} sujet(s)."
+               if st.get("both") else "")
+            + f" Propositions écartées : {st['rejected']}"
+            + (f" pour les motifs suivants : {counts(st['reasons'])}." if st.get("reasons") else "."))
+        dates = st["date_checks"]
+        lines.append(
+            f"- Liens retenus, {step.lower()} : {dates.get('in_period', 0)} page(s) lue(s) et datée(s) dans la période,"
+            f" {dates.get('margin', 0)} dans la marge admise, {dates.get('undated', 0)} lue(s) sans date,"
+            f" {dates.get('unread', 0)} non lue(s)"
+            + (f", {dates['archived']} tendance(s) archivée(s)" if dates.get("archived") else "") + ".")
         if (tr := st.get("trends")) is not None:
             lines.append(
                 f"- Relevé des tendances X, {step.lower()} : "
@@ -923,14 +1005,23 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
                    f"{tr['kept']} tendance(s) IA vérifiée(s) ({tr['rejected']} écartée(s)), données comme pistes aux"
                    f" recherches ; {tr.get('covered', 0)} rattachée(s) à un sujet sourcé,"
                    f" {tr.get('uncovered', 0)} non rattachée(s)."))
-        if st.get("x_buzz") or st.get("x_posts") or st.get("x_trends_off_topic"):
+            if tr["per_provider"]:
+                lines.append(f"  Propositions par fournisseur : {counts(tr['per_provider'])}.")
+            if tr.get("reasons"):
+                lines.append(f"  Motifs des rejets : {counts(tr['reasons'])}.")
+            if tr.get("alert"):
+                lines.append(f"- **{tr['alert']}**")
+        if st.get("x_buzz") or st.get("x_posts"):
             lines.append(
                 f"- Signal X (Twitter), {step.lower()} : {st.get('x_buzz', 0)} sujet(s) jugé(s) très discuté(s)"
-                f" par les recherches (estimation, pas une mesure), {st.get('x_posts', 0)} citant un lien X ;"
-                f" pages tendances X retenues : {st.get('x_trends', 0)}, écartées par le filtre IA :"
-                f" {st.get('x_trends_off_topic', 0)}.")
+                f" par les recherches (estimation, pas une mesure), {st.get('x_posts', 0)} citant un lien X."
+                f" Pages tendances X retenues : {st.get('x_trends', 0)}.")
+        if st.get("x_trend_failures"):
+            lines.append(f"- Tendances X écartées, {step.lower()} : "
+                         + counts({reason: st[f"x_trends_{code}"] for code, reason in TREND_REASONS.items()
+                                   if st[f"x_trends_{code}"]}) + ".")
     if missing:
-        lines.append(f"- Fournisseur absent pour ce passage : {', '.join(missing)}.")
+        lines.append(f"- Indisponibilité pendant le passage : {', '.join(missing)}.")
     if extra:
         lines.append(f"- {extra}")
     lines.append(f"- Rédaction : {writer} ({MODEL_NAMES[writer]}).")
@@ -942,13 +1033,9 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
 def write_atomic(path: Path, text: str) -> None:
     """Écrit puis renomme : un passage interrompu ne laisse pas de fichier tronqué à publier."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
-
-
-def save_json(path: Path, data) -> None:
-    write_atomic(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as tmp:
+        tmp.write(text)
+    os.replace(tmp.name, path)
 
 
 def pick_providers(requested: list[str]) -> tuple[list[str], list[str]]:
@@ -978,6 +1065,7 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
     candidates = {k: e for k, e in proposed.items() if is_x_trending(e["url"])}
     checks = check_urls({e["url"] for e in candidates.values()})
     kept, rejected = [], []
+    failures = trend_failures(checks)
     for key, e in proposed.items():
         c = checks.get(e["url"], {})
         trend = c.get("x_trend") or {}
@@ -985,14 +1073,12 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
         reason = None
         if key not in candidates:
             reason = "pas une page tendance X"
-        elif c.get("verdict") != "ok":
-            reason = f"page illisible ({c.get('reason') or c.get('verdict')})"
-        elif not in_window(day, start, end, before=0, after=0):
-            reason = f"tendance du {day}, hors période"
-        elif not is_ai_related(f"{trend.get('title', '')} {trend.get('description', '')}"):
-            reason = "sans rapport avec l'IA"
+        elif e["url"] in failures:
+            reason = TREND_REASONS[failures[e["url"]]]
+        elif not day or not in_window(day, start, end, before=0, after=0):
+            reason = "tendance hors période ou non datée"
         if reason:
-            rejected.append({**e, "reason": reason})
+            rejected.append({**e, "reason": reason, "status": c.get("status"), "detail": c.get("reason")})
             continue
         kept.append({"url": e["url"], "date": day.isoformat(), "title": trend.get("title", ""),
                      "description": trend.get("description", ""), "found_by": e["found_by"]})
@@ -1000,24 +1086,45 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
     for i, t in enumerate(kept, 1):
         t["id"] = f"T{i}"
     stats = {"per_provider": {p: len(d.get("trends", [])) for p, d in results.items()},
-             "kept": len(kept), "rejected": len(rejected)}
+             "kept": len(kept), "rejected": len(rejected), **trend_counts(failures),
+             "reasons": dict(Counter(r["reason"] for r in rejected))}
     return kept, rejected, stats
 
 
 def scan_trends(ed: Edition, workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
                 purpose: str) -> tuple[list[dict], dict]:
     """Relevé des tendances X ; un échec n'arrête pas le passage, la recherche se fait alors sans pistes."""
-    prompt = render("trends.md", today=fr_date(today_paris()), period=fr_range(start, end),
-                    period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose)
+    results = {}
+    alerts = []
     try:
+        prompt = render("trends.md", today=fr_date(today_paris()), period=fr_range(start, end),
+                        period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose)
         results = research_all(prompt, SCHEMAS / "trends.schema.json", workdir, label, providers)
-    except PipelineError as exc:
+        kept, rejected, stats = validate_trends(results, start, end)
+    except Exception as exc:  # Étape facultative : une panne du relevé ne doit pas annuler l'édition.
         log(f"{label} : relevé des tendances abandonné ({exc})")
-        return [], {"kept": 0, "rejected": 0, "error": str(exc)}
+        kept, rejected = [], []
+        stats = {"error": True, "kept": 0, "rejected": 0,
+                 "per_provider": {p: len(d["trends"]) for p, d in results.items()}}
+        alerts.append("échec du relevé")
+    else:
+        total = len(kept) + len(rejected)
+        if not total:
+            alerts.append("aucune proposition")
+        elif not kept:
+            alerts.append(f"aucune tendance retenue (0/{total})")
+        failed = stats["x_trends_no_metadata"] + stats["x_trends_unavailable"]
+        if total and failed / total >= TREND_FAILURE_RATE:
+            alerts.append(f"{failed}/{total} pages sans métadonnées ou indisponibles")
+    for provider in providers:
+        if provider not in results:
+            alerts.append(f"{provider} sans réponse")
+    if alerts:
+        stats["alert"] = "Alerte tendances X : " + ", ".join(alerts) + "."
+        log(f"{label} : {stats['alert']}")
     for provider, data in results.items():
-        save_json(ed.raw_dir / f"{label}.{provider}.json", data)
-    kept, rejected, stats = validate_trends(results, start, end)
-    save_json(ed.raw_dir / f"{label}.validated.json", {"kept": kept, "rejected": rejected, "stats": stats})
+        ed.save_raw(f"{label}.{provider}.json", data)
+    ed.save_raw(f"{label}.validated.json", {"kept": kept, "rejected": rejected, "stats": stats})
     log(f"{label} : {stats}")
     return kept, stats
 
@@ -1041,19 +1148,19 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
         trends=trends_for_prompt(trends))
     results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers)
     for provider, data in results.items():
-        save_json(ed.raw_dir / f"{label}.{provider}.json", data)
+        ed.save_raw(f"{label}.{provider}.json", data)
     kept, rejected, stats = validate_items(results, start, end)
     cited = {normalize_url(u) for e in kept for u in [e["url"], *e["other_urls"]]}
     uncovered = [t for t in trends if normalize_url(t["url"]) not in cited]
     stats["trends"] = {**trend_stats, "covered": len(trends) - len(uncovered), "uncovered": len(uncovered)}
-    save_json(ed.raw_dir / f"{label}.validated.json",
+    ed.save_raw(f"{label}.validated.json",
               {"kept": kept, "rejected": rejected, "trends_uncovered": uncovered, "stats": stats})
-    log(f"{label} : {stats}")
+    log(f"{label} : " + str({k: v for k, v in stats.items() if k != "x_trend_failures"}))
     failed = [p for p in providers if p not in results]
     return kept, stats, [f"{p} (échec)" for p in failed], uncovered
 
 
-def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> list[Path]:
+def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
     items, stats, failed, uncovered = research_step(
         ed, workdir, "research", providers, ed.start, ed.end,
         purpose="l'édition hebdomadaire ai-weekly", target="25 à 45")
@@ -1065,13 +1172,13 @@ def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list
         trends_json=trends_for_prompt(uncovered))
     allowed = {u for e in items for u in [e["url"], *e["other_urls"]]} | {t["url"] for t in uncovered}
     body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
-    text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}")
-            + body.strip() + "\n" + method_section(ed, {"Recherches": stats}, writer, missing + failed))
-    write_atomic(ed.path, text)
-    return [ed.path, ed.raw_dir]
+    steps = {"Recherches": stats}
+    text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
+            + body.strip() + "\n" + method_section(ed, steps, writer, missing + failed))
+    ed.write(ed.path, text)
 
 
-def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> list[Path]:
+def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
     weeklies = editions_overlapping("weekly", ed.start, ed.end)
     covered = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in weeklies]
     gaps = uncovered_ranges(ed.start, ed.end, covered)
@@ -1102,21 +1209,21 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
     body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
     extra = (f"Éditions hebdomadaires utilisées : {', '.join(p.name for p, _, _ in weeklies)}."
              if weeklies else "Aucune édition hebdomadaire sur ce mois.")
-    save_json(ed.raw_dir / "inputs.json", {
+    ed.save_raw("inputs.json", {
         "weeklies": [p.name for p, _, _ in weeklies],
         "gaps": [[s.isoformat(), e.isoformat()] for s, e in gaps]})
-    text = (header(ed, f"ai-monthly de {month}", f"Synthèse du mois, publiée le {fr_date(ed.published)}")
+    text = (header(ed, f"ai-monthly de {month}", f"Synthèse du mois, publiée le {fr_date(ed.published)}",
+                   stats_by_step)
             + body.strip() + "\n" + method_section(ed, stats_by_step, writer, missing + failed, extra))
-    write_atomic(ed.path, text)
-    return [ed.path, ed.raw_dir]
+    ed.write(ed.path, text)
 
 
 def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
     """Tendances X vérifiées lors des passages précédents (raw/), datées de [start, end], sans doublon."""
     found: dict[str, dict] = {}
-    for path in sorted((ROOT / "raw").glob("*/*/*trends.validated.json")):
+    for _, text in archives("raw/*/*/*trends.validated.json"):
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(text)
         except (OSError, json.JSONDecodeError):
             continue
         for t in data.get("kept", []):
@@ -1126,7 +1233,7 @@ def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
     return sorted(found.values(), key=lambda t: (t["date"], t["url"]))
 
 
-def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> list[Path]:
+def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
     monthlies = editions_overlapping("monthly", ed.start, ed.end)
     monthly_periods = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in monthlies]
     # Un hebdo n'est repris que s'il couvre des jours de l'année qu'aucun mensuel ne couvre.
@@ -1137,7 +1244,8 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
         f"=== {p.parent.name}/{p.name} ({m['period_start']} → {m['period_end']}) ===\n{strip_method_section(b)}"
         for p, m, b in [*monthlies, *weeklies]) or "(aucune archive)"
     prev = Edition("yearly", dt.date(ed.published.year - 1, 12, 20))
-    previous = strip_method_section(read_front_matter(prev.path)[1]) if prev.path.exists() else ""
+    previous = next((strip_method_section(read_front_matter(text)[1])
+                     for _, text in archives(f"yearly/{prev.path.name}")), "")
     trends = archived_trends(ed.start, ed.end)
     trends_text = "\n".join(f"- {t['date']} · {t.get('title', '')} · {t['url']}" for t in trends) or "(aucune)"
     research_prompt = render(
@@ -1146,10 +1254,10 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
         previous=previous or "(pas de rétrospective l'année précédente)")
     results = research_all(research_prompt, SCHEMAS / "impact.schema.json", workdir, "impact", providers)
     for provider, data in results.items():
-        save_json(ed.raw_dir / f"impact.{provider}.json", data)
+        ed.save_raw(f"impact.{provider}.json", data)
     topics, rejected, stats = validate_impact(results, ed.start, ed.end,
                                               {normalize_url(t["url"]): t["date"] for t in trends})
-    save_json(ed.raw_dir / "impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
+    ed.save_raw("impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
     if len(topics) < 6:
         raise PipelineError(f"seulement {len(topics)} sujets d'impact retenus : trop peu pour publier")
     allowed = {u for _, _, b in [*monthlies, *weeklies] for u in markdown_urls(strip_method_section(b))}
@@ -1164,12 +1272,12 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     failed = [f"{p} (échec)" for p in providers if p not in results]
     extra = (f"Archives utilisées : {len(monthlies)} édition(s) mensuelle(s), {len(weeklies)} hebdomadaire(s)"
              + f", {len(trends)} tendance(s) X archivée(s)"
-             + ("" if prev.path.exists() else " ; pas de rétrospective l'année précédente") + ".")
+             + ("" if previous else " ; pas de rétrospective l'année précédente") + ".")
+    steps = {"Recherche d'impact": stats}
     text = (header(ed, f"ai-yearly, rétrospective {ed.published.year}",
-                   f"L'année {ed.published.year} en IA, publiée le {fr_date(ed.published)}")
-            + body.strip() + "\n" + method_section(ed, {"Recherche d'impact": stats}, writer, missing + failed, extra))
-    write_atomic(ed.path, text)
-    return [ed.path, ed.raw_dir]
+                   f"L'année {ed.published.year} en IA, publiée le {fr_date(ed.published)}", steps)
+            + body.strip() + "\n" + method_section(ed, steps, writer, missing + failed, extra))
+    ed.write(ed.path, text)
 
 
 BUILDERS = {"weekly": build_weekly, "monthly": build_monthly, "yearly": build_yearly}
@@ -1185,46 +1293,154 @@ def pull_rebase() -> None:
 
 def on_remote(ed: Edition) -> bool:
     rel = ed.path.relative_to(ROOT).as_posix()
-    return subprocess.run(["git", "cat-file", "-e", f"origin/main:{rel}"], cwd=ROOT,
-                          capture_output=True).returncode == 0
+    return git("ls-tree", "origin/main", "--", rel).startswith("100644 blob ")
 
 
-def publish(ed: Edition, paths: list[Path]) -> None:
-    """Commite les fichiers de l'édition et pousse sur main ; reprend une publication interrompue."""
-    rel = [str(p.relative_to(ROOT)) for p in paths if p.exists()]
-    git("add", "--", *rel)
-    if git("diff", "--cached", "--name-only", "--", *rel):
-        git("commit", "-m", f"docs({ed.kind}): {ed.name} {ed.published.isoformat()}", "--", *rel)
+def manifest_paths(ed: Edition) -> tuple[Path, Path]:
+    ensure_runs()
+    name = f"publish-{ed.kind}-{ed.published}"
+    # Le témoin privé du checkout reste hors de l'arbre de travail. Modifier runs/ seul
+    # (même en recalculant tous les SHA-256 du manifeste) ne permet pas de publier.
+    return RUNS / f"{name}.json", ROOT / git("rev-parse", "--git-path", name)
+
+
+def check_parents(ed: Edition) -> None:
+    for directory in (ed.path.parent, ed.raw_dir.parent.parent, ed.raw_dir.parent):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise PipelineError(f"répertoire de publication invalide : {directory.relative_to(ROOT)}")
+
+
+def inventory(ed: Edition) -> dict[str, str] | None:
+    check_parents(ed)
+    if ed.raw_dir.is_symlink() or not ed.raw_dir.is_dir():
+        return None
+    files = {}
+    for path in [ed.path, *ed.raw_dir.iterdir()]:
+        if path.is_symlink() or not path.is_file():
+            return None
+        files[path.relative_to(ed.root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return files if len(files) > 1 else None
+
+
+def attested(ed: Edition) -> dict[str, str] | None:
+    manifest, receipt = manifest_paths(ed)
+    if any(p.is_symlink() or not p.is_file() for p in (manifest, receipt)):
+        return None
+    try:
+        data = manifest.read_bytes()
+        if receipt.read_bytes() != hashlib.sha256(data).hexdigest().encode():
+            return None
+        files = inventory(ed)
+        if files and json.loads(data) == {"edition": str(ed), "files": files}:
+            return files
+    except (OSError, ValueError, RecursionError):
+        pass
+    return None
+
+
+def quarantine(ed: Edition) -> None:
+    """Ne déplace jamais un fichier de l'index ou de HEAD, même supprimé localement."""
+    check_parents(ed)
+    manifest, _ = manifest_paths(ed)
+    scope = (ed.path, ed.raw_dir, manifest)
+    paths = [str(p.relative_to(ROOT)) for p in scope]
+    if git("ls-files", "-z", "--", *paths) or git("ls-tree", "-z", "HEAD", "--", *paths):
+        raise PipelineError(f"{ed} : fichiers suivis sans attestation valide, publication refusée")
+    residues = [p for p in scope if p.is_symlink() or p.exists()]
+    if residues:
+        dest = Path(tempfile.mkdtemp(prefix="quarantine-", dir=RUNS))
+        for path in residues:
+            path.rename(dest / path.name)
+            log(f"mis de côté : {path.relative_to(ROOT)} dans runs/{dest.name}")
+
+
+def install(ed: Edition, built: Edition) -> None:
+    if inventory(built) != built.files:
+        raise PipelineError("fichiers produits incomplets ou altérés")
+    quarantine(ed)
+    for src, dst in ((built.raw_dir, ed.raw_dir), (built.path, ed.path)):
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src.rename(dst)
+    manifest, receipt = manifest_paths(ed)
+    text = json.dumps({"edition": str(ed), "files": built.files}, sort_keys=True)
+    write_atomic(manifest, text)
+    write_atomic(receipt, hashlib.sha256(text.encode()).hexdigest())
+
+
+def check_outgoing(head: str) -> None:
+    """Chaque commit, y compris une reprise antérieure, doit ajouter exactement une édition attestée."""
+    parent = git("rev-parse", "origin/main")
+    for commit in git("rev-list", "--reverse", f"{parent}..{head}").splitlines():
+        if git("show", "-s", "--format=%P", commit) != parent:
+            raise PipelineError("historique sortant non linéaire")
+        subject = git("show", "-s", "--format=%B", commit)
+        m = re.fullmatch(r"docs\((weekly|monthly|yearly)\): ai-\1 (\d{4}-\d{2}-\d{2})", subject)
+        if not m or not (day := parse_day(m[2])):
+            raise PipelineError("commit local étranger, publication refusée")
+        files = attested(Edition(m[1], day))
+        if not files:
+            raise PipelineError("commit sans attestation valide, publication refusée")
+        # Lire les blobs du commit lui-même : l'index, un filtre Git ou un hook peut
+        # avoir changé les octets. Vérifier aussi les modes et refuser tout retrait.
+        records = git("diff-tree", "-r", "--raw", "--no-abbrev", "--no-renames", "-z", parent, commit).split("\0")
+        for meta, path in zip(records[::2], records[1::2]):
+            _, mode, _, blob, status = meta.split()
+            if (mode != "100644" or status != "A" or path not in files
+                    or hashlib.sha256(git("cat-file", "blob", blob, binary=True)).hexdigest() != files[path]):
+                raise PipelineError("ajout non attesté, publication refusée")
+        if set(records[1::2]) != set(files):
+            raise PipelineError("commit incomplet, publication refusée")
+        parent = commit
+    if parent != head:
+        raise PipelineError("branche locale en retard")
+
+
+def publish(ed: Edition) -> None:
+    files = attested(ed)
+    if not files:
+        raise PipelineError(f"{ed} : attestation invalide")
+    git("add", "--", *files)
+    if git("diff", "--cached", "--name-only", "--", *files):
+        git("commit", "-m", f"docs({ed.kind}): {ed.name} {ed.published}", "--", *files)
     pull_rebase()
-    # Chaque commit sortant ne doit qu'ajouter des fichiers d'édition : rien d'autre ne part sur main.
-    changes = git("log", "--name-status", "--format=", "origin/main..HEAD").splitlines()
-    foreign = [c for c in changes if c.strip() and not (c.startswith("A\t") and c[2:].startswith(PUBLISHABLE))]
-    if foreign:
-        raise PipelineError(f"commits locaux hors ajout d'éditions ({'; '.join(foreign[:5])}) : publication refusée")
-    if git("rev-list", "origin/main..HEAD"):
-        git("push", "origin", "HEAD:main")
+    head = git("rev-parse", "HEAD")
+    check_outgoing(head)
+    if not on_remote(ed):
+        if not git("ls-tree", head, "--", str(ed.path.relative_to(ROOT))):
+            raise PipelineError("édition absente du commit")
+        git("push", "--no-follow-tags", "origin", f"{head}:main")
     log(f"publié : {REPO_URL}/blob/main/{ed.path.relative_to(ROOT)}")
 
 
-def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path:
-    if ed.path.exists() and not force:
-        if push:  # écrite par un passage dont la publication a échoué : on la publie sans la refaire
-            log(f"{ed.path.relative_to(ROOT)} existe déjà : publication")
-            publish(ed, [ed.path, ed.raw_dir])
-        else:
-            log(f"{ed.path.relative_to(ROOT)} existe déjà : rien à faire")
-        return ed.path
+def ensure_runs() -> None:
+    if RUNS.is_symlink():
+        raise PipelineError("runs est un lien symbolique")
+    RUNS.mkdir(exist_ok=True, mode=0o700)
+
+
+def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path | None:
+    """Renvoie le chemin produit ou repris, ou None si l'édition existait déjà."""
+    ensure_runs()
+    if push:
+        if on_remote(ed):
+            return None
+        if attested(ed):
+            log(f"reprise de {ed}")
+            publish(ed)
+            return ed.path
+        quarantine(ed)
+    elif ed.path.exists() and not force:
+        return None
+
     providers, missing = pick_providers(requested)
-    stamp = dt.datetime.now(TZ).strftime("%Y%m%dT%H%M%S")
-    workdir = RUNS / f"{ed.kind}-{ed.published.isoformat()}-{stamp}"
-    workdir.mkdir(parents=True, exist_ok=True)
+    workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=RUNS))
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
-    paths = BUILDERS[ed.kind](ed, workdir, providers, missing)
-    log(f"écrit : {ed.path.relative_to(ROOT)}")
+    built = Edition(ed.kind, ed.published, workdir)
+    BUILDERS[ed.kind](built, workdir, providers, missing)
     if not push:
-        log("--no-push : fichiers écrits, ni commit ni push")
-        return ed.path
-    publish(ed, paths)
+        return built.path
+    install(ed, built)
+    publish(ed)
     return ed.path
 
 
@@ -1248,12 +1464,17 @@ def main(argv: list[str] | None = None) -> int:
     if getattr(args, "force", False) and not args.no_push:
         parser.error("--force exige --no-push : une édition publiée ne se réécrit pas")
 
-    RUNS.mkdir(exist_ok=True)
-    lock = open(RUNS / ".lock", "w")
+    try:
+        ensure_runs()
+        lock = os.fdopen(os.open(RUNS / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+")
+    except (OSError, PipelineError) as exc:
+        print(f"ÉCHEC : {exc}", file=sys.stderr)
+        return 1
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         print("Un autre passage est en cours : abandon.", file=sys.stderr)
+        lock.close()
         return 3
 
     try:
@@ -1274,13 +1495,16 @@ def main(argv: list[str] | None = None) -> int:
             done, failures = [], []
             for ed in editions:  # un échec n'empêche pas les éditions suivantes
                 try:
-                    produce(ed, list(PROVIDERS), push=push, force=False)
-                    done.append(str(ed.path.relative_to(ROOT)))
-                except PipelineError as exc:
+                    path = produce(ed, list(PROVIDERS), push=push, force=False)
+                    if path is not None:
+                        done.append(str(path.relative_to(ROOT)))
+                except (OSError, PipelineError) as exc:
                     failures.append(f"{ed.name} {ed.published} : {exc}")
                     log(f"échec {ed} : {exc}")
             if done:
-                print("PUBLIÉ : " + " ; ".join(done))
+                print(("PUBLIÉ : " if push else "BROUILLON : ") + " ; ".join(done))
+            elif not failures:
+                print(f"RIEN À FAIRE ({today.isoformat()})")
             if failures:
                 print("ÉCHEC : " + " ; ".join(failures), file=sys.stderr)
                 return 1
@@ -1289,10 +1513,13 @@ def main(argv: list[str] | None = None) -> int:
         ed = Edition(args.command, args.date) if args.date else default_edition(args.command, today_paris())
         if not args.no_push:
             pull_rebase()
-        produce(ed, providers, push=not args.no_push, force=args.force)
-        print(f"PUBLIÉ : {ed.path.relative_to(ROOT)}")
+        path = produce(ed, providers, push=not args.no_push, force=args.force)
+        if path is None:
+            print(f"RIEN À FAIRE ({ed.path.relative_to(ROOT)})")
+            return 0
+        print(("BROUILLON : " if args.no_push else "PUBLIÉ : ") + str(path.relative_to(ROOT)))
         return 0
-    except PipelineError as exc:
+    except (OSError, PipelineError) as exc:
         print(f"ÉCHEC : {exc}", file=sys.stderr)
         return 1
     finally:

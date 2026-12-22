@@ -262,8 +262,8 @@ class HelperTests(unittest.TestCase):
             kept, rejected, stats = wt.validate_items(results, start, end)
         self.assertEqual(kept[0]["other_urls"], [ai])
         self.assertEqual([t["title"] for t in kept[0]["x_trends"]], ["Nvidia beats estimates"])
-        self.assertEqual([r["reason"] for r in rejected], ["page tendance X illisible ou sans rapport avec l'IA"])
-        self.assertEqual((stats["x_trends"], stats["x_trends_off_topic"]), (1, 2))
+        self.assertEqual([r["reason"] for r in rejected], ["page tendance X sans rapport avec l'IA"])
+        self.assertEqual((stats["x_trends"], stats["x_trends_off_topic"], stats["x_trends_unavailable"]), (1, 1, 1))
 
     def test_is_ai_related(self):
         for text in ("OpenAI Launches GPT-6.2 Astra", "Anthropic IPO", "Les GPU de Nvidia", "Une IA générative",
@@ -312,8 +312,8 @@ class HelperTests(unittest.TestCase):
         self.assertEqual([(t["id"], t["url"], t["date"], t["title"], t["found_by"]) for t in kept],
                          [("T1", ai, "2026-11-17", "OpenAI lance GPT-6.2", ["codex", "claude"])])
         self.assertEqual(sorted(r["reason"] for r in rejected),
-                         ["page illisible (HTTP 404)", "pas une page tendance X", "sans rapport avec l'IA",
-                          "tendance du 2026-10-01, hors période"])
+                         ["page tendance X indisponible", "page tendance X sans rapport avec l'IA",
+                          "pas une page tendance X", "tendance hors période ou non datée"])
         self.assertEqual(stats["per_provider"], {"codex": 5, "claude": 2})
 
     def test_validate_trends_survives_malformed_urls_and_keeps_to_the_period(self):
@@ -326,7 +326,7 @@ class HelperTests(unittest.TestCase):
             kept, rejected, _ = wt.validate_trends(results, start, end)
         self.assertEqual(kept, [])
         self.assertEqual(sorted(r["reason"] for r in rejected),
-                         ["pas une page tendance X", "tendance du 2026-11-23, hors période"])
+                         ["pas une page tendance X", "tendance hors période ou non datée"])
 
     def test_trends_scan_is_tried_once(self):
         calls = []
@@ -411,6 +411,46 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(wt.check_markdown(md + "\n- Tests \u2713, note \u2605\u2605, \u2192 \u00d7 2", allowed), [])
         for emoji in ("\U0001F680", "\u2705", "\u26a0\ufe0f", "1\ufe0f\u20e3", "\u2615", "\u26bd"):
             self.assertTrue(any("emoji" in p for p in wt.check_markdown(md + " " + emoji, allowed)), emoji)
+
+    def test_three_trend_reasons_in_every_validation(self):
+        day = D(2026, 11, 17)
+        empty, off, unavailable = [trend_url(day, n) for n in range(3)]
+        checks = {empty: {"verdict": "ok", "x_trend": {"description": " "}},
+                  off: {"verdict": "ok", "x_trend": {"title": "Football"}},
+                  unavailable: {"verdict": "dead", "reason": "HTTP 404"}}
+        checks = {u: {**v, "page_date": day.isoformat()} for u, v in checks.items()}
+        entries = [{"url": u, "date": day.isoformat(), "role": "perception"} for u in checks]
+        with mock.patch.object(wt, "check_urls", return_value=checks):
+            for validator, data in ((wt.validate_trends, {"trends": entries}), (wt.validate_items, {"items": entries}),
+                                    (wt.validate_impact, {"topics": [{"evidence": entries}]})):
+                with self.subTest(validator=validator):
+                    kept, rejected, stats = validator({"codex": data}, day, day)
+                    self.assertFalse(kept)
+                    for key in ("no_metadata", "off_topic", "unavailable"):
+                        self.assertEqual(stats["x_trends_" + key], 1)
+                    if validator == wt.validate_impact:
+                        self.assertEqual(stats["x_trend_failures"][empty], "no_metadata")
+                    else:
+                        self.assertEqual(len({r["reason"] for r in rejected}), 3)
+
+    def test_link_date_states_and_real_rejection_reasons(self):
+        day = D(2026, 11, 17)
+        checks = {f"https://news.example/{i}": {"verdict": verdict, "page_date": date}
+                  for i, (verdict, date) in enumerate([("ok", "2026-11-17"), ("ok", None),
+                                                      ("unverifiable", None), ("ok", "2026-11-16")])}
+        entries = [{"url": u, "date": day.isoformat(), "role": "impact"} for u in checks]
+        with mock.patch.object(wt, "check_urls", return_value=checks):
+            items = entries + [{**entries[0], "date": "hier"}]
+            kept, _, stats = wt.validate_items({"codex": {"items": items}}, day, day)
+            topics, _, impact = wt.validate_impact({"codex": {"topics": [{"evidence": entries}]}}, day, day)
+        states = ["in_period", "undated", "unread", "margin"]
+        self.assertEqual([e["date_check"] for e in kept], states)
+        self.assertEqual([e["date_check"] for e in topics[0]["evidence"]], states)
+        for data in (stats, impact):
+            self.assertEqual(data["date_checks"], dict.fromkeys(states, 1))
+        method = wt.method_section(wt.Edition("weekly", D(2026, 11, 23)), {"Recherche": stats}, "codex", [])
+        for text in ("lue(s) et datée(s) dans la période", "lue(s) sans date", "non lue(s)", "date annoncée illisible"):
+            self.assertIn(text, method)
 
 
 if __name__ == "__main__":

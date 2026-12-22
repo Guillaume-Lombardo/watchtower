@@ -1,5 +1,7 @@
 """Publication avec un vrai dépôt git (origine nue locale) : reprise après un push raté, garde-fous."""
 import datetime as dt
+import io
+import json
 import shutil
 import subprocess
 import sys
@@ -56,6 +58,10 @@ class PublishTests(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
 
+        self.ed = wt.Edition("weekly", dt.date(2026, 11, 23))
+        self.rel = self.ed.path.relative_to(self.root).as_posix()
+        self.due = ["due", "--today", "2026-11-23"]
+
     def on_origin(self, rel):
         return subprocess.run(["git", "cat-file", "-e", f"main:{rel}"], cwd=self.origin,
                               stderr=subprocess.DEVNULL).returncode == 0
@@ -66,12 +72,14 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(wt.main(["due", "--today", "2026-11-23"]), 1)
         self.assertFalse(self.on_origin(rel))
         calls = self.research_calls
+        original = wt.inventory(self.ed)
         self.assertGreater(calls, 0)
 
         sh(self.root, "git", "remote", "set-url", "--push", "origin", str(self.origin))
         self.assertEqual(wt.main(["due", "--today", "2026-11-24"]), 0)
         self.assertTrue(self.on_origin(rel))
         self.assertEqual(self.research_calls, calls)
+        self.assertEqual(wt.inventory(self.ed), original)
         self.assertEqual(sh(self.origin, "git", "log", "-1", "--format=%s", "main"),
                          "docs(weekly): ai-weekly 2026-11-23")
         self.assertEqual(wt.main(["due", "--today", "2026-11-25"]), 0)  # RIEN À FAIRE
@@ -84,11 +92,171 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(wt.main(["due", "--today", "2026-11-30"]), 1)
         self.assertFalse(self.on_origin("weekly/2026-11-30_ai-weekly.md"))
 
-    def test_dirty_index_after_a_failed_commit_is_resumed(self):
-        self.assertEqual(wt.main(["due", "--today", "2026-11-23", "--no-push"]), 0)
-        sh(self.root, "git", "add", "weekly", "raw")  # commit jamais fait
-        self.assertEqual(wt.main(["due", "--today", "2026-11-24"]), 0)
-        self.assertTrue(self.on_origin("weekly/2026-11-23_ai-weekly.md"))
+    def test_commit_and_pull_failures_resume_exact_bytes(self):
+        real_git = wt.git
+        for fail in ("commit", "pull"):
+            def fail_git(*args, **kwargs):
+                if args[0] == fail and self.ed.path.exists():
+                    raise wt.PipelineError("panne")
+                return real_git(*args, **kwargs)
+
+            with mock.patch.object(wt, "git", fail_git):
+                self.assertEqual(wt.main(self.due), 1)
+            if fail == "commit":
+                self.assertTrue(wt.git("diff", "--cached", "--name-only"))
+                calls = self.research_calls
+                files = wt.inventory(self.ed)
+            self.assertEqual((self.research_calls, wt.inventory(self.ed)), (calls, files))
+        self.assertEqual(wt.main(self.due), 0)
+        self.assertEqual((self.research_calls, wt.inventory(self.ed)), (calls, files))
+        self.assertTrue(self.on_origin(self.rel))
+
+    def test_drafts_do_not_publish_or_overwrite(self):
+        weekly = ["weekly", "--date", "2026-11-23"]
+        for cmd in (self.due, weekly, weekly + ["--force"]):
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(wt.main(cmd + ["--no-push"]), 0)
+            self.assertNotIn("PUBLIÉ", out.getvalue())
+            path = self.root / out.getvalue().split("BROUILLON : ")[1].strip()
+            self.assertTrue(path.is_relative_to(wt.RUNS))
+            self.assertTrue(path.is_file())
+            path.write_text("brouillon")
+            self.assertFalse(any((self.root / d).exists() for d in ("weekly", "monthly", "yearly", "raw")))
+        calls = self.research_calls
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(wt.main(self.due), 0)
+        self.assertIn(f"PUBLIÉ : {self.rel}", out.getvalue())
+        self.assertGreater(self.research_calls, calls)
+        files = wt.inventory(self.ed)
+        self.assertNotEqual(self.ed.path.read_text(), "brouillon")
+        self.assertEqual(wt.main(weekly + ["--force", "--no-push"]), 0)
+        self.assertEqual(wt.inventory(self.ed), files)
+        for cmd in (self.due, weekly, weekly + ["--no-push"]):
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(wt.main(cmd), 0)
+            self.assertIn("RIEN À FAIRE", out.getvalue())
+            self.assertNotIn("PUBLIÉ", out.getvalue())
+            self.assertNotIn("BROUILLON", out.getvalue())
+
+        # L'édition apparaît entre la sélection des éditions dues et leur production.
+        with mock.patch.object(wt, "due_editions", return_value=[self.ed]), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(wt.main(self.due + ["--no-push"]), 0)
+        self.assertIn("RIEN À FAIRE", out.getvalue())
+        self.assertNotIn("BROUILLON", out.getvalue())
+
+    def test_untracked_residues_and_symlink_are_saved(self):
+        self.ed.path.parent.mkdir()
+        target = self.root / "private"
+        target.write_text("privé")
+        self.ed.path.symlink_to(target)
+        self.ed.raw_dir.mkdir(parents=True)
+        (self.ed.raw_dir / "stray.json").write_text("reste")
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(wt.main(self.due), 0)
+        self.assertIn("mis de côté", out.getvalue())
+        self.assertEqual(target.read_text(), "privé")
+        self.assertTrue(next(wt.RUNS.glob("quarantine-*/*.md")).is_symlink())
+        self.assertEqual(next(wt.RUNS.glob("quarantine-*/*/stray.json")).read_text(), "reste")
+        self.assertFalse(self.on_origin("raw/weekly/2026-11-23/stray.json"))
+        self.assertTrue(self.on_origin(self.rel))
+
+    def test_invalid_attestation_never_reused(self):
+        manifest, receipt = wt.manifest_paths(self.ed)
+        for issue in ("modified", "missing", "extra", "corrupt", "edition", "outside", "forged", "symlink"):
+            with self.subTest(issue=issue):
+                with mock.patch.object(wt, "publish", side_effect=wt.PipelineError("panne avant git add")):
+                    calls = self.research_calls
+                    self.assertEqual(wt.main(self.due), 1)
+                    self.assertGreater(self.research_calls, calls)
+                self.assertTrue(wt.attested(self.ed))
+                data = json.loads(manifest.read_text())
+                if issue == "modified":
+                    self.ed.path.write_text("modifié")
+                elif issue == "missing":
+                    self.ed.path.unlink()
+                elif issue == "extra":
+                    (self.ed.raw_dir / "extra").write_text("reste")
+                elif issue == "corrupt":
+                    manifest.write_text("{")
+                elif issue == "symlink":
+                    other = wt.RUNS / "copy"
+                    self.ed.path.rename(other)
+                    self.ed.path.symlink_to(other)
+                else:
+                    if issue == "edition":
+                        data["edition"] = "autre"
+                    elif issue == "outside":
+                        data["files"]["../autre"] = "0" * 64
+                    else:
+                        self.ed.path.write_text("forgé")
+                        data["files"] = wt.inventory(self.ed)
+                    manifest.write_text(json.dumps(data))
+                    if issue != "forged":
+                        receipt.write_text(wt.hashlib.sha256(manifest.read_bytes()).hexdigest())
+                self.assertIsNone(wt.attested(self.ed))
+        self.assertEqual(wt.main(self.due), 0)
+        self.assertTrue(self.on_origin(self.rel))
+
+    def test_interrupted_generation_has_no_manifest(self):
+        def interrupted(ed, *args):
+            ed.write(ed.path, "incomplet")
+            ed.save_raw("research.validated.json", {})
+            raise wt.PipelineError("panne")
+        with mock.patch.dict(wt.BUILDERS, {"weekly": interrupted}):
+            self.assertEqual(wt.main(self.due), 1)
+        self.assertFalse(self.ed.path.exists())
+        self.assertFalse(wt.manifest_paths(self.ed)[0].exists())
+        self.assertEqual(wt.main(self.due), 0)
+        self.assertNotEqual(self.ed.path.read_text(), "incomplet")
+
+    def test_unattested_commit_under_raw_refused(self):
+        (self.root / "raw").mkdir()
+        (self.root / "raw/foreign").write_text("privé")
+        wt.git("add", "raw")
+        wt.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
+        self.assertEqual(wt.main(self.due), 1)
+        self.assertFalse(self.on_origin("raw/foreign"))
+        self.assertFalse(self.on_origin(self.rel))
+
+    def test_tracked_residue_not_moved(self):
+        self.ed.raw_dir.mkdir(parents=True)
+        tracked = self.ed.raw_dir / "existing"
+        tracked.write_text("local")
+        wt.git("add", "raw")
+        self.assertEqual(wt.main(self.due), 1)
+        self.assertEqual(tracked.read_text(), "local")
+        self.assertFalse(self.on_origin(self.rel))
+
+    def test_monthly_draft_uses_published_archives_only(self):
+        self.assertEqual(wt.main(["due", "--today", "2027-03-01", "--no-push"]), 0)
+        path = next(wt.RUNS.glob("monthly-*/raw/monthly/*/inputs.json"))
+        self.assertEqual(json.loads(path.read_text())["weeklies"], [])
+        self.assertEqual(wt.main(["due", "--today", "2027-03-01"]), 0)
+        path = self.root / "raw/monthly/2027-03-01/inputs.json"
+        self.assertEqual(json.loads(path.read_text())["weeklies"], ["2027-03-01_ai-weekly.md"])
+
+    def test_commit_bytes_are_checked_even_with_restored_worktree(self):
+        with mock.patch.object(wt, "publish", side_effect=wt.PipelineError("panne")):
+            self.assertEqual(wt.main(self.due), 1)
+        original = self.ed.path.read_bytes()
+        self.ed.path.write_text("octets étrangers")
+        wt.git("add", "weekly", "raw")
+        wt.git("commit", "-m", "docs(weekly): ai-weekly 2026-11-23")
+        self.ed.path.write_bytes(original)
+        self.assertTrue(wt.attested(self.ed))
+        with self.assertRaisesRegex(wt.PipelineError, "ajout non attesté"):
+            wt.check_outgoing(wt.git("rev-parse", "HEAD"))
+        self.assertEqual(wt.main(self.due), 1)
+        self.assertFalse(self.on_origin(self.rel))
+
+    def test_symlink_parent_is_refused(self):
+        other = self.root / "other"
+        other.mkdir()
+        (self.root / "raw").symlink_to(other)
+        self.assertEqual(wt.main(self.due), 1)
+        self.assertFalse(list(other.iterdir()))
+        self.assertFalse(self.on_origin(self.rel))
 
     def test_local_commit_outside_editions_blocks_the_push(self):
         (self.root / "README.md").write_text("local\n")

@@ -1,6 +1,7 @@
 """Passages complets avec de faux modèles : aucun appel réseau ni CLI."""
 import datetime as dt
 import json
+import io
 import shutil
 import sys
 import tempfile
@@ -71,6 +72,8 @@ class PipelineTests(unittest.TestCase):
                 for u in urls}),
             mock.patch.object(wt, "provider_levels", lambda: {}),
             mock.patch.object(wt, "git", lambda *a, **k: ""),
+            mock.patch.object(wt, "archives", lambda pattern: (
+                (p, p.read_text()) for p in sorted(self.root.glob(pattern)))),
         ]
         for p in patches:
             p.start()
@@ -80,8 +83,16 @@ class PipelineTests(unittest.TestCase):
     def produce(self, kind, day):
         return wt.produce(wt.Edition(kind, day), ["codex", "claude"], push=False, force=False)
 
+    def archive(self, path):
+        # Simuler une publication sans les champs de la nouvelle version.
+        for folder in (path.parent.name, "raw"):
+            shutil.copytree(path.parents[1] / folder, self.root / folder, dirs_exist_ok=True)
+        for data in self.root.glob("raw/*/*/*trends.validated.json"):
+            data.write_text(json.dumps({"kept": json.loads(data.read_text())["kept"]}))
+
     def test_weekly_then_monthly_then_yearly(self):
         weekly = self.produce("weekly", D(2026, 11, 23))
+        self.archive(weekly)
         text = weekly.read_text()
         self.assertIn("period_start: 2026-11-16", text)
         self.assertIn("## Méthode", text)
@@ -95,6 +106,7 @@ class PipelineTests(unittest.TestCase):
                       " comme pistes aux recherches ; 1 rattachée(s) à un sujet sourcé, 2 non rattachée(s).", text)
 
         monthly = self.produce("monthly", D(2026, 12, 1))
+        self.archive(monthly)
         inputs = json.loads((self.root / "raw/monthly/2026-12-01/inputs.json").read_text())
         self.assertEqual(inputs["weeklies"], ["2026-11-23_ai-weekly.md"])
         self.assertEqual(inputs["gaps"], [["2026-11-01", "2026-11-15"], ["2026-11-23", "2026-11-30"]])
@@ -103,6 +115,7 @@ class PipelineTests(unittest.TestCase):
         # Hebdo d'octobre sans mensuel d'octobre : il reste dans les archives de l'année.
         legacy = self.produce("weekly", D(2026, 10, 12))
         legacy.write_text(legacy.read_text().replace("<!--\n", "---\n", 1).replace("\n-->\n", "\n---\n", 1))
+        self.archive(legacy)
         yearly = self.produce("yearly", D(2026, 12, 20))
         text = yearly.read_text()
         self.assertIn("rétrospective 2026", text)
@@ -114,7 +127,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertTrue(text.startswith("<!--\n"))
                 self.assertEqual(text.count("[^generation-ia]"), 2)
                 self.assertRegex(text, r"\*\[\^generation-ia\]\n\n\[\^generation-ia\]: \*\*Texte généré")
-                _, body = wt.read_front_matter(edition)
+                _, body = wt.read_front_matter(edition.read_text())
                 self.assertNotIn(f"{wt.REPO_URL}/issues", wt.strip_method_section(body))
 
     def test_synthesis_with_unknown_link_is_refused(self):
@@ -140,3 +153,70 @@ class PipelineTests(unittest.TestCase):
     def test_force_needs_no_push(self):
         with self.assertRaises(SystemExit):
             wt.main(["weekly", "--date", "2026-11-23", "--force"])
+
+    def test_empty_metadata_0_of_64_warns_in_log_and_method(self):
+        day = D(2026, 12, 14)
+        trends = [{"url": trend_url(day, i)} for i in range(64)]
+        runner = fake_runner("codex")
+
+        def run(prompt, workdir, label, schema, search):
+            if label.endswith(".trends"):
+                return json.dumps({"trends": trends})
+            return runner(prompt, workdir, label, schema, search)
+
+        def checks(urls):
+            return {u: {"status": 200, "verdict": "ok", "page_date": None,
+                        "x_trend": {"title": "", "description": ""}} for u in urls}
+
+        with mock.patch.dict(wt.RUNNERS, dict.fromkeys(wt.PROVIDERS, run)), \
+                mock.patch.object(wt, "check_urls", checks), mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            path = self.produce("weekly", D(2026, 12, 21))
+        data = json.loads((path.parents[1] / "raw/weekly/2026-12-21/research.trends.validated.json").read_text())
+        stats = data["stats"]
+        self.assertEqual((stats["kept"], stats["x_trends_no_metadata"], stats["x_trends_off_topic"]), (0, 64, 0))
+        self.assertIn("0/64", stats["alert"])
+        self.assertIn(stats["alert"], out.getvalue())
+        self.assertIn(stats["alert"], path.read_text().split("## Méthode")[1])
+        self.assertEqual(data["rejected"][0]["status"], 200)
+
+    def test_failed_or_empty_scan_does_not_block_research(self):
+        for mode, warning in (("failed", "échec du relevé"), ("empty", "aucune proposition"),
+                              ("partial", "claude sans réponse"), ("threshold", "1/2 pages")):
+            def run(prompt, workdir, label, schema, search):
+                if label.endswith(".trends"):
+                    if mode == "failed":
+                        raise wt.PipelineError("panne")
+                    if mode == "empty":
+                        return '{"trends":[]}'
+                return fake_runner("codex")(prompt, workdir, label, schema, search)
+
+            def claude(*args):
+                if mode == "partial":
+                    raise wt.PipelineError("panne")
+                return run(*args)
+
+            original = wt.check_urls
+
+            def checks(urls):
+                values = original(urls)
+                if mode == "threshold" and len(urls) == 2:
+                    values[sorted(urls)[0]]["verdict"] = "unverifiable"
+                return values
+
+            with self.subTest(mode=mode), mock.patch.dict(wt.RUNNERS, {"codex": run, "claude": claude}), \
+                    mock.patch.object(wt, "check_urls", checks), mock.patch("sys.stdout", new_callable=io.StringIO) as log:
+                text = self.produce("weekly", D(2026, 11, 23)).read_text()
+                self.assertIn(warning, log.getvalue())
+                self.assertIn(warning, text.split("## Méthode")[1])
+                if mode == "partial":
+                    self.assertIn("Recherche effectuée par codex.", text)
+                    self.assertNotIn("claude", text.split("## L'essentiel")[0])
+
+    def test_month_fully_covered_has_no_research(self):
+        for day in (8, 15, 22):
+            self.archive(self.produce("weekly", D(2027, 2, day)))
+        self.archive(self.produce("weekly", D(2027, 3, 1)))
+        with mock.patch.object(wt, "research_all", side_effect=AssertionError):
+            text = self.produce("monthly", D(2027, 3, 1)).read_text()
+        self.assertEqual(text.count("sans recherche complémentaire"), 2)
+        self.assertIn("Texte généré automatiquement par IA", text)
