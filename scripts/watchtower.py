@@ -1418,18 +1418,19 @@ def ensure_runs() -> None:
     RUNS.mkdir(exist_ok=True, mode=0o700)
 
 
-def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path:
+def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path | None:
+    """Renvoie le chemin produit ou repris, ou None si l'édition existait déjà."""
     ensure_runs()
     if push:
         if on_remote(ed):
-            return ed.path
+            return None
         if attested(ed):
             log(f"reprise de {ed}")
             publish(ed)
             return ed.path
         quarantine(ed)
     elif ed.path.exists() and not force:
-        return ed.path
+        return None
 
     providers, missing = pick_providers(requested)
     workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=RUNS))
@@ -1495,12 +1496,15 @@ def main(argv: list[str] | None = None) -> int:
             for ed in editions:  # un échec n'empêche pas les éditions suivantes
                 try:
                     path = produce(ed, list(PROVIDERS), push=push, force=False)
-                    done.append(str(path.relative_to(ROOT)))
+                    if path is not None:
+                        done.append(str(path.relative_to(ROOT)))
                 except (OSError, PipelineError) as exc:
                     failures.append(f"{ed.name} {ed.published} : {exc}")
                     log(f"échec {ed} : {exc}")
             if done:
                 print(("PUBLIÉ : " if push else "BROUILLON : ") + " ; ".join(done))
+            elif not failures:
+                print(f"RIEN À FAIRE ({today.isoformat()})")
             if failures:
                 print("ÉCHEC : " + " ; ".join(failures), file=sys.stderr)
                 return 1
@@ -1509,10 +1513,10 @@ def main(argv: list[str] | None = None) -> int:
         ed = Edition(args.command, args.date) if args.date else default_edition(args.command, today_paris())
         if not args.no_push:
             pull_rebase()
-        elif ed.path.exists() and not args.force:
+        path = produce(ed, providers, push=not args.no_push, force=args.force)
+        if path is None:
             print(f"RIEN À FAIRE ({ed.path.relative_to(ROOT)})")
             return 0
-        path = produce(ed, providers, push=not args.no_push, force=args.force)
         print(("BROUILLON : " if args.no_push else "PUBLIÉ : ") + str(path.relative_to(ROOT)))
         return 0
     except (OSError, PipelineError) as exc:

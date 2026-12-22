@@ -84,6 +84,8 @@ générés, avec une empreinte du manifeste dans les métadonnées locales du ch
 ces deux emplacements pour reprendre après une panne Git sans relancer les recherches.
 Les résidus non suivis sont mis de côté dans `runs/quarantine-*/`. Une divergence sur des fichiers
 suivis ou un commit sortant sans attestation valide exige une intervention manuelle.
+Si deux passages publient la même édition depuis des copies différentes et que la synchronisation
+échoue, comparez le commit local à la version publiée avant de retirer le doublon local.
 
 Prérequis : Python 3.11 ou plus récent (bibliothèque standard seulement), les CLI `codex` et
 `claude` authentifiées, `git` avec droit de push.

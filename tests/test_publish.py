@@ -131,9 +131,19 @@ class PublishTests(unittest.TestCase):
         self.assertNotEqual(self.ed.path.read_text(), "brouillon")
         self.assertEqual(wt.main(weekly + ["--force", "--no-push"]), 0)
         self.assertEqual(wt.inventory(self.ed), files)
-        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
-            self.assertEqual(wt.main(self.due), 0)
+        for cmd in (self.due, weekly, weekly + ["--no-push"]):
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(wt.main(cmd), 0)
+            self.assertIn("RIEN À FAIRE", out.getvalue())
+            self.assertNotIn("PUBLIÉ", out.getvalue())
+            self.assertNotIn("BROUILLON", out.getvalue())
+
+        # L'édition apparaît entre la sélection des éditions dues et leur production.
+        with mock.patch.object(wt, "due_editions", return_value=[self.ed]), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(wt.main(self.due + ["--no-push"]), 0)
         self.assertIn("RIEN À FAIRE", out.getvalue())
+        self.assertNotIn("BROUILLON", out.getvalue())
 
     def test_untracked_residues_and_symlink_are_saved(self):
         self.ed.path.parent.mkdir()
