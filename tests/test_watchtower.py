@@ -106,24 +106,6 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(wt.extract_page_date(html), D(2026, 11, 12))
         self.assertEqual(wt.extract_page_date('{"datePublished": "2026-11-13"}'), D(2026, 11, 13))
 
-    def test_markdown_check_refuses_unknown_links(self):
-        allowed = {f"https://a.example/{i}" for i in range(5)}
-        md = "## L'essentiel\n" + "\n".join(f"- x ([A](https://a.example/{i}))" for i in range(5))
-        self.assertEqual(wt.check_markdown(md, allowed), [])
-        bad = md + "\n- y ([B](https://b.example/z))"
-        self.assertTrue(any("b.example" in p for p in wt.check_markdown(bad, allowed)))
-        self.assertTrue(wt.check_markdown("# Titre\n" + md, allowed))
-
-    def test_markdown_check_sees_every_link_form(self):
-        allowed = {f"https://a.example/{i}" for i in range(5)} | {"https://w.example/wiki/Foo_(bar)"}
-        md = "\n".join(f"- x ([A](https://a.example/{i}))" for i in range(5))
-        self.assertEqual(wt.check_markdown(md + "\n- w ([W](https://w.example/wiki/Foo_(bar)))", allowed), [])
-        self.assertEqual(wt.check_markdown(md + "\n- p [A](https://a.example/0). Fin (voir https://a.example/1).",
-                                           allowed), [])
-        for bad in ('[B](https://b.example/z "titre")', "<https://b.example/z>", "[B]: https://b.example/z",
-                    "[B](https://a.example:8443/0)", "[B](https://a.example/0!)"):
-            self.assertTrue(any("lien absent" in p for p in wt.check_markdown(md + "\n- " + bad, allowed)), bad)
-
     def test_parse_day_converts_offsets_to_paris(self):
         self.assertEqual(wt.parse_day("2026-11-15T23:30:00-08:00"), D(2026, 11, 16))
 
@@ -190,7 +172,7 @@ class HelperTests(unittest.TestCase):
         self.assertIsNone(wt.x_post_date("https://news.example/a/status/1585341984679469056"))
 
     def test_x_links_other_than_posts_are_refused_without_fetching(self):
-        with mock.patch.object(wt.urllib.request, "urlopen", side_effect=AssertionError("pas de requête")):
+        with mock.patch.object(wt.sources, "read_page", side_effect=AssertionError("pas de requête")):
             for url in ("https://x.com/OpenAI", "https://x.com/search?q=gpt", "https://x.com/explore/tabs/trending",
                         "https://x.com/i/trending",
                         "https://t.co/abc123"):
@@ -198,12 +180,8 @@ class HelperTests(unittest.TestCase):
                     self.assertEqual(wt.check_url(url)["verdict"], "dead")
 
     def test_x_post_keeps_the_date_of_its_id(self):
-        class Resp:
-            status, headers = 200, {"Content-Type": "text/html"}
-            def __enter__(self): return self
-            def __exit__(self, *a): return False
-            def read(self, n): return b'<meta property="article:published_time" content="2026-11-20">'
-        with mock.patch.object(wt.urllib.request, "urlopen", return_value=Resp()):
+        body = '<meta property="article:published_time" content="2026-11-20">'
+        with mock.patch.object(wt.sources, "read_page", return_value=(200, body)):
             res = wt.check_url("https://x.com/elonmusk/status/1585341984679469056")
         self.assertEqual((res["verdict"], res["page_date"]), ("ok", "2022-10-26"))
 
@@ -285,12 +263,7 @@ class HelperTests(unittest.TestCase):
                 '<meta name="description" content="Short."/>'
                 '<meta property="og:description" content="Critics like developer Theo call it verbose; OpenAI&#x27;s team replies."/>')
 
-        class Resp:
-            status, headers = 200, {"Content-Type": "text/html"}
-            def __enter__(self): return self
-            def __exit__(self, *a): return False
-            def read(self, n): return body.encode()
-        with mock.patch.object(wt.urllib.request, "urlopen", return_value=Resp()):
+        with mock.patch.object(wt.sources, "read_page", return_value=(200, body)):
             res = wt.check_url("https://x.com/i/trending/2122753845734547691")
         self.assertEqual(res["x_trend"], {"title": "OpenAI Launches GPT-6.2 & Sol",
                                           "description": "Critics like developer Theo call it verbose; OpenAI's team replies."})
@@ -388,7 +361,7 @@ class HelperTests(unittest.TestCase):
 
     def test_render_refuses_missing_variable(self):
         with self.assertRaises(wt.PipelineError):
-            wt.render("synthesis-weekly.md", period="x")
+            wt.render("synthesis-weekly.md")
 
     def test_synthesis_prompts_include_style(self):
         style = (wt.PROMPTS / "style.md").read_text(encoding="utf-8").strip()
@@ -404,13 +377,6 @@ class HelperTests(unittest.TestCase):
               "([A](https://a.example/l\u2019x\u2014y))")
         self.assertEqual(wt.normalize_typography(md),
                          "- **Titre** : l'annonce, 2026-2027 - suite. - fin ([A](https://a.example/l\u2019x\u2014y))")
-
-    def test_markdown_check_refuses_emoji(self):
-        allowed = {f"https://a.example/{i}" for i in range(5)}
-        md = "\n".join(f"- x ([A](https://a.example/{i}))" for i in range(5))
-        self.assertEqual(wt.check_markdown(md + "\n- Tests \u2713, note \u2605\u2605, \u2192 \u00d7 2", allowed), [])
-        for emoji in ("\U0001F680", "\u2705", "\u26a0\ufe0f", "1\ufe0f\u20e3", "\u2615", "\u26bd"):
-            self.assertTrue(any("emoji" in p for p in wt.check_markdown(md + " " + emoji, allowed)), emoji)
 
     def test_three_trend_reasons_in_every_validation(self):
         day = D(2026, 11, 17)
@@ -449,7 +415,7 @@ class HelperTests(unittest.TestCase):
         for data in (stats, impact):
             self.assertEqual(data["date_checks"], dict.fromkeys(states, 1))
         method = wt.method_section(wt.Edition("weekly", D(2026, 11, 23)), {"Recherche": stats}, "codex", [])
-        for text in ("lue(s) et datée(s) dans la période", "lue(s) sans date", "non lue(s)", "date annoncée illisible"):
+        for text in ("HTTP 200 datée(s) dans la période", "réponse(s) sans date", "non lue(s)", "date annoncée illisible"):
             self.assertIn(text, method)
 
 

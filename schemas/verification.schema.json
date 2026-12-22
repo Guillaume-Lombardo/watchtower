@@ -1,0 +1,22 @@
+{
+  "type": "object", "additionalProperties": false, "required": ["decisions"],
+  "properties": {
+    "decisions": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "verdict", "sensitive", "proofs"],
+      "properties": {
+        "id": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["appuyé", "contredit", "insuffisant", "rumeur", "hors_période"]},
+        "sensitive": {"type": "boolean"},
+        "proofs": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["ref", "quote", "role"],
+          "properties": {
+            "ref": {"type": "string"},
+            "quote": {"type": "string"},
+            "role": {"type": "string", "enum": ["primaire", "indépendante", "reprise"]}
+          }
+        }}
+      }
+    }}
+  }
+}
