@@ -29,31 +29,61 @@ Les fichiers sont nommés `AAAA-MM-JJ_<newsletter>.md`, d'après leur date de pa
    Deux noms dans `found_by` indiquent qu'ils ont proposé la même URL principale après
    normalisation. Cela ne garantit ni deux sources indépendantes ni l'exactitude du résumé.
    Les recherches regardent aussi X (Twitter) pour repérer les sujets qui font parler : chaque
-   sujet porte une estimation de sa discussion sur X (`x_buzz`), et l'hebdo a une section « Ce qui
-   fait parler sur X ». C'est un avis des assistants sur ce qu'ils ont vu, pas une mesure : le
-   pipeline n'a pas accès à l'API de X. Les tendances qu'aucun sujet sourcé ne cite sont
-   publiées dans `raw/` et comptées dans la section « Méthode ».
-2. **Contrôle des liens.** Le script écarte les liens invalides ou classés morts et les pages
-   datées hors de la fenêtre admise (trois jours avant et un jour après, jusqu'à soixante jours
-   avant pour l'impact). Il distingue les pages lues et datées de la période, celles dans la
-   marge, les pages lues sans date et celles qu'il n'a pas pu lire (blocage, panne). Ces deux
-   derniers cas restent admissibles. Sur X, seuls les posts et les tendances sont acceptés,
-   avec la date de leur identifiant. Une tendance doit avoir passé le filtre IA lors de sa
-   lecture ou de son archivage, et ne suffit jamais à établir un fait ou un impact.
-3. **Synthèse.** Un assistant rédige l'édition à partir des seuls sujets retenus. Le script refuse
-   toute édition qui cite un lien absent des sujets vérifiés.
-4. **Traçabilité.** Les réponses brutes reçues, les sujets retenus et les sujets
-   écartés (avec la raison) sont publiés dans [`raw/`](raw/). Chaque édition se termine par une
-   section « Méthode » qui donne ces chiffres et la version des prompts utilisée.
+   sujet porte une estimation de sa discussion sur X (`x_buzz`). Ce signal reste dans les pistes,
+   les données brutes et les comptes de la Méthode. Il ne justifie aucune affirmation publiée.
+2. **Présélection.** Le script écarte les liens morts et filtre les dates disponibles avec une marge
+   de trois jours avant et un jour après, jusqu'à soixante jours avant pour l'impact. Une page
+   indisponible ou sans date peut rester dans le registre. Les totaux de cette étape concernent les
+   pistes de recherche, y compris les pages vides qui ont répondu avec un statut HTTP 200.
+3. **Rédaction.** Le script numérote les sources par occurrence du registre et par sujet d'impact.
+   Il garde pour la rédaction les pages HTML lisibles dont la date et celle de l'entrée appartiennent
+   strictement à la période. Il exclut les liens X et les rumeurs. Chaque phrase proposée en JSON
+   choisit une rubrique prédéfinie, une qualification et une à trois références du même groupe.
+   Le script produit le Markdown et les liens, accompagnés de la date de chaque page.
+4. **Vérification contradictoire.** Une nouvelle session sans outils reçoit les phrases, les URL,
+   les dates et les extraits des pages admissibles des groupes concernés, y compris les pages
+   non citées. Elle recherche les contradictions et contrôle l'attribution, le sens et les unités.
+   Chaque référence doit étayer toute la phrase. Le script exige un passage exact de chaque extrait
+   et y recherche les nombres écrits en chiffres, pourcentages compris. Une annonce reste attribuée.
+   Les affirmations sensibles et les impacts nécessitent une source primaire et une corroboration
+   jugée indépendante, sur des hôtes différents. Une perception n'établit jamais un impact.
+5. **Décision et traçabilité.** Les affirmations non étayées ou contredites sont écartées. Il faut
+   au moins cinq groupes et cinq URL distinctes après normalisation, avec au moins un impact pour
+   la rétrospective. Une réponse invalide, un contrôle incomplet, une panne ou un résultat insuffisant
+   bloque la publication. Le passage suivant peut réessayer pendant la fenêtre de rattrapage.
+   Les recherches et leurs rejets restent dans [`raw/`](raw/). Le manifeste de publication inclut
+   `claims.json` (version 1), avec les identifiants, rôles, dates, états et décisions. Les empreintes
+   SHA-256 permettent de retrouver les URL dans les données de recherche et de comparer les textes
+   et extraits, sans publier les extraits, les passages de contrôle ou le texte rejeté. Les identifiants
+   E renvoient à une occurrence de `events.json` ou du registre reconstruit, I au rang du sujet
+   dans `impact.validated.json` (à partir de 1). La Méthode distingue présélection et décisions finales.
 
-L'édition mensuelle part des éditions hebdomadaires du mois, complétées par une recherche sur les
-jours qu'aucune ne couvre. La rétrospective part des archives de l'année et d'une recherche
-d'impact dédiée, qui confronte pour chaque sujet la perception de l'époque (source d'alors et
-tendances X archivées dans `raw/`) et l'impact constaté (source récente).
+Le mensuel complète les jours sans hebdo par une recherche. La rétrospective utilise les archives
+pour guider sa recherche d'impact. Les deux bilans relisent les pages des événements historiques
+éligibles, y compris pour les archives antérieures au registre. Le texte des anciennes éditions et
+leurs liens isolés ne peuvent pas servir de preuve. Une page disparue ou modifiée peut donc empêcher
+une reprise. L'historique publié n'est jamais réécrit.
 
-Les limites sont celles de l'outil : une IA peut mal résumer une source, rater un sujet ou en
-surestimer un autre. Le contrôle automatique ne garantit ni l'accessibilité de chaque lien, ni sa date,
-ni l'exactitude du texte.
+### Coûts et limites
+
+- Le lecteur réutilise les pages de la recherche courante. Il traite au plus 360 URL par lot en cinq
+  minutes, par connexion directe à une IPv4 publique vérifiée, sans redirection. Il lit les premiers
+  600 000 octets HTML. Les PDF, contenus dynamiques, liens complexes et sites bloquant les robots
+  peuvent être perdus. Les dates proviennent des métadonnées et peuvent être erronées.
+- La sélection conserve jusqu'à 160 références, d'abord la recherche d'impact
+  (120 au plus en présence d'archives) puis les événements
+  classés par importance. La rédaction reçoit jusqu'à 1 200 caractères par page et propose au plus
+  32 phrases. Le contrôle coûte en général un à quatre appels supplémentaires (huit au maximum),
+  de huit phrases au plus,
+  sur 60 extraits maximum par appel, chacun limité à 3 000 caractères. Le budget du passage
+  planifié reste de 100 minutes. Le dossier privé de travail contient le prompt de rédaction.
+- La rédaction et le contrôle utilisent le même fournisseur dans des sessions distinctes sans outils.
+  La CLI `claude` avec `--restricted`, `--safe-mode`, `--strict-mcp-config` et `--tools ""` est
+  requise pour générer une édition. Une sélection `--providers codex` seule ne permet pas de publier.
+  Des erreurs corrélées, une injection dans un extrait, une confusion entre reprise et confirmation
+  indépendante ou une contradiction hors des extraits restent possibles. Le contrôle numérique
+  interprète les virgules devant trois chiffres comme des séparateurs de milliers hors zéro initial,
+  peut rejeter des conversions et ne vérifie pas à lui seul les unités. Vérifiez les sources.
 
 ## Mémoire des événements
 
@@ -86,7 +116,7 @@ Les reprises après panne et les brouillons suivent les mêmes règles que les a
   La dernière mise à jour remplace les attentes précédentes.
 - Le mensuel et la rétrospective ajoutent une chronologie datée (`timeline`) aux archives
   et aux recherches complémentaires. Les bilans ne créent pas de nouvelles occurrences des
-  sujets déjà couverts. La recherche d’impact et la rédaction annuelle reçoivent au plus
+  sujets déjà couverts. La recherche d’impact reçoit au plus
   240 lignes de cette chronologie, en priorité les nouveautés et suites importantes.
 
 Le rapprochement reste heuristique. Des paraphrases sans lien commun peuvent rester séparées,
@@ -99,8 +129,9 @@ Une échéance est une piste à vérifier, jamais une preuve de réalisation.
 | Chemin | Rôle |
 |---|---|
 | [`prompts/`](prompts/) | prompts de recherche et de synthèse, versionnés |
-| [`schemas/`](schemas/) | format JSON imposé aux recherches |
+| [`schemas/`](schemas/) | formats JSON des recherches, affirmations et décisions |
 | [`scripts/watchtower.py`](scripts/watchtower.py) | le pipeline : recherche, vérification, synthèse, publication |
+| [`scripts/claims.py`](scripts/claims.py) et [`scripts/sources.py`](scripts/sources.py) | preuves, lecture des pages et rendu |
 | [`scripts/event_memory.py`](scripts/event_memory.py) | rapprochement, historique et suivi des événements |
 | [`raw/`](raw/) | sorties brutes et vérifications de chaque passage |
 | [`tests/`](tests/) | tests du pipeline (`python3 -m unittest discover -s tests`) |

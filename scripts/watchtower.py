@@ -5,8 +5,8 @@
   0. relevé des tendances X (Twitter) liées à l'IA, vérifiées par script, qui servent de pistes ;
   1. recherche indépendante par Codex et par Claude (même prompt, sortie JSON) ;
   2. contrôle des liens et des dates disponibles par script ;
-  3. synthèse en markdown à partir des seules entrées vérifiées ;
-  4. contrôle que chaque lien du markdown vient des entrées, puis commit et push.
+  3. rédaction d’affirmations structurées et vérification contradictoire sur extraits ;
+  4. rendu des affirmations étayées et de leurs liens, puis commit et push.
 
 Usage :
   watchtower.py due [--today AAAA-MM-JJ] [--dry-run] [--no-push]
@@ -36,16 +36,14 @@ import sys
 import tempfile
 import time
 from collections import Counter
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory
+    from . import event_memory as memory, sources, claims
 else:
-    import event_memory as memory
+    import event_memory as memory, sources, claims
 
 X_HOSTS = memory.X_HOSTS
 normalize_url = memory.normalize_url
@@ -169,6 +167,7 @@ class Edition:
     def __init__(self, kind: str, published: dt.date, root: Path | None = None):
         self.root = root or ROOT
         self.files: dict[str, str] = {}
+        self.pages: dict[str, dict] = {}
         self.kind = kind
         self.published = published
         if kind == "weekly":
@@ -209,6 +208,8 @@ class Edition:
         self.files[path.relative_to(self.root).as_posix()] = hashlib.sha256(text.encode()).hexdigest()
 
     def save_raw(self, name: str, data) -> None:
+        if claims.contains_private(data):
+            raise PipelineError(f"{name} : données potentiellement privées, publication bloquée")
         self.write(self.raw_dir / name, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
     def __repr__(self) -> str:
@@ -279,12 +280,6 @@ def parse_json_text(text: str):
         if start >= 0 and end > start:
             return json.loads(text[start:end + 1])
         raise
-
-
-def strip_md_fence(text: str) -> str:
-    text = text.strip()
-    m = re.match(r"^```(?:markdown|md)?\s*\n(.*)\n```$", text, re.S)
-    return m.group(1).strip() if m else text
 
 
 # Les URL (à recopier à l'identique) sont laissées telles quelles.
@@ -373,15 +368,16 @@ def run_claude(prompt: str, workdir: Path, label: str, schema: Path | None, sear
     if search:
         cmd += ["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
     else:
-        cmd += ["--tools", ""]
+        cmd += ["--tools", "", "--strict-mcp-config", "--restricted", "--safe-mode", "--disable-slash-commands"]
     proc = subprocess.run(cmd, input=prompt, text=True, capture_output=True, cwd=workdir, env=child_env(),
                           timeout=call_timeout(step_timeout(schema, search)))
-    (workdir / f"{label}.claude.log").write_text(proc.stderr + "\n" + proc.stdout[-4000:])
+    if search:
+        (workdir / f"{label}.claude.log").write_text(proc.stderr + "\n" + proc.stdout[-4000:])
     if proc.returncode != 0:
-        raise PipelineError(f"claude ({label}) : code {proc.returncode}, voir {workdir.name}/{label}.claude.log")
+        raise PipelineError(f"claude ({label}) : code {proc.returncode}")
     envelope = json.loads(proc.stdout)
     if envelope.get("is_error"):
-        raise PipelineError(f"claude ({label}) : {envelope.get('subtype')} {str(envelope.get('result'))[:300]}")
+        raise PipelineError(f"claude ({label}) : échec de la requête")
     if schema and envelope.get("structured_output") is not None:
         return json.dumps(envelope["structured_output"], ensure_ascii=False)
     return envelope.get("result", "")
@@ -427,34 +423,62 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
     return results
 
 
-def synthesize(prompt: str, workdir: Path, label: str, providers: list[str], allowed: set[str]) -> tuple[str, str]:
-    """Rédige le markdown ; Claude d'abord, Codex en secours. Refuse tout lien hors des entrées."""
-    order = [p for p in ("claude", "codex") if p in providers] or list(PROVIDERS)
-    (workdir / f"{label}.prompt.md").write_text(prompt, encoding="utf-8")
-    current = prompt
-    errors = []
-    for provider in order:
-        for attempt in (1, 2):
-            try:
-                log(f"synthèse {label} : {provider} (essai {attempt})")
-                md = normalize_typography(
-                    strip_md_fence(RUNNERS[provider](current, workdir, f"{label}-{attempt}", None, False)))
-            except (PipelineError, subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as exc:
-                errors.append(f"{provider} : {exc}")
-                log(f"synthèse {label} : {provider} en échec : {exc}")
-                break
-            problems = check_markdown(md, allowed)
-            if not problems:
-                return md, provider
-            errors.append(f"{provider} : {problems[0]}")
-            log(f"synthèse {label} : {len(problems)} problème(s) : {problems[:3]}")
-            current = prompt + (
-                "\n\n---\nTon brouillon précédent a été refusé par le contrôle automatique :\n- "
-                + "\n- ".join(problems[:20])
-                + "\nRecommence en corrigeant ces points, avec uniquement les URL fournies dans l'entrée,"
-                " recopiées à l'identique."
-            )
-    raise PipelineError(f"synthèse {label} impossible : {'; '.join(errors)}")
+def structured(prompt: str, workdir: Path, label: str, schema: str) -> dict:
+    try:
+        # Deux sessions indépendantes, sans outils ni reprise du contexte de recherche.
+        raw = RUNNERS["claude"](prompt, workdir, label, SCHEMAS / f"{schema}.schema.json", False)
+        return json.loads(raw)
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError, subprocess.TimeoutExpired, PipelineError) as exc:
+        raise PipelineError(f"{label} indisponible, publication bloquée ({type(exc).__name__})") from exc
+
+
+def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict]) -> tuple[str, str]:
+    rows = claims.candidates(ed, events, topics)
+    missing = {r["url"] for r in rows} - ed.pages.keys()
+    if missing:
+        ed.pages.update(check_urls(missing))
+    pool = claims.catalogue(rows, ed.pages, ed.start.isoformat(), ed.end.isoformat())
+    states = Counter(p["state"] for p in pool.values())
+    stats = ", ".join(f"{key} ({n})" for key, n in sorted(states.items()))
+    log(f"références examinées : {stats}")
+    usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
+    if len({p["group"] for p in usable.values()}) < 5:
+        raise PipelineError("moins de cinq groupes avec appui lisible et daté")
+    period = fr_range(ed.start, ed.end)
+    inputs = {ref: {**page, "excerpt": page["excerpt"][:1200]} for ref, page in usable.items()}
+    prompt = render(f"synthesis-{ed.kind}.md", period=period) + render(
+        "claims.md", sections=json.dumps(claims.SECTIONS[ed.kind], ensure_ascii=False),
+        data=json.dumps(inputs, ensure_ascii=False))
+    (workdir / "synthesis.prompt.md").write_text(prompt, encoding="utf-8")
+    log("rédaction structurée")
+    audit = []
+    try:
+        data = structured(prompt, workdir, "synthesis", "claims")
+        for row in data["claims"]:
+            row["text"] = normalize_typography(row["text"]).replace("\u00a0", " ").replace("\u202f", " ")
+        draft = claims.parse_draft(data, ed.kind, pool, EMOJI)
+        batches = list(claims.batches(draft, usable))
+        if len(batches) > 8:
+            raise PipelineError("trop de lots de vérification")
+        for index, batch in enumerate(batches, 1):
+            groups = {c["group"] for c in batch}
+            # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
+            pages = {ref: {k: p[k] for k in ("group", "date", "url", "excerpt")}
+                     for ref, p in usable.items() if p["group"] in groups}
+            prompt = render("verify.md", period=period, data=json.dumps(
+                {"claims": batch, "pages": pages}, ensure_ascii=False))
+            label = f"verification-{index}"
+            log(f"{label} : {len(batch)} affirmation(s)")
+            response = structured(prompt, workdir, label, "verification")
+            audit.extend(claims.decisions(batch, response, pool))
+        ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool), "decisions": audit})
+        body, summary = claims.render_verified(ed.kind, draft, audit, pool)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        reason = str(exc) if type(exc) is ValueError else "réponse mal formée"
+        raise PipelineError(f"contrôle des affirmations refusé : {reason}") from exc
+    log(summary)
+    return body, (f"Références examinées : {stats}. Vérification séparée sans outils sur extraits datés "
+                  f"(claude, {CLAUDE_MODEL}). {summary}")
 
 
 # --------------------------------------------------------------------------- liens
@@ -557,36 +581,30 @@ def check_url(url: str) -> dict:
         trending = False
     for attempt in (1, 2):
         try:
-            req = urllib.request.Request(url, headers={
-                "User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-                "Accept-Language": "fr,en;q=0.8"})
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                res["status"] = resp.status
-                ctype = resp.headers.get("Content-Type", "")
-                body = resp.read(600_000).decode("utf-8", errors="replace") if "html" in ctype else ""
+            status, body = sources.read_page(url, USER_AGENT)
+            res["status"] = status
+            if status != 200:
+                if status in BLOCKED_CODES or status >= 500 or 300 <= status < 400:
+                    res["verdict"] = "unverifiable"
+                res["reason"] = f"HTTP {status}"
+                return res
             res["verdict"], res["reason"] = "ok", ""
+            res["excerpt"] = sources.excerpt(body)
             if trending:
                 res["x_trend"] = x_trend_text(body)
             if not res["page_date"] and (d := extract_page_date(body)):
                 res["page_date"] = d.isoformat()
             return res
-        except urllib.error.HTTPError as exc:
-            res["status"] = exc.code
-            if exc.code in BLOCKED_CODES or exc.code >= 500:
-                res["verdict"], res["reason"] = "unverifiable", f"HTTP {exc.code}"
-            else:
-                res["verdict"], res["reason"] = "dead", f"HTTP {exc.code}"
+        except socket.gaierror as exc:
+            if exc.errno == socket.EAI_NONAME:
+                res["reason"] = "domaine introuvable"
                 return res
-        except urllib.error.URLError as exc:
-            if isinstance(exc.reason, socket.gaierror) and exc.reason.errno == socket.EAI_NONAME:
-                res["verdict"], res["reason"] = "dead", "domaine introuvable"
-                return res
-            res["verdict"], res["reason"] = "unverifiable", f"connexion : {exc.reason}"
+            res["verdict"], res["reason"] = "unverifiable", "DNS"
         except (TimeoutError, socket.timeout, ssl.SSLError, ConnectionError, OSError,
                 http.client.HTTPException) as exc:
             res["verdict"], res["reason"] = "unverifiable", f"connexion : {exc.__class__.__name__}"
-        except ValueError as exc:
-            res["verdict"], res["reason"] = "dead", f"URL invalide : {exc}"
+        except ValueError:
+            res["verdict"], res["reason"] = "dead", "URL invalide ou non publique"
             return res
         if attempt == 1:
             time.sleep(3)
@@ -595,9 +613,25 @@ def check_url(url: str) -> dict:
 
 def check_urls(urls: set[str]) -> dict[str, dict]:
     log(f"vérification de {len(urls)} liens")
-    ordered = sorted(urls)
+    if not urls:
+        return {}
+    if len(urls) > sources.MAX_URLS:
+        raise PipelineError("trop de liens à contrôler")
+    # Une limite de lecture par socket ne borne ni la résolution DNS ni un débit très lent.
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", "import watchtower as w; w.read_batch()"],
+            cwd=Path(__file__).resolve().parent, input=json.dumps(sorted(urls)), capture_output=True,
+            text=True, timeout=call_timeout(300), check=True)
+        return json.loads(result.stdout)
+    except (subprocess.SubprocessError, ValueError) as exc:
+        raise PipelineError("lecture des sources interrompue") from exc
+
+
+def read_batch() -> None:
+    ordered = json.load(sys.stdin)
     with cf.ThreadPoolExecutor(max_workers=12) as pool:
-        return dict(zip(ordered, pool.map(check_url, ordered)))
+        json.dump(dict(zip(ordered, pool.map(check_url, ordered))), sys.stdout)
 
 
 def host_of(url: str) -> str:
@@ -667,7 +701,8 @@ def trend_counts(failures: dict[str, str]) -> dict:
     return {f"x_trends_{code}": counts[code] for code in TREND_REASONS}
 
 
-def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tuple[list[dict], list[dict], dict]:
+def validate_items(results: dict[str, dict], start: dt.date, end: dt.date,
+                   pages: dict | None = None) -> tuple[list[dict], list[dict], dict]:
     """Vérifie et fusionne les sujets des recherches. Rend (retenus, écartés, statistiques)."""
     raw = [(provider, item) for provider, data in results.items() for item in data.get("items", [])
            if isinstance(item, dict)]
@@ -676,6 +711,8 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
         urls.add(str(item.get("url", "")).strip())
         urls.update(str(u).strip() for u in item.get("other_urls", []) or [])
     checks = check_urls({u for u in urls if u})
+    if pages is not None:
+        pages.update(checks)
 
     failures = trend_failures(checks)
 
@@ -790,7 +827,8 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date) -> tu
 
 
 def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
-                    archived: dict[str, str] | None = None) -> tuple[list[dict], list[dict], dict]:
+                    archived: dict[str, str] | None = None,
+                    pages: dict | None = None) -> tuple[list[dict], list[dict], dict]:
     """Vérifie les preuves de la recherche d'impact ; un sujet sans preuve valide est écarté."""
     def dicts(values) -> list[dict]:
         return [v for v in values if isinstance(v, dict)] if isinstance(values, list) else []
@@ -798,6 +836,8 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
     urls = {str(ev.get("url", "")).strip() for data in results.values()
             for t in dicts(data.get("topics")) for ev in dicts(t.get("evidence"))}
     checks = check_urls({u for u in urls if u})
+    if pages is not None:
+        pages.update(checks)
     failures = trend_failures({url: c for url, c in checks.items()
                                if not parse_day((archived or {}).get(normalize_url(url), ""))})
     kept, rejected = [], []
@@ -816,7 +856,7 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
                     day = parse_day((archived or {}).get(normalize_url(url), ""))
                     if day:
                         if claimed and in_window(day, start, end, before=60, after=1):
-                            evidence.append({**ev, "date": day.isoformat(), "link_check": "archived",
+                            evidence.append({**ev, "url": url, "date": day.isoformat(), "link_check": "archived",
                                              "date_check": "archived"})
                         continue
                     if url in failures:
@@ -825,7 +865,8 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
                 if (c and c["verdict"] != "dead" and claimed
                         and (day is None or in_window(day, start, end, before=60, after=1))
                         and in_window(claimed, start, end, before=60, after=1)):
-                    evidence.append({**ev, "link_check": c["verdict"], "date_check": date_check(c, start, end)})
+                    evidence.append({**ev, "url": url, "date": claimed.isoformat(), "link_check": c["verdict"],
+                                     "date_check": date_check(c, start, end)})
             # Un verdict d'impact sans preuve d'impact valide n'est pas étayé.
             if any(ev.get("role") == "impact" for ev in evidence):
                 kept.append({**topic, "evidence": evidence, "found_by": provider})
@@ -844,49 +885,6 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
         **trend_counts(failures),
     }
     return kept, rejected, stats
-
-
-URL_TOKEN = re.compile(r"""https?://[^\s<>"'\[\]]+""")
-
-
-def markdown_urls(md: str) -> list[str]:
-    """Toutes les URL du texte, quelle que soit leur forme (lien, lien avec titre, autolien, URL nue)."""
-    urls = []
-    for m in URL_TOKEN.finditer(md):
-        token = m.group(0)
-        if md[max(0, m.start() - 2):m.start()] == "](":
-            # Destination d'un lien : elle s'arrête à la parenthèse qui ferme le lien, ponctuation comprise.
-            depth = 0
-            for i, ch in enumerate(token):
-                if ch == "(":
-                    depth += 1
-                elif ch == ")":
-                    if depth == 0:
-                        token = token[:i]
-                        break
-                    depth -= 1
-        else:  # URL nue ou autolien : la ponctuation et la parenthèse finales appartiennent à la phrase
-            token = token.rstrip(".,;:!?*_")
-            while token.endswith(")") and token.count(")") > token.count("("):
-                token = token[:-1].rstrip(".,;:!?*_")
-        urls.append(token)
-    return urls
-
-
-def check_markdown(md: str, allowed: set[str]) -> list[str]:
-    problems = []
-    allowed_norm = {normalize_url(u) for u in allowed}
-    urls = markdown_urls(md)
-    for u in urls:
-        if normalize_url(u) not in allowed_norm:
-            problems.append(f"lien absent des entrées : {u}")
-    if len(urls) < 5:
-        problems.append(f"seulement {len(urls)} liens : chaque information doit citer sa source")
-    if re.search(r"^# ", md, re.M):
-        problems.append("titre de niveau 1 interdit (l'en-tête est ajouté par le script)")
-    if emoji := sorted(set(EMOJI.findall(md))):
-        problems.append(f"emoji interdit : {' '.join(emoji)}")
-    return problems
 
 
 # --------------------------------------------------------------------------- éditions publiées
@@ -1054,15 +1052,15 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
     for step, st in stats_by_step.items():
         per = ", ".join(f"{p} ({MODEL_NAMES[p]}) : {n}" for p, n in sorted(st["per_provider"].items()))
         lines.append(
-            f"- {step} : {per}. Sujets retenus : {st['kept']}."
+            f"- {step} : {per}. Sujets présélectionnés : {st['kept']}."
             + (f" Les deux recherches ont proposé la même URL principale normalisée pour {st['both']} sujet(s)."
                if st.get("both") else "")
             + f" Propositions écartées : {st['rejected']}"
             + (f" pour les motifs suivants : {counts(st['reasons'])}." if st.get("reasons") else "."))
         dates = st["date_checks"]
         lines.append(
-            f"- Liens retenus, {step.lower()} : {dates.get('in_period', 0)} page(s) lue(s) et datée(s) dans la période,"
-            f" {dates.get('margin', 0)} dans la marge admise, {dates.get('undated', 0)} lue(s) sans date,"
+            f"- Liens présélectionnés, {step.lower()} : {dates.get('in_period', 0)} réponse(s) HTTP 200 datée(s) dans la période,"
+            f" {dates.get('margin', 0)} dans la marge admise, {dates.get('undated', 0)} réponse(s) sans date,"
             f" {dates.get('unread', 0)} non lue(s)"
             + (f", {dates['archived']} tendance(s) archivée(s)" if dates.get("archived") else "") + ".")
         if (tr := st.get("trends")) is not None:
@@ -1217,7 +1215,7 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     results = research_all(prompt, SCHEMAS / "research.schema.json", workdir, label, providers)
     for provider, data in results.items():
         ed.save_raw(f"{label}.{provider}.json", data)
-    kept, rejected, stats = validate_items(results, start, end)
+    kept, rejected, stats = validate_items(results, start, end, ed.pages)
     cited = {normalize_url(u) for e in kept for u in [e["url"], *e["other_urls"]]}
     uncovered = [t for t in trends if normalize_url(t["url"]) not in cited]
     stats["trends"] = {**trend_stats, "covered": len(trends) - len(uncovered), "uncovered": len(uncovered)}
@@ -1236,25 +1234,23 @@ def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list
     report = registry.record(ed.kind, ed.published.isoformat(), items, uncovered)
     ed.save_raw("events.json", report)
     events = [e for e in report["events"] if e["status"] != "repeat"]
-    items = [i for event in events for i in event["items"]]
     echoes = {echo["url"] for echo in report["echoes"]}
-    uncovered = [t for t in uncovered if t["url"] not in echoes]
     if len(events) < 8:
         raise PipelineError(f"seulement {len(events)} événements distincts : trop peu pour publier")
-    synth_prompt = render(
-        "synthesis-weekly.md", period=fr_range(ed.start, ed.end), published=fr_date(ed.published),
-        items_json=json.dumps(events, ensure_ascii=False),
-        trends_json=trends_for_prompt(uncovered))
-    allowed = {u for e in items for u in [e["url"], *e["other_urls"]]} | {t["url"] for t in uncovered}
-    body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
+    body, verification = synthesize(ed, workdir, events, [])
     steps = {"Recherches": stats}
     counts = Counter(e["status"] for e in report["events"])
     extra = (f"Registre des événements : {counts['new']} nouveauté(s), {counts['update']} suite(s), "
              f"{counts['repeat']} reprise(s) et {len(echoes)} tendance(s) déjà connue(s) écartées. "
              "Le nombre de recherches ou de liens ne garantit pas une confirmation indépendante.")
     text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
-            + body.strip() + "\n" + method_section(ed, steps, writer, missing + failed, extra))
+            + body.strip() + "\n" + method_section(ed, steps, "claude", missing + failed, extra + " " + verification))
     ed.write(ed.path, text)
+
+
+def period_events(registry: memory.Registry, ed: Edition) -> list[dict]:
+    return [event for history in registry.history.values() for event in history
+            if any(ed.start.isoformat() <= i["date"] <= ed.end.isoformat() for i in event["items"])]
 
 
 def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
@@ -1280,18 +1276,8 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
     report = registry.record(ed.kind, ed.published.isoformat(), gap_items, [])
     report["timeline"] = registry.timeline(ed.start, ed.end)
     ed.save_raw("events.json", report)
-    weekly_text = "\n\n".join(
-        f"=== Édition {p.name} ({m['period_start']} → {m['period_end']}) ===\n{strip_method_section(b)}"
-        for p, m, b in weeklies) or "(aucune)"
-    allowed = {u for _, _, b in weeklies for u in markdown_urls(strip_method_section(b))}
-    allowed |= {u for e in gap_items for u in [e["url"], *e["other_urls"]]}
-    allowed.update(r["url"] for r in report["timeline"])
     month = f"{MOIS[ed.start.month - 1]} {ed.start.year}"
-    synth_prompt = render(
-        "synthesis-monthly.md", month=month, period_start=ed.start.isoformat(), period_end=ed.end.isoformat(),
-        timeline=json.dumps(report["timeline"], ensure_ascii=False),
-        weeklies=weekly_text, gap_json=json.dumps(report["events"], ensure_ascii=False))
-    body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
+    body, verification = synthesize(ed, workdir, period_events(registry, ed), [])
     extra = (f"Éditions hebdomadaires utilisées : {', '.join(p.name for p, _, _ in weeklies)}."
              if weeklies else "Aucune édition hebdomadaire sur ce mois.")
     ed.save_raw("inputs.json", {
@@ -1299,7 +1285,7 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
         "gaps": [[s.isoformat(), e.isoformat()] for s, e in gaps]})
     text = (header(ed, f"ai-monthly de {month}", f"Synthèse du mois, publiée le {fr_date(ed.published)}",
                    stats_by_step)
-            + body.strip() + "\n" + method_section(ed, stats_by_step, writer, missing + failed, extra))
+            + body.strip() + "\n" + method_section(ed, stats_by_step, "claude", missing + failed, extra + " " + verification))
     ed.write(ed.path, text)
 
 
@@ -1349,28 +1335,19 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     for provider, data in results.items():
         ed.save_raw(f"impact.{provider}.json", data)
     topics, rejected, stats = validate_impact(results, ed.start, ed.end,
-                                              {normalize_url(t["url"]): t["date"] for t in trends})
+                                              {normalize_url(t["url"]): t["date"] for t in trends}, ed.pages)
     ed.save_raw("impact.validated.json", {"kept": topics, "rejected": rejected, "stats": stats})
     if len(topics) < 6:
         raise PipelineError(f"seulement {len(topics)} sujets d'impact retenus : trop peu pour publier")
-    allowed = {u for _, _, b in [*monthlies, *weeklies] for u in markdown_urls(strip_method_section(b))}
-    allowed |= {ev["url"] for t in topics for ev in t["evidence"]}
-    allowed |= set(markdown_urls(previous))
-    allowed.update(r["url"] for r in selected)
-    synth_prompt = render(
-        "synthesis-yearly.md", year=str(ed.published.year), prev_year=str(ed.published.year - 1),
-        next_year=str(ed.published.year + 1), archive=archive, timeline=timeline,
-        impact_json=json.dumps(topics, ensure_ascii=False, indent=1),
-        previous=previous or "(pas de rétrospective l'année précédente)")
-    body, writer = synthesize(synth_prompt, workdir, "synthesis", providers, allowed)
+    body, verification = synthesize(ed, workdir, period_events(registry, ed), topics)
     failed = [f"{p} (échec)" for p in providers if p not in results]
-    extra = (f"Archives utilisées : {len(monthlies)} édition(s) mensuelle(s), {len(weeklies)} hebdomadaire(s)"
+    extra = (f"Archives fournies à la recherche : {len(monthlies)} édition(s) mensuelle(s), {len(weeklies)} hebdomadaire(s)"
              + f", {len(trends)} tendance(s) X archivée(s)"
              + ("" if previous else " ; pas de rétrospective l'année précédente") + ".")
     steps = {"Recherche d'impact": stats}
     text = (header(ed, f"ai-yearly, rétrospective {ed.published.year}",
                    f"L'année {ed.published.year} en IA, publiée le {fr_date(ed.published)}", steps)
-            + body.strip() + "\n" + method_section(ed, steps, writer, missing + failed, extra))
+            + body.strip() + "\n" + method_section(ed, steps, "claude", missing + failed, extra + " " + verification))
     ed.write(ed.path, text)
 
 
@@ -1425,7 +1402,8 @@ def attested(ed: Edition) -> dict[str, str] | None:
         if receipt.read_bytes() != hashlib.sha256(data).hexdigest().encode():
             return None
         files = inventory(ed)
-        if files and json.loads(data) == {"edition": str(ed), "files": files}:
+        if (files and f"raw/{ed.kind}/{ed.published}/claims.json" in files
+                and json.loads(data) == {"edition": str(ed), "files": files}):
             return files
     except (OSError, ValueError, RecursionError):
         pass
@@ -1449,7 +1427,7 @@ def quarantine(ed: Edition) -> None:
 
 
 def install(ed: Edition, built: Edition) -> None:
-    if inventory(built) != built.files:
+    if f"raw/{ed.kind}/{ed.published}/claims.json" not in built.files or inventory(built) != built.files:
         raise PipelineError("fichiers produits incomplets ou altérés")
     quarantine(ed)
     for src, dst in ((built.raw_dir, ed.raw_dir), (built.path, ed.path)):
@@ -1527,6 +1505,8 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
         return None
 
     providers, missing = pick_providers(requested)
+    if "claude" not in providers:
+        raise PipelineError("vérificateur sans outils indisponible (claude requis)")
     workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=RUNS))
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
     built = Edition(ed.kind, ed.published, workdir)

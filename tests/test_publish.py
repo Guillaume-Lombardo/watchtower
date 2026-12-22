@@ -12,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import watchtower as wt  # noqa: E402
-from test_pipeline import REAL_ROOT, fake_runner  # noqa: E402
+from test_pipeline import REAL_ROOT, fake_runner, fake_pages  # noqa: E402
 
 
 def sh(cwd, *args):
@@ -49,8 +49,7 @@ class PublishTests(unittest.TestCase):
             mock.patch.object(wt, "SCHEMAS", self.root / "schemas"),
             mock.patch.object(wt, "RUNS", self.root / "runs"),
             mock.patch.dict(wt.RUNNERS, {"codex": counting, "claude": counting}),
-            mock.patch.object(wt, "check_urls", lambda urls: {
-                u: {"url": u, "verdict": "ok", "page_date": None, "status": 200, "reason": ""} for u in urls}),
+            mock.patch.object(wt, "check_urls", fake_pages),
             mock.patch.object(wt, "provider_levels", lambda: {}),
             mock.patch.object(wt, "_deadline", None),
         ]
@@ -81,6 +80,8 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.research_calls, calls)
         self.assertEqual(wt.inventory(self.ed), original)
         self.assertIn("raw/weekly/2026-11-23/events.json", original)
+        self.assertIn("raw/weekly/2026-11-23/claims.json", original)
+        self.assertTrue(self.on_origin("raw/weekly/2026-11-23/claims.json"))
         self.assertTrue(self.on_origin("raw/weekly/2026-11-23/events.json"))
         self.assertEqual(sh(self.origin, "git", "log", "-1", "--format=%s", "main"),
                          "docs(weekly): ai-weekly 2026-11-23")

@@ -82,9 +82,9 @@ class ArchiveTests(unittest.TestCase):
                 mock.patch.object(wt, "synthesize", return_value=("texte", "claude")) as synth:
             ed = wt.Edition("weekly", D(day), Path(work))
             wt.build_weekly(ed, Path(work), ["claude"], [])
-            prompt, *_, allowed = synth.call_args.args
+            _, _, events, topics = synth.call_args.args
+            allowed = {r["url"] for r in wt.claims.candidates(ed, events, topics)}
             echo = "https://x.com/i/trending/2130031385926631754"
-            self.assertNotIn(echo, prompt)
             self.assertNotIn(echo, allowed)
             self.assertIn(echo, (ed.raw_dir / "events.json").read_text())
 

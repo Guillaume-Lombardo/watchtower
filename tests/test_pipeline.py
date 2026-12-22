@@ -27,6 +27,18 @@ def trend_url(day, n):
     return f"https://x.com/i/trending/{((ms - wt.X_EPOCH_MS) << 22) + n}"
 
 
+def fake_pages(urls):
+    pages = {}
+    for url in urls:
+        day = wt.re.search(r"\d{4}-\d{2}-\d{2}", url)
+        pages[url] = {"url": url, "verdict": "ok", "page_date": day[0] if day else "2026-05-01",
+                      "status": 200, "reason": "", "excerpt": f"Le projet de recherche publie ses résultats {url.split('/')[-1]}."}
+        if "trending" in url:
+            pages[url]["page_date"] = wt.x_post_date(url).isoformat()
+            pages[url]["x_trend"] = {"title": "Nouveau modèle d'IA", "description": "d"}
+    return pages
+
+
 def fake_runner(provider):
     def run(prompt, workdir, label, schema, search):
         start = None
@@ -47,10 +59,28 @@ def fake_runner(provider):
             topics = [{"topic": f"T{i}", "category": "modeles", "when": "2026-05", "initial_perception": "p",
                        "hype": 4, "actual_impact": "a", "impact": 2, "verdict": "surestime",
                        "evidence": [{"claim": "c", "url": f"https://news.example/impact/{provider}{i}",
+                                     "source": "Ex", "date": "2026-05-01", "role": "impact"},
+                                    {"claim": "c", "url": f"https://second.example/impact/{provider}{i}b",
                                      "source": "Ex", "date": "2026-05-01", "role": "impact"}]} for i in range(8)]
             return json.dumps({"topics": topics, "notes": ""})
-        urls = sorted(set(wt.re.findall(r"https://news\.example/[^\s\"'`)]+", prompt)))[:8]
-        return "## L'essentiel\n" + "\n".join(f"- Fait. ([Ex]({u}))" for u in urls)
+        data = json.loads(prompt.split("\nDonnées\n")[1])
+        if schema.name == "claims.schema.json":
+            yearly = "ai-yearly" in prompt
+            section = "Impact constaté" if yearly else "Le mois en bref" if "ai-monthly" in prompt else "L'essentiel"
+            groups = {}
+            for ref, row in data.items():
+                if yearly == (row["role"] == "impact"):
+                    groups.setdefault(row["group"], []).append(ref)
+            return json.dumps({"claims": [
+                {"text": data[refs[0]]["excerpt"], "kind": "impact" if yearly else "fait", "group": group,
+                 "section": section, "refs": refs[:2] if yearly else refs[:1]}
+                for group, refs in list(groups.items())[:8]]})
+        assert schema.name == "verification.schema.json" and not search
+        return json.dumps({"decisions": [
+            {"id": c["id"], "verdict": "appuyé", "sensitive": False,
+             "proofs": [{"ref": r, "quote": data["pages"][r]["excerpt"],
+                         "role": "indépendante" if i else "primaire"} for i, r in enumerate(c["refs"])]}
+            for c in data["claims"]]})
     return run
 
 
@@ -66,10 +96,7 @@ class PipelineTests(unittest.TestCase):
             mock.patch.object(wt, "SCHEMAS", self.root / "schemas"),
             mock.patch.object(wt, "RUNS", self.root / "runs"),
             mock.patch.dict(wt.RUNNERS, {"codex": fake_runner("codex"), "claude": fake_runner("claude")}),
-            mock.patch.object(wt, "check_urls", lambda urls: {
-                u: {"url": u, "verdict": "ok", "page_date": None, "status": 200, "reason": "",
-                    **({"x_trend": {"title": "Nouveau modèle d'IA", "description": "d"}} if "trending" in u else {})}
-                for u in urls}),
+            mock.patch.object(wt, "check_urls", fake_pages),
             mock.patch.object(wt, "provider_levels", lambda: {}),
             mock.patch.object(wt, "git", lambda *a, **k: ""),
             mock.patch.object(wt, "archive_paths", lambda pattern: sorted(self.root.glob(pattern))),
@@ -95,6 +122,7 @@ class PipelineTests(unittest.TestCase):
         self.archive(weekly)
         text = weekly.read_text()
         self.assertIn("period_start: 2026-11-16", text)
+        self.assertIn("), 16/11/2026", text)
         self.assertIn("## Méthode", text)
         self.assertIn("- Signal X (Twitter), recherches : 20 sujet(s) jugé(s) très discuté(s)", text)
         self.assertTrue((self.root / "raw/weekly/2026-11-23/research.validated.json").exists())
@@ -141,17 +169,32 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(edition=edition.name):
                 text = edition.read_text()
                 self.assertTrue(text.startswith("<!--\n"))
+                self.assertIn("[news.example](https://news.example/", text)
+                self.assertIn("8/8 affirmation(s)", text)
+                trace = next((edition.parents[1] / "raw").glob("*/*/claims.json")).read_text()
+                self.assertNotIn("Le projet de recherche", trace)
+                self.assertEqual(len(json.loads(trace)["decisions"]), 8)
                 self.assertEqual(text.count("[^generation-ia]"), 2)
                 self.assertRegex(text, r"\*\[\^generation-ia\]\n\n\[\^generation-ia\]: \*\*Texte généré")
                 _, body = wt.read_front_matter(edition.read_text())
                 self.assertNotIn(f"{wt.REPO_URL}/issues", wt.strip_method_section(body))
 
-    def test_synthesis_with_unknown_link_is_refused(self):
+    def test_no_free_markdown_even_with_five_identical_links(self):
         def bad(prompt, workdir, label, schema, search):
-            return "## L'essentiel\n" + "\n".join(f"- x ([A](https://other.example/{i}))" for i in range(6))
-        with mock.patch.dict(wt.RUNNERS, {"codex": bad, "claude": bad}):
-            with self.assertRaises(wt.PipelineError):
-                wt.synthesize("p", self.root, "s", ["claude", "codex"], {"https://news.example/1"})
+            if search:
+                return fake_runner("claude")(prompt, workdir, label, schema, search)
+            return "Sans source. " + "[A](https://news.example/2026-11-16/claude1) " * 5
+        with mock.patch.dict(wt.RUNNERS, {"claude": bad}), self.assertRaises(wt.PipelineError):
+            self.produce("weekly", D(2026, 11, 23))
+
+    def test_missing_verifier_blocks_publication(self):
+        def outage(prompt, workdir, label, schema, search):
+            if label.startswith("verification"):
+                raise wt.PipelineError("panne")
+            return fake_runner("claude")(prompt, workdir, label, schema, search)
+        with mock.patch.dict(wt.RUNNERS, {"claude": outage}), self.assertRaisesRegex(wt.PipelineError, "bloquée"):
+            self.produce("weekly", D(2026, 11, 23))
+        self.assertFalse(list(self.root.glob("runs/*/weekly/*.md")))
 
     def test_due_tries_every_edition_after_a_failure(self):
         calls = []
@@ -181,8 +224,7 @@ class PipelineTests(unittest.TestCase):
             return runner(prompt, workdir, label, schema, search)
 
         def checks(urls):
-            return {u: {"status": 200, "verdict": "ok", "page_date": None,
-                        "x_trend": {"title": "", "description": ""}} for u in urls}
+            return {u: {**v, "x_trend": {"title": "", "description": ""}} for u, v in fake_pages(urls).items()}
 
         with mock.patch.dict(wt.RUNNERS, dict.fromkeys(wt.PROVIDERS, run)), \
                 mock.patch.object(wt, "check_urls", checks), mock.patch("sys.stdout", new_callable=io.StringIO) as out:
@@ -207,7 +249,7 @@ class PipelineTests(unittest.TestCase):
                 return fake_runner("codex")(prompt, workdir, label, schema, search)
 
             def claude(*args):
-                if mode == "partial":
+                if mode == "partial" and args[-1]:
                     raise wt.PipelineError("panne")
                 return run(*args)
 

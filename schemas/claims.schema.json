@@ -1,0 +1,16 @@
+{
+  "type": "object", "additionalProperties": false, "required": ["claims"],
+  "properties": {
+    "claims": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["section", "text", "kind", "group", "refs"],
+      "properties": {
+        "section": {"type": "string"},
+        "text": {"type": "string"},
+        "kind": {"type": "string", "enum": ["fait", "annonce", "perception", "impact"]},
+        "group": {"type": "string"},
+        "refs": {"type": "array", "items": {"type": "string"}}
+      }
+    }}
+  }
+}
