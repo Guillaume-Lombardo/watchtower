@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import stat
+import tempfile
 import time
 from pathlib import Path
 
@@ -41,6 +42,11 @@ class Checkpoints:
     def open(self, runs: Path, receipt: Path, context: dict, write, log) -> None:
         self.receipt, self.write, self.log = receipt, write, log
         self.paths = [runs / f"{receipt.name}-{slot}.json" for slot in (0, 1)]
+        for path in self.paths:
+            if not path.is_symlink() and path.is_dir():
+                dest = Path(tempfile.mkdtemp(prefix="quarantine-", dir=runs))
+                path.rename(dest / path.name)
+                log(f"répertoire de reprise inattendu mis de côté dans runs/{dest.name}")
         self.context = fingerprint([VERSION, receipt.name, context])
         try:
             witness = read_private(receipt, 65)

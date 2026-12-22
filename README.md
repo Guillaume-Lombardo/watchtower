@@ -249,17 +249,20 @@ lit le cache sans le modifier.
 Relancez la même commande dans le même checkout. Pendant **12 heures** à partir du début de
 la première tentative, et au plus tard jusqu’au changement de jour à Paris, le script réutilise
 les réponses validées des recherches (tendances, compléments mensuels et impact compris), de
-la rédaction et de chaque lot de vérification. Il interroge de nouveau les fournisseurs manquants.
+la rédaction et de chaque lot de vérification. Il interroge de nouveau les fournisseurs manquants
+pour les recherches d’actualité et d’impact. Le relevé de tendances ayant guidé la recherche
+reste identique, même vide ou partiel. Il sert uniquement de piste.
 Cette fenêtre permet une relance manuelle le jour même tout en limitant le vieillissement des pistes.
 Les tentatives successives ne prolongent pas la fenêtre. Une rédaction qui échoue aux seuils
-finaux est à refaire.
+finaux est à refaire. Une recherche insuffisante avant rédaction est relancée.
 
-Chaque tentative reconstruit le registre, relit les pages, contrôle les preuves et les verdicts
+Chaque tentative reconstruit le registre, relit les pages des preuves, contrôle les verdicts
 et régénère les fichiers dans un nouveau dossier. Chaque appel dépend de son prompt exact,
 la rédaction aussi du catalogue complet. Une correction dans un extrait peut donc relancer la
 rédaction et les contrôles concernés. Un changement de version du format, de Python, du code,
-des modèles ou de leurs réglages, des prompts, des schémas, de `origin/main`, des flux ou des
-fournisseurs invalide la reprise. Le type et la date de parution, le mode brouillon ou publication
+des modèles ou de leurs réglages, des prompts, des schémas ou des fournisseurs invalide la
+reprise. Les flux et les archives de `origin/main` ne relancent que les appels dont les entrées
+ont changé. Le type et la date de parution, le mode brouillon ou publication
 et l’option `--force` doivent correspondre. Les budgets et le verrou habituel restent en vigueur.
 
 Les fichiers privés `runs/resume-*.json` alternent à chaque étape. Ils peuvent contenir des

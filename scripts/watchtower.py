@@ -453,6 +453,7 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
     log(f"références examinées : {stats}")
     usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
     if len({p["group"] for p in usable.values()}) < 5:
+        ed.steps.clear()
         raise PipelineError("moins de cinq groupes avec appui lisible et daté")
     period = fr_range(ed.start, ed.end)
     inputs = {ref: {**page, "excerpt": page["excerpt"][:1200]} for ref, page in usable.items()}
@@ -472,8 +473,11 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         batches = list(claims.batches(draft, usable))
         if len(batches) > 8:
             raise PipelineError("trop de lots de vérification")
-        if not claims.contains_private(data):
-            ed.steps.save("synthesis", inputs, data)
+        try:
+            if not claims.contains_private(data):
+                ed.steps.save("synthesis", inputs, data)
+        except RecursionError:
+            log("rédaction non mémorisée : proposition trop imbriquée")
         for index, batch in enumerate(batches, 1):
             groups = {c["group"] for c in batch}
             # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
@@ -1205,16 +1209,15 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
     return kept, rejected, stats
 
 
-def scan_trends(ed: Edition, workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
-                purpose: str) -> tuple[list[dict], dict]:
+def scan_trends(workdir: Path, label: str, providers: list[str], start: dt.date, end: dt.date,
+                purpose: str) -> dict:
     """Relevé des tendances X ; un échec n'arrête pas le passage, la recherche se fait alors sans pistes."""
     results = {}
     alerts = []
     try:
         prompt = render("trends.md", today=fr_date(today_paris()), period=fr_range(start, end),
                         period_start=start.isoformat(), period_end=end.isoformat(), purpose=purpose)
-        results = research_all(prompt, SCHEMAS / "trends.schema.json", workdir, label, providers,
-                               ed.steps.get(label, prompt))
+        results = research_all(prompt, SCHEMAS / "trends.schema.json", workdir, label, providers)
         kept, rejected, stats = validate_trends(results, start, end)
     except Exception as exc:  # Étape facultative : une panne du relevé ne doit pas annuler l'édition.
         log(f"{label} : relevé des tendances abandonné ({exc})")
@@ -1236,14 +1239,7 @@ def scan_trends(ed: Edition, workdir: Path, label: str, providers: list[str], st
             alerts.append(f"{provider} sans réponse")
     if alerts:
         stats["alert"] = "Alerte tendances X : " + ", ".join(alerts) + "."
-        log(f"{label} : {stats['alert']}")
-    for provider, data in results.items():
-        ed.save_raw(f"{label}.{provider}.json", data)
-    ed.save_raw(f"{label}.validated.json", {"kept": kept, "rejected": rejected, "stats": stats})
-    if not stats.get("error"):
-        ed.steps.save(label, prompt, results)
-    log(f"{label} : {stats}")
-    return kept, stats
+    return dict(results=results, validated=dict(kept=kept, rejected=rejected, stats=stats))
 
 
 def trends_for_prompt(trends: list[dict]) -> str:
@@ -1266,7 +1262,18 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     """Relevé des tendances, recherche guidée par ces tendances, vérification, contrôle de couverture.
 
     Rend (sujets retenus, statistiques, fournisseurs en échec, tendances qu'aucun sujet ne couvre)."""
-    trends, trend_stats = scan_trends(ed, workdir, f"{label}.trends", providers, start, end, purpose)
+    # Figer les pistes du relevé, même partiel. Les liens proposés comme preuves
+    # par la recherche restent vérifiés à chaque tentative dans validate_items.
+    scan_label = f"{label}.trends"
+    scan_inputs = (start.isoformat(), end.isoformat(), purpose)
+    scan = ed.steps.get(scan_label, scan_inputs) or scan_trends(workdir, scan_label, providers, start, end, purpose)
+    for provider, data in scan["results"].items():
+        ed.save_raw(f"{scan_label}.{provider}.json", data)
+    ed.save_raw(f"{scan_label}.validated.json", scan["validated"])
+    trends, trend_stats = scan["validated"]["kept"], scan["validated"]["stats"]
+    log(f"{scan_label} : {trend_stats}")
+    if not trend_stats.get("error"):
+        ed.steps.save(scan_label, scan_inputs, scan)
     leads, feed_stats = feed_leads(ed, start, end)
     history = registry.leads(start, end, weekly=ed.kind == "weekly")
     prompt = render(
@@ -1295,6 +1302,8 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     ed.save_raw(f"{label}.validated.json",
               {"kept": kept, "rejected": rejected, "trends_uncovered": uncovered, "stats": stats})
     log(f"{label} : " + str({k: v for k, v in stats.items() if k != "x_trend_failures"}))
+    if trend_stats.get("error"):
+        ed.steps.save(scan_label, scan_inputs, scan)
     ed.steps.save(label, prompt, results)
     failed = [p for p in providers if p not in results]
     return kept, stats, [f"{p} (échec)" for p in failed], uncovered
@@ -1348,6 +1357,7 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
         failed += f
         stats_by_step[f"Recherche complémentaire {fr_range(gs, ge)}"] = stats
     if not weeklies and not gap_items:
+        ed.steps.clear()
         raise PipelineError("aucune édition hebdomadaire ni recherche complémentaire pour ce mois")
     for i, item in enumerate(gap_items, 1):
         item["id"] = f"C{i}"
@@ -1600,19 +1610,19 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
     receipt = git("rev-parse", "--git-path", name)
     if receipt:
         context = dict(today=today_paris().isoformat(), published=str(ed), force=force,
-                       origin=git("rev-parse", "origin/main"), requested=requested, providers=providers,
+                       requested=requested, providers=providers,
                        versions=[sys.version, CODEX_MODEL, CODEX_EFFORT, CLAUDE_MODEL, CLAUDE_EFFORT],
                        loaded=LOADED_CODE, code=checkpoints.files(Path(__file__).resolve().parent, "*.py"),
-                       prompts=checkpoints.files(PROMPTS, "*.md"), schemas=checkpoints.files(SCHEMAS, "*.json"),
-                       feeds=ed.feeds.items, alerts=ed.feeds.alerts)
+                       prompts=checkpoints.files(PROMPTS, "*.md"), schemas=checkpoints.files(SCHEMAS, "*.json"))
         built.steps.open(RUNS, ROOT / receipt, context, write_atomic, log)
     BUILDERS[ed.kind](built, workdir, providers, missing)
+    if push:
+        install(ed, built)
     built.steps.clear()
-    if not push:
-        return built.path
-    install(ed, built)
-    publish(ed)
-    return ed.path
+    if push:
+        publish(ed)
+        return ed.path
+    return built.path
 
 
 # --------------------------------------------------------------------------- CLI

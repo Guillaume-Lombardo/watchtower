@@ -48,7 +48,7 @@ class ResumeTests(unittest.TestCase):
             self.build(push=True)
         self.assertEqual(self.calls, {"research.trends": 1, "research": 1, "synthesis": 1,
                                       "verification-1": 1, "verification-2": 2})
-        self.assertEqual((pages.call_count, checks.call_count), (2, 2))
+        self.assertEqual((pages.call_count, checks.call_count), (1, 2))
         self.assertIn("items", json.loads((self.ed.raw_dir / residue.name).read_text()))
         self.assertTrue(wt.attested(self.ed))
         self.assertFalse(list(wt.RUNS.glob("resume-*")))
@@ -76,7 +76,6 @@ class ResumeTests(unittest.TestCase):
         for changed in (mock.patch.object(wt, "CLAUDE_MODEL", "autre"),
                         mock.patch.object(wt, "LOADED_CODE", {}),
                         mock.patch.object(wt.checkpoints, "VERSION", 2),
-                        mock.patch.object(self.ed.feeds, "alerts", ["alerte"]),
                         mock.patch.object(wt, "today_paris", return_value=dt.date(2026, 1, 1))):
             before = self.calls["research"]
             with changed:
@@ -104,6 +103,19 @@ class ResumeTests(unittest.TestCase):
         wt.git("commit", "--allow-empty", "-m", "base")
         wt.git("push", "origin", "HEAD:main")
         self.interrupt("synthesis")
+        self.assertEqual(self.calls["research"], 1)
+        self.build(wt.Edition("weekly", dt.date(2026, 11, 16)), push=True)
+        self.interrupt("synthesis")
+        self.assertEqual(self.calls["research"], 3)
+
+    def test_only_selected_feed_entries_change_search(self):
+        self.interrupt("synthesis")
+        row = dict(date="2026-11-24", seen="2026-11-24", title="Piste", url="https://news.example/article")
+        self.ed.feeds = wt.feeds.Snapshot({"Ex": [row]}, ["alerte"])
+        self.interrupt("synthesis")
+        self.assertEqual(self.calls["research"], 1)
+        row.update(date="2026-11-16", seen="2026-11-17")
+        self.build()
         self.assertEqual(self.calls["research"], 2)
 
     def test_retry_only_missing_provider(self):
@@ -114,9 +126,41 @@ class ResumeTests(unittest.TestCase):
         self.fail = None
         with mock.patch.dict(wt.RUNNERS, {"codex": mock.Mock(wraps=fake_runner("codex"))}):
             wt.produce(self.ed, ["codex", "claude"], push=False, force=False)
-            self.assertEqual(wt.RUNNERS["codex"].call_count, 2)
-        # La tendance supplémentaire change le prompt de recherche.
-        self.assertEqual((self.calls["research.trends"], self.calls["research"]), (1, 2))
+            self.assertEqual(wt.RUNNERS["codex"].call_count, 1)
+            self.assertEqual(wt.RUNNERS["codex"].call_args.args[2], "research")
+        self.assertEqual((self.calls["research.trends"], self.calls["research"]), (1, 1))
+
+    def test_empty_trend_snapshot_after_outage(self):
+        self.fail = "research.trends"
+        self.change = lambda label, data: {} if label == "synthesis" else data
+        with self.assertRaises(wt.PipelineError):
+            self.build()
+        self.fail = None
+        self.change = lambda label, data: data
+        self.assertIn("échec du relevé", self.build().read_text())
+        self.assertEqual((self.calls["research.trends"], self.calls["research"]), (1, 1))
+
+    def test_insufficient_search_is_retried(self):
+        def insufficient(label, data):
+            if label == "research":
+                for item in data["items"][4:]:
+                    item["kind"] = "rumeur"
+            return data
+
+        self.change = insufficient
+        with self.assertRaisesRegex(wt.PipelineError, "cinq groupes"):
+            self.build()
+        self.change = lambda label, data: data
+        self.build()
+        self.assertEqual(self.calls["research"], 2)
+
+    def test_install_failure_before_attestation(self):
+        with mock.patch.object(wt, "install", side_effect=OSError), self.assertRaises(OSError):
+            self.build(push=True)
+        before = self.calls.copy()
+        self.build(push=True)
+        self.assertEqual(self.calls, before)
+        self.assertTrue(wt.attested(self.ed))
 
     def test_changed_page_invalidates_draft_and_affected_verification(self):
         self.interrupt("verification-2")
@@ -135,7 +179,7 @@ class ResumeTests(unittest.TestCase):
 
     def test_corrupt_forged_or_linked_files_are_not_replayed(self):
         target = self.root / "target"
-        for issue in ("truncated", "forged", "symlink", "receipt"):
+        for issue in ("truncated", "forged", "symlink", "directory", "receipt"):
             with self.subTest(issue=issue):
                 self.interrupt("verification-2")
                 receipt, = (self.root / ".git").glob("resume-*")
@@ -148,12 +192,17 @@ class ResumeTests(unittest.TestCase):
                 elif issue == "symlink":
                     path.replace(target)
                     path.symlink_to(target)
+                elif issue == "directory":
+                    path.unlink()
+                    path.mkdir()
+                    (path / "residue").write_text("reste")
                 else:
                     receipt.unlink()
                 before = self.calls.copy()
                 self.build()
                 self.assertEqual(self.calls - before, dict.fromkeys(self.calls, 1))
         self.assertTrue(target.is_file())
+        self.assertEqual(next(wt.RUNS.glob("quarantine-*/*/residue")).read_text(), "reste")
 
     def test_interruption_before_atomic_receipt_keeps_last_generation(self):
         def write(path, text):
@@ -168,7 +217,10 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual((self.calls["research"], self.calls["synthesis"]), (1, 2))
 
     def test_reject_bad_row_locally_preserve_ids_and_threshold(self):
-        for malformed in (None, {"text": "[contenu à écarter]"}, {"refs": [{}]}, {"kind": []}):
+        deep = []
+        for _ in range(600):
+            deep = [deep]
+        for malformed in (None, {"text": "[contenu à écarter]"}, {"refs": [{}]}, {"kind": deep}):
             def change(label, data):
                 if label == "synthesis":
                     row = data["claims"][1]
