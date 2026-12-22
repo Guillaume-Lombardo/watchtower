@@ -43,9 +43,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
+    from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive, providers as routing
 else:
-    import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
+    import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive, providers as routing
 
 # Le pull planifié peut remplacer les sources après leur import.
 LOADED_CODE = checkpoints.files(Path(__file__).resolve().parent, "*.py")
@@ -69,7 +69,7 @@ CODEX_MODEL = "gpt-6.3-astra"
 CODEX_EFFORT = "high"
 CLAUDE_MODEL = "claude-opus-5-5"
 CLAUDE_EFFORT = "high"
-PROVIDERS = ("codex", "claude")
+PROVIDERS = routing.PROVIDERS
 RESEARCH_TIMEOUT = 60 * 60
 # Le relevé des tendances n'est qu'une aide : court et sans second essai, pour préserver la recherche.
 TRENDS_TIMEOUT = 15 * 60
@@ -114,8 +114,7 @@ X_EPOCH_MS = 1288834974657
 BUZZ_LEVELS = ["inconnu", "faible", "moyen", "fort"]
 
 
-class PipelineError(RuntimeError):
-    pass
+PipelineError = routing.PipelineError
 
 
 _deadline: float | None = None
@@ -176,6 +175,7 @@ class Edition:
         self.weekly_context: dict[str, dict] = {}
         self.feeds = feeds.Snapshot()
         self.steps = checkpoints.Checkpoints()
+        self.roles = routing.Roles()
         self.kind = kind
         self.published = published
         if kind == "weekly":
@@ -340,8 +340,9 @@ def git(*args: str, check: bool = True, binary: bool = False) -> str | bytes:
 
 
 def provider_levels() -> dict[str, str]:
+    timeout = call_timeout(120)
     try:
-        out = subprocess.run(["agents-usage", "--json"], capture_output=True, text=True, timeout=120).stdout
+        out = subprocess.run(["agents-usage", "--json"], capture_output=True, text=True, timeout=timeout).stdout
         return {p["provider"]: p.get("level", "unknown") for p in json.loads(out)["providers"]}
     except Exception:  # agents-usage absent ou illisible : on ne bloque pas
         return {}
@@ -351,10 +352,12 @@ def provider_levels() -> dict[str, str]:
 
 
 def run_codex(prompt: str, workdir: Path, label: str, schema: Path | None, search: bool) -> str:
+    if not search:
+        return routing.isolated("codex", CODEX_MODEL, CODEX_EFFORT, prompt, schema, call_timeout(SYNTHESIS_TIMEOUT))
     out = workdir / f"{label}.codex.out"
     cmd = ["codex", "exec", "-m", CODEX_MODEL,
            "-c", f'model_reasoning_effort="{CODEX_EFFORT}"',
-           "-c", f'web_search="{"live" if search else "disabled"}"',
+           "-c", 'web_search="live"',
            "-s", "read-only", "--skip-git-repo-check", "--ephemeral",
            "-C", str(workdir), "-o", str(out)]
     if schema:
@@ -369,18 +372,16 @@ def run_codex(prompt: str, workdir: Path, label: str, schema: Path | None, searc
 
 
 def run_claude(prompt: str, workdir: Path, label: str, schema: Path | None, search: bool) -> str:
+    if not search:
+        return routing.isolated("claude", CLAUDE_MODEL, CLAUDE_EFFORT, prompt, schema, call_timeout(SYNTHESIS_TIMEOUT))
     cmd = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", CLAUDE_EFFORT,
            "--output-format", "json", "--no-session-persistence", "--permission-mode", "dontAsk"]
     if schema:
         cmd += ["--json-schema", schema.read_text(encoding="utf-8")]
-    if search:
-        cmd += ["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
-    else:
-        cmd += ["--tools", "", "--strict-mcp-config", "--restricted", "--safe-mode", "--disable-slash-commands"]
+    cmd += ["--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
     proc = subprocess.run(cmd, input=prompt, text=True, capture_output=True, cwd=workdir, env=child_env(),
                           timeout=call_timeout(step_timeout(schema, search)))
-    if search:
-        (workdir / f"{label}.claude.log").write_text(proc.stderr + "\n" + proc.stdout[-4000:])
+    (workdir / f"{label}.claude.log").write_text(proc.stderr + "\n" + proc.stdout[-4000:])
     if proc.returncode != 0:
         raise PipelineError(f"claude ({label}) : code {proc.returncode}")
     envelope = json.loads(proc.stdout)
@@ -406,6 +407,7 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
     def one(provider: str) -> dict:
         last = None
         for attempt in attempts:
+            routing.require(provider, provider_levels())
             try:
                 log(f"recherche {label} : {provider} (essai {attempt})")
                 data = parse_json_text(RUNNERS[provider](prompt, workdir, label, schema, True))
@@ -432,13 +434,14 @@ def research_all(prompt: str, schema: Path, workdir: Path, label: str, providers
     return {p: results[p] for p in providers if p in results}
 
 
-def structured(prompt: str, workdir: Path, label: str, schema: str) -> dict:
+def structured(prompt: str, workdir: Path, label: str, schema: str, provider: str) -> dict:
+    routing.require(provider, provider_levels())
     try:
-        # Deux sessions indépendantes, sans outils ni reprise du contexte de recherche.
-        raw = RUNNERS["claude"](prompt, workdir, label, SCHEMAS / f"{schema}.schema.json", False)
+        raw = RUNNERS[provider](prompt, workdir, label, SCHEMAS / f"{schema}.schema.json", False)
         return json.loads(raw)
-    except (OSError, ValueError, TypeError, AttributeError, RecursionError, subprocess.TimeoutExpired, PipelineError) as exc:
-        raise PipelineError(f"{label} indisponible, publication bloquée ({type(exc).__name__})") from exc
+    except (OSError, KeyError, ValueError, TypeError, AttributeError, RecursionError,
+            subprocess.TimeoutExpired, PipelineError) as exc:
+        raise PipelineError(f"{label} ({provider}) indisponible, publication bloquée ({type(exc).__name__})") from None
 
 
 def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict]) -> tuple[str, str]:
@@ -478,7 +481,8 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
     try:
         # L’extrait complet peut avoir changé au-delà des 1 200 caractères du prompt.
         inputs = (prompt, pool)
-        data = ed.steps.get("synthesis", inputs) or structured(prompt, workdir, "synthesis", "claims")
+        data = ed.steps.get("synthesis", inputs) or structured(
+            prompt, workdir, "synthesis", "claims", ed.roles.writer)
         draft = claims.parse_draft(data, ed.kind, pool, EMOJI, rejected, normalize_typography)
         for row in rejected:
             log(f"proposition {row['id']} écartée : {row['reason']}")
@@ -504,7 +508,8 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
                 {"claims": batch, "pages": pages}, ensure_ascii=False))
             label = f"verification-{index}"
             log(f"{label} : {len(batch)} affirmation(s)")
-            response = ed.steps.get(label, prompt) or structured(prompt, workdir, label, "verification")
+            response = ed.steps.get(label, prompt) or structured(
+                prompt, workdir, label, "verification", ed.roles.verifier)
             audit.extend(claims.decisions(batch, response, pool))
             if not claims.contains_private(response):
                 ed.steps.save(label, prompt, response)
@@ -529,7 +534,7 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         summary += f" Propositions écartées avant vérification : {len(rejected)}."
     log(summary)
     return body, (f"Références examinées : {stats}. Vérification séparée sans outils sur extraits datés "
-                  f"(claude, {CLAUDE_MODEL}). {summary}")
+                  f"({ed.roles.verifier}, {MODEL_NAMES[ed.roles.verifier]}). {summary}")
 
 
 # --------------------------------------------------------------------------- liens
@@ -1162,12 +1167,15 @@ def write_atomic(path: Path, text: str) -> None:
         Path(tmp.name).unlink(missing_ok=True)
 
 
-def pick_providers(requested: list[str]) -> tuple[list[str], list[str]]:
+def pick_providers(researchers: list[str], roles: routing.Roles) -> tuple[list[str], list[str]]:
     levels = provider_levels()
-    usable = [p for p in requested if levels.get(p) != "red"]
-    missing = [f"{p} (budget épuisé)" for p in requested if p not in usable]
+    for provider in roles:
+        routing.require(provider, levels)
+    reasons = {p: routing.unavailable(p, levels) for p in researchers}
+    usable = [p for p in researchers if not reasons[p]]
+    missing = [reason for reason in reasons.values() if reason]
     if not usable:
-        raise PipelineError("tous les fournisseurs sont au niveau red dans agents-usage")
+        raise PipelineError("recherche indisponible : " + ", ".join(missing))
     return usable, missing
 
 
@@ -1337,7 +1345,8 @@ def build_weekly(ed: Edition, workdir: Path, providers: list[str], missing: list
              f"Relances déclarées : {len(stats.get('rechecks', []))}. "
              "Le nombre de recherches ou de liens ne garantit pas une confirmation indépendante.")
     text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
-            + body.strip() + "\n" + method_section(ed, steps, "claude", missing + failed, extra + " " + verification))
+            + body.strip() + "\n" + method_section(ed, steps, ed.roles.writer, missing + failed,
+                                                  extra + " " + verification))
     ed.write(ed.path, text)
 
 
@@ -1379,7 +1388,8 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
         "gaps": [[s.isoformat(), e.isoformat()] for s, e in gaps]})
     text = (header(ed, f"ai-monthly de {month}", f"Synthèse du mois, publiée le {fr_date(ed.published)}",
                    stats_by_step)
-            + body.strip() + "\n" + method_section(ed, stats_by_step, "claude", missing + failed, extra + " " + verification))
+            + body.strip() + "\n" + method_section(ed, stats_by_step, ed.roles.writer, missing + failed,
+                                                  extra + " " + verification))
     ed.write(ed.path, text)
 
 
@@ -1449,7 +1459,8 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     steps = {"Recherche d'impact": stats}
     text = (header(ed, f"ai-yearly, rétrospective {ed.published.year}",
                    f"L'année {ed.published.year} en IA, publiée le {fr_date(ed.published)}", steps)
-            + body.strip() + "\n" + method_section(ed, steps, "claude", missing + failed, extra + " " + verification))
+            + body.strip() + "\n" + method_section(ed, steps, ed.roles.writer, missing + failed,
+                                                  extra + " " + verification))
     ed.write(ed.path, text)
 
 
@@ -1592,7 +1603,8 @@ def ensure_runs() -> None:
     RUNS.mkdir(exist_ok=True, mode=0o700)
 
 
-def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path | None:
+def produce(ed: Edition, requested: list[str], push: bool, force: bool, *,
+            researchers: list[str] | None = None, roles: routing.Roles | None = None) -> Path | None:
     """Renvoie le chemin produit ou repris, ou None si l'édition existait déjà."""
     ensure_runs()
     if push:
@@ -1606,19 +1618,19 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool) -> Path 
     elif ed.path.exists() and not force:
         return None
 
-    providers, missing = pick_providers(requested)
-    if "claude" not in providers:
-        raise PipelineError("vérificateur sans outils indisponible (claude requis)")
+    researchers, roles = routing.choose(requested, researchers, *(roles or ()))
+    providers, missing = pick_providers(researchers, roles)
     workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=RUNS))
     log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
     built = Edition(ed.kind, ed.published, workdir)
+    built.roles = roles
     built.feeds = ed.feeds
     built.archive = push
     name = f"resume-{'publish' if push else 'draft'}-{ed.kind}-{ed.published}"
     receipt = git("rev-parse", "--git-path", name)
     if receipt:
         context = dict(today=today_paris().isoformat(), published=str(ed), force=force,
-                       requested=requested, providers=providers,
+                       requested=requested, researchers=researchers, providers=providers, roles=roles,
                        versions=[sys.version, CODEX_MODEL, CODEX_EFFORT, CLAUDE_MODEL, CLAUDE_EFFORT],
                        loaded=LOADED_CODE, code=checkpoints.files(Path(__file__).resolve().parent, "*.py"),
                        prompts=checkpoints.files(PROMPTS, "*.md"), schemas=checkpoints.files(SCHEMAS, "*.json"))
@@ -1643,12 +1655,13 @@ def main(argv: list[str] | None = None) -> int:
     p_due.add_argument("--today", type=dt.date.fromisoformat, default=None)
     p_due.add_argument("--dry-run", action="store_true")
     p_due.add_argument("--no-push", action="store_true")
+    routing.add_options(p_due)
     for kind in BUILDERS:
         p = sub.add_parser(kind, help=f"produit une édition {kind}")
         p.add_argument("--date", type=dt.date.fromisoformat, default=None, help="date de publication")
         p.add_argument("--no-push", action="store_true")
         p.add_argument("--force", action="store_true", help="régénère même si le fichier existe")
-        p.add_argument("--providers", default=",".join(PROVIDERS))
+        routing.add_options(p)
     args = parser.parse_args(argv)
     if getattr(args, "force", False) and not args.no_push:
         parser.error("--force exige --no-push : une édition publiée ne se réécrit pas")
@@ -1668,6 +1681,8 @@ def main(argv: list[str] | None = None) -> int:
 
     daily_snapshot = None
     try:
+        researchers, roles = routing.choose(args.providers, args.researchers, args.writer, args.verifier,
+                                            args.cross_check)
         if args.command == "due":
             global _deadline
             today = args.today or today_paris()
@@ -1691,7 +1706,7 @@ def main(argv: list[str] | None = None) -> int:
             for ed in editions:  # un échec n'empêche pas les éditions suivantes
                 try:
                     ed.feeds = snapshot
-                    path = produce(ed, list(PROVIDERS), push=push, force=False)
+                    path = produce(ed, args.providers, push=push, force=False, researchers=researchers, roles=roles)
                     if path is not None:
                         done.append(str(path.relative_to(ROOT)))
                 except (OSError, PipelineError) as exc:
@@ -1705,12 +1720,12 @@ def main(argv: list[str] | None = None) -> int:
                 print("ÉCHEC : " + " ; ".join(failures), file=sys.stderr)
                 return 1
             return 0
-        providers = [p.strip() for p in args.providers.split(",") if p.strip() in PROVIDERS]
         ed = Edition(args.command, args.date) if args.date else default_edition(args.command, today_paris())
         if not args.no_push:
             pull_rebase()
         ed.feeds = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related, refresh=False)
-        path = produce(ed, providers, push=not args.no_push, force=args.force)
+        path = produce(ed, args.providers, push=not args.no_push, force=args.force,
+                       researchers=researchers, roles=roles)
         if path is None:
             print(f"RIEN À FAIRE ({ed.path.relative_to(ROOT)})")
             return 0

@@ -312,6 +312,8 @@ class ClaimsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "5/6 .*5 groupe.*5 page"):
             claims.render_verified("yearly", draft, audit, self.pool)
 
+    @mock.patch.object(wt.routing, "which", lambda name: name)
+    @mock.patch.object(wt, "provider_levels", lambda: {})
     def test_check_sees_other_pages_and_never_uses_research_summary_as_evidence(self):
         with tempfile.TemporaryDirectory() as work:
             ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
@@ -335,15 +337,6 @@ class ClaimsTests(unittest.TestCase):
             self.assertNotIn(TEXT, trace)
             self.assertNotIn("Démenti publié", trace)
             self.assertIn("contredit", trace)
-
-    def test_verifier_command_has_no_tools(self):
-        with tempfile.TemporaryDirectory() as work, mock.patch.object(
-                subprocess, "run", return_value=subprocess.CompletedProcess([], 0, '{"structured_output":{}}')) as run:
-            wt.run_claude("message", Path(work), "verification", wt.SCHEMAS / "verification.schema.json", False)
-            args = run.call_args.args[0]
-            self.assertEqual(args[args.index("--tools") + 1], "")
-            for option in ("--strict-mcp-config", "--restricted", "--safe-mode", "--no-session-persistence"):
-                self.assertIn(option, args)
 
 
 class FetchTests(unittest.TestCase):

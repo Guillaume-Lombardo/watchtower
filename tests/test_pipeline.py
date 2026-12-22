@@ -99,6 +99,7 @@ class PipelineTests(unittest.TestCase):
             mock.patch.dict(wt.RUNNERS, {"codex": fake_runner("codex"), "claude": fake_runner("claude")}),
             mock.patch.object(wt, "check_urls", fake_pages),
             mock.patch.object(wt, "provider_levels", lambda: {}),
+            mock.patch.object(wt.routing, "which", side_effect=lambda name: name),
             mock.patch.object(wt, "git", lambda *a, **k: ""),
             mock.patch.object(wt, "archive_paths", lambda pattern: sorted(self.root.glob(pattern))),
             mock.patch.object(wt, "archive_text", Path.read_text),

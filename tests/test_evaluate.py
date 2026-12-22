@@ -12,6 +12,8 @@ import evaluate as ev  # noqa: E402
 
 class EvaluationTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(mock.patch.object(ev.wt.routing, "which", side_effect=lambda name: name))
+        self.enterContext(mock.patch.object(ev.wt, "provider_levels", return_value={}))
         self.data = json.loads(ev.CORPUS.read_text(encoding="utf-8"))
 
     def assert_no_regression(self, report):
@@ -137,3 +139,13 @@ class EvaluationTests(unittest.TestCase):
                     mock.patch("sys.stderr"), mock.patch("sys.stdout", new_callable=io.StringIO) as out:
                 self.assertEqual(ev.main(["--semantic"]), 2)
                 self.assertEqual(out.getvalue(), "")
+
+    def test_semantic_no_fallback_on_budget_change_or_incomplete_decisions(self):
+        from test_pipeline import fake_runner, wt
+        for levels, result in (([{}, {"codex": "red"}], None), ([{}], '{"decisions":[]}')):
+            runner = mock.Mock(wraps=fake_runner("codex")) if result is None else mock.Mock(return_value=result)
+            with mock.patch.dict(wt.RUNNERS, {"codex": runner, "claude": mock.Mock(side_effect=AssertionError)}), \
+                    mock.patch.object(wt, "provider_levels", side_effect=levels), \
+                    self.assertRaises((wt.PipelineError, ValueError)):
+                ev.run(self.data, True, "codex")
+            self.assertEqual(runner.call_count, 1)

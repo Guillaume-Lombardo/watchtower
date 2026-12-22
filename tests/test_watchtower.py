@@ -301,6 +301,8 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(sorted(r["reason"] for r in rejected),
                          ["pas une page tendance X", "tendance hors période ou non datée"])
 
+    @mock.patch.object(wt.routing, "which", lambda name: name)
+    @mock.patch.object(wt, "provider_levels", lambda: {})
     def test_trends_scan_is_tried_once(self):
         calls = []
 

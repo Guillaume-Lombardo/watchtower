@@ -203,9 +203,9 @@ saine du dossier.
   de huit phrases au plus,
   sur 60 extraits maximum par appel, chacun limité à 3 000 caractères. Le budget du passage
   planifié reste de 100 minutes. Le dossier privé de travail contient le prompt de rédaction.
-- La rédaction et le contrôle utilisent le même fournisseur dans des sessions distinctes sans outils.
-  La CLI `claude` avec `--restricted`, `--safe-mode`, `--strict-mcp-config` et `--tools ""` est
-  requise pour générer une édition. Une sélection `--providers codex` seule ne permet pas de publier.
+- La rédaction et le contrôle utilisent des sessions distinctes sans outils.
+  Par défaut, le même fournisseur assure ces deux rôles. On peut
+  [choisir les fournisseurs par rôle et exiger un contrôle croisé](docs/fournisseurs.md).
   Des erreurs corrélées, une injection dans un extrait, une confusion entre reprise et confirmation
   indépendante ou une contradiction hors des extraits restent possibles. Le contrôle numérique
   interprète les virgules devant trois chiffres comme des séparateurs de milliers hors zéro initial,
