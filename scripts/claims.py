@@ -87,17 +87,25 @@ def page_info(url: str, role: str, page: dict | None, start: str, end: str) -> d
     return dict(state=state, date=day, excerpt=text, host=host)
 
 
-def candidates(ed, events: list[dict], topics: list[dict]) -> list[dict]:
+def candidates(ed, events: list[dict], topics: list[dict], excluded: Counter | None = None) -> list[dict]:
     """Pas de lien tiré du Markdown. Chaque référence appartient à une occurrence ou un sujet d'impact."""
     rows = []
     start, end = ed.start.isoformat(), ed.end.isoformat()
+    if excluded is None:
+        excluded = Counter()
 
     def eligible(url, role):
-        return page_info(url, role, ed.pages.get(url), start, end)["state"] in ("à_lire", "lisible")
+        state = page_info(url, role, ed.pages.get(url), start, end)["state"]
+        if state in ("à_lire", "lisible"):
+            return True
+        excluded[state] += 1
+        return False
 
     def include(group, limit):
         if len(group) <= MAX_BATCH_PAGES and len(rows) + len(group) <= limit:
             rows.extend(group)
+        else:
+            excluded["hors_plafond"] += len(group)
 
     # Le rang I… reste celui du sujet archivé, même si un groupe précédent ne tient pas.
     for topic in topics:

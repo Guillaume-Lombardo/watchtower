@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest import mock
 
@@ -70,8 +71,11 @@ class ClaimsTests(unittest.TestCase):
         ed.pages = {URL + "/empty": page(""), URL + "/undated": dict(page(), page_date=None),
                     URL + "/old": dict(page(), page_date="2026-11-30"),
                     URL + "/dead": dict(page(), verdict="unverifiable")}
+        excluded = Counter()
         with mock.patch.object(claims, "MAX_PAGES", 2):
-            rows = claims.candidates(ed, [first, event(2)], [])
+            rows = claims.candidates(ed, [first, event(2)], [], excluded)
+        self.assertEqual(excluded, {"signal_X": 3, "adresse_refusée": 1, "vide": 1, "sans_date": 1,
+                                    "hors_période": 1, "indisponible": 1})
         self.assertEqual([r["url"] for r in rows], [URL, URL + "/2/0"])
         pool = claims.catalogue(rows, {URL: page()}, DAY, DAY)
         self.assertEqual([r["state"] for r in pool.values()], ["lisible", "indisponible"])
@@ -87,7 +91,9 @@ class ClaimsTests(unittest.TestCase):
         topics[-1]["evidence"].insert(0, dict(role="perception", date=DAY, url="https://x.com/test"))
         events = [event(0, size=61), *[event(i, size=2) for i in range(1, 20)],
                   event(20, size=3), event(21, size=2)]
-        rows = claims.candidates(ed, events, topics)
+        excluded = Counter()
+        rows = claims.candidates(ed, events, topics, excluded)
+        self.assertEqual(excluded, {"signal_X": 1, "hors_plafond": 66})
         self.assertEqual(len(rows), 160)
         self.assertEqual([r["group"] for r in rows[:120]], [f"I{i}" for i in range(1, 18) for _ in range(7)] + ["I19"])
         self.assertEqual(rows[119]["role"], "impact")

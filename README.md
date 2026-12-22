@@ -84,6 +84,8 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    E renvoient à une occurrence de `events.json` ou du registre reconstruit, I au rang du sujet
    dans `impact.validated.json` (à partir de 1). Chaque sujet annuel conserve ce même identifiant
    dans `group`, même si ses preuves dépassent la limite du catalogue.
+   La méthode et le champ `excluded` comptent par motif les liens refusés avant dédoublonnage
+   et les références des groupes écartés pour dépassement des plafonds, sans publier leurs URL.
    Le mensuel et la rétrospective ne retiennent que la première proposition étayée de chaque
    phrase, toutes rubriques confondues. L’audit garde tous les verdicts. Seules les phrases
    retenues ont une `published_section` non nulle et une `position` dans l’ordre de lecture.

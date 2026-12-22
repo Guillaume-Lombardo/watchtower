@@ -436,13 +436,16 @@ def structured(prompt: str, workdir: Path, label: str, schema: str) -> dict:
 
 
 def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict]) -> tuple[str, str]:
-    rows = claims.candidates(ed, events, topics)
+    excluded = Counter()
+    rows = claims.candidates(ed, events, topics, excluded)
     missing = {r["url"] for r in rows} - ed.pages.keys()
     if missing:
         ed.pages.update(check_urls(missing))
     pool = claims.catalogue(rows, ed.pages, ed.start.isoformat(), ed.end.isoformat())
     states = Counter(p["state"] for p in pool.values())
-    stats = ", ".join(f"{key} ({n})" for key, n in sorted(states.items()))
+    stats = ", ".join(f"{key} ({n})" for key, n in sorted(states.items())) or "aucune"
+    if excluded:
+        stats += ". Écartées avant le catalogue : " + ", ".join(f"{k} ({n})" for k, n in sorted(excluded.items()))
     log(f"références examinées : {stats}")
     usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
     if len({p["group"] for p in usable.values()}) < 5:
@@ -482,7 +485,8 @@ def synthesize(ed: Edition, workdir: Path, events: list[dict], topics: list[dict
         try:
             body, summary = claims.render_verified(ed.kind, draft, audit, pool)
         finally:
-            ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool), "decisions": audit})
+            ed.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool),
+                                        "excluded": dict(sorted(excluded.items())), "decisions": audit})
         if ed.kind == "weekly":
             selected = [dict(c, section=d["published_section"]) for c, d in zip(draft, audit)
                         if d["published_section"]]
