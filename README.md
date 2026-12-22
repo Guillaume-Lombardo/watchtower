@@ -247,7 +247,7 @@ publiées. Le champ `published` date la parution, `proofs[].date` la page citée
 from datetime import date
 from scripts import fact_memory, watchtower
 
-rows = fact_memory.timeline(watchtower.RUNS, watchtower.git, through=date(2026, 12, 20))
+rows = fact_memory.timeline(watchtower.RUNS, watchtower.repository().git, through=date(2026, 12, 20))
 statements = [row for row in rows if row["category"] == "published" and not row["corrections"]]
 ```
 
