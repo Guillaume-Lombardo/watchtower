@@ -95,6 +95,16 @@ class ResumeTests(unittest.TestCase):
                 self.interrupt("synthesis")
         self.assertEqual(self.calls["research"], before + 2)
 
+    def test_role_change_invalidates_identical_prompts_and_verdicts(self):
+        with mock.patch.dict(wt.RUNNERS, {"codex": self.run_provider}):
+            self.fail = "verification-2"
+            for writer, verifier in (("claude", "claude"), ("codex", "claude"), ("codex", "codex")):
+                with self.assertRaisesRegex(wt.PipelineError, self.fail):
+                    wt.produce(self.ed, list(wt.PROVIDERS), push=False, force=False,
+                               researchers=["claude"], roles=wt.routing.Roles(writer, verifier))
+        self.assertEqual(self.calls["synthesis"], 3)
+        self.assertEqual(self.calls["verification-1"], 3)
+
     def test_new_archive_and_provider_budget(self):
         self.interrupt("synthesis")
         with mock.patch.object(wt, "provider_levels", return_value={"claude": "red"}):

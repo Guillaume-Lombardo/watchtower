@@ -94,7 +94,7 @@ def verify(ed, batch, pool, workdir):
              if page["state"] == "lisible" and page["group"] in groups}
     prompt = rules + wt.render("verify.md", period=wt.fr_range(ed.start, ed.end),
                                data=json.dumps({"claims": batch, "pages": pages}, ensure_ascii=False))
-    return wt.structured(prompt, workdir, "evaluation", "verification")
+    return wt.structured(prompt, workdir, "evaluation", "verification", ed.roles.verifier)
 
 
 def evaluate(ed, pool, roles, batches, workdir):
@@ -136,17 +136,20 @@ def counts(results):
     return {key: totals[key] for key in ("TP", "TN", "FP", "FN")}
 
 
-def run(corpus, semantic):
+def run(corpus, semantic, verifier="claude"):
     if claims.contains_private(corpus) or set(corpus) != set(claims.SECTIONS):
         raise ValueError("corpus privé ou horizons incomplets")
     editions = []
     for horizon, data in corpus.items():
         ed = wt.Edition(horizon, dt.date.fromisoformat(data["published"]))
+        ed.roles = wt.routing.Roles(verifier=verifier)
         if not data["pairs"]:
             raise ValueError("horizon vide")
         editions.append((ed, *prepare(ed, data["pairs"])))
 
     report = {"mode": "semantic" if semantic else "offline", "horizons": {}}
+    if semantic:
+        report.update(verifier=verifier, model=wt.MODEL_NAMES[verifier])
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         for ed, pool, roles, batches in editions:
@@ -160,12 +163,15 @@ def run(corpus, semantic):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--semantic", action="store_true", help="appeler le vérificateur de production")
+    parser.add_argument("--verifier", choices=wt.PROVIDERS, help="fournisseur du contrôle sémantique")
     parser.add_argument("--max-fp", type=int, default=0, help="faux positifs tolérés (défaut 0)")
     args = parser.parse_args(argv)
+    if args.verifier and not args.semantic:
+        parser.error("--verifier exige --semantic")
     if args.max_fp < 0:
         parser.error("--max-fp doit être positif ou nul")
     try:
-        report = run(json.loads(CORPUS.read_text(encoding="utf-8")), args.semantic)
+        report = run(json.loads(CORPUS.read_text(encoding="utf-8")), args.semantic, args.verifier or "claude")
     except (OSError, ValueError, TypeError, KeyError, AttributeError, wt.PipelineError) as exc:
         print(f"Évaluation interrompue ({type(exc).__name__})", file=sys.stderr)
         return 2

@@ -52,6 +52,7 @@ class PublishTests(unittest.TestCase):
             mock.patch.dict(wt.RUNNERS, {"codex": counting, "claude": counting}),
             mock.patch.object(wt, "check_urls", fake_pages),
             mock.patch.object(wt, "provider_levels", lambda: {}),
+            mock.patch.object(wt.routing, "which", side_effect=lambda name: name),
             mock.patch.object(wt, "_deadline", None),
         ]
         for p in patches:
