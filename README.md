@@ -178,7 +178,11 @@ Une version inconnue, un fichier illisible ou un lien suspect déclenchent une a
 le journal et la publication peut continuer. Avant toute intervention, conserver une copie
 privée du dossier hors passage et vérifier les permissions, l’intégrité et la version de la base.
 Le script ne réinitialise pas une base existante. Les observations perdues pendant une panne
-ne sont pas reconstituées.
+ne sont pas reconstituées. Une interruption à la toute première création peut laisser un
+dossier sans base ou un fichier vide. Si vous avez confirmé qu’il s’agit bien d’une première
+création interrompue, déplacez ce dossier à part sous `runs/` entre deux passages pour laisser
+le suivant initialiser l’archive. Si la base contenait déjà des données, restaurez une copie
+saine du dossier.
 
 ### Coûts et limites
 
