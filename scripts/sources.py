@@ -122,12 +122,17 @@ class Article(HTMLParser):
         nested = parent.content is not self.main and parent.content is not self.page
         # Un article sans schéma propre peut prolonger le conteneur de ses métadonnées.
         if nested and tag == "article" and not kind and "itemscope" not in attr:
-            if prop == "articlebody" or (not prop and parent.content.dates and not parent.content.parts):
+            wrapper = (not prop and parent.tag == "div" and parent.content.dates and not parent.content.parts
+                       and not any(frame.tag == "article" for frame in self.stack))
+            if prop == "articlebody" or wrapper:
                 article = False
         parent.dateline = None  # Un libellé, lien ou autre balise invalide la date en texte seul.
         ctx = replace(parent, tag=tag)
         if tag not in self.void:
             self.stack.append(ctx)
+        # Une carte peut placer son titre dans le lien dont on exclut le texte.
+        if tag in ("h2", "h3", "h4", "h5", "h6") and not parent.hidden:
+            parent.content.subheading = True
         if (parent.hidden or tag in self.skip or "hidden" in attr or attr.get("aria-hidden") == "true"
                 or (article and nested and (parent.content.title or parent.content.body or parent.content.dates))
                 or (parent.link and (tag in self.blocks or article))):
@@ -155,8 +160,6 @@ class Article(HTMLParser):
             ctx.content.parts.append(" ")
         if tag == "h1":
             ctx.content.title = True
-        elif tag in ("h2", "h3", "h4", "h5", "h6"):
-            ctx.content.subheading = True
         if (tag == "p" and not ctx.foreign and not ctx.content.title and "text-meta" in attr.get("class", "").split()
                 and ((self.host == "openai.com" and self.articles and ctx.content is self.articles[-1])
                      or (self.host == "deploymentsafety.openai.com" and ctx.content is self.main))):

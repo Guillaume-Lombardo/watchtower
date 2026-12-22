@@ -98,8 +98,14 @@ class PublicationTests(unittest.TestCase):
                 '<main><h1>Titre</h1><article><time itemprop="datePublished" datetime="2026-12-09"></time>'
                 f'<p>{TEXT}</p></article></main>')
         self.assertEqual(check(html)["excerpt"], TEXT)
-        self.assertFalse(check(html.replace("<article>", "<article><h3>Voisin</h3>"))["excerpt"])
+        for heading in ("<h3>Voisin</h3>", '<a href="/next"><h3>Voisin</h3></a>'):
+            self.assertFalse(check(html.replace("<article>", "<article>" + heading))["excerpt"])
         self.assertFalse(check(html.replace('datetime="2026-12-09"', 'datetime="2026-12-10"'))["excerpt"])
+
+    def test_dated_article_with_unmarked_neighbor(self):
+        html = ('<main><article><time itemprop="datePublished" datetime="2026-12-09"></time>'
+                f'<div>Corps bref</div><article><h3>Voisin</h3><p>{TEXT}</p></article></article></main>')
+        self.assertEqual(check(html)["excerpt"], "")
 
     def test_article_identified_by_its_page(self):
         html = (f'<h1>Titre</h1><div itemscope itemtype="https://schema.org/NewsArticle">'

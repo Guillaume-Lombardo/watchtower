@@ -15,6 +15,13 @@ le libellé « Published » est requis. Un horodatage avec décalage donne le jo
 au même niveau, la page reste sans date. Une modification, une date générique,
 un événement ou un lien voisin ne suffit pas. Ces indices restent déclaratifs.
 
+Le balisage ne permet pas toujours de distinguer un corps de texte d’un renvoi.
+Sous un titre externe, la reprise d’un corps daté sans balisage principal exige
+une date de page concordante et aucun intertitre, même dans un lien. Des corps
+légitimes peuvent donc rester vides. À l’inverse, un premier article non daté
+plus long que le texte principal peut être une carte voisine. Ce risque subsiste
+quand ni le titre ni le balisage ne permettent d’identifier l’article.
+
 ## Rejeu des hebdos de décembre 2026
 
 Le 22 décembre, on a repris les URL principales et secondaires des entrées
