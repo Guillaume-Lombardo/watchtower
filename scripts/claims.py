@@ -9,16 +9,17 @@ from collections import Counter, defaultdict
 from itertools import zip_longest
 
 if __package__:
-    from . import event_memory as memory, sources, weekly
+    from . import event_memory as memory, sources, weekly, retrospective
 else:
-    import event_memory as memory, sources, weekly
+    import event_memory as memory, sources, weekly, retrospective
 
 SECTIONS = {
     "weekly": weekly.SECTIONS,
-    "monthly": ["Le mois en bref", "Les tendances du mois", "Par thème", "Les chiffres du mois",
+    "monthly": [retrospective.CHANGES, retrospective.BRIEF, retrospective.WATCH,
+                "Les tendances du mois", "Par thème", "Les chiffres du mois",
                 "Ce qui monte, ce qui retombe", "À surveiller le mois prochain"],
-    "yearly": ["L'année en bref", "Les grands sujets de l'année", "Perceptions initiales",
-               "Impact constaté", "À surveiller"],
+    "yearly": [retrospective.PAIRS, retrospective.IMPACT, retrospective.YEAR,
+               "Les grands sujets de l'année", retrospective.PERCEPTION, "À surveiller"],
 }
 KINDS = {"fait": "Fait", "annonce": "Annonce", "perception": "Perception", "impact": "Impact"}
 MAX_CLAIMS = 32
@@ -51,7 +52,7 @@ def balanced(rows: list[dict], kind: str):
     buckets = defaultdict(lambda: defaultdict(list))
     for row in sorted(rows, key=lambda r: (r["event_id"], r["published"], r.get("edition", ""), r.get("url", ""))):
         day = dt.date.fromisoformat(row["date"])
-        period = day.month if kind == "yearly" else day.isocalendar()[:2] if kind == "monthly" else day
+        period = (day.year, day.month) if kind == "yearly" else day.isocalendar()[:2] if kind == "monthly" else day
         priority = (row["status"] == "repeat", -row["importance"])
         buckets[priority][period].append(row)
     for priority in sorted(buckets):
@@ -182,7 +183,10 @@ def parse_claim(row, edition: str, pool: dict, emoji: re.Pattern, normalize) -> 
         raise ValueError("structure invalide")
     if normalize:
         text = normalize(text).replace("\u00a0", " ").replace("\u202f", " ")
-    if (row["section"] not in SECTIONS[edition] or kind not in KINDS
+    sections = SECTIONS[edition]
+    if edition == "monthly":
+        sections = sections + retrospective.THREADS
+    if (row["section"] not in sections or kind not in KINDS
             or not 10 <= len(text) <= 420 or text != text.strip()
             or not text.isprintable() or emoji.search(text) or PRIVATE.search(text)
             or re.search(r"[<>\[\]\\`*#~|&]|://|www\.", text, re.I)):
@@ -196,6 +200,7 @@ def parse_claim(row, edition: str, pool: dict, emoji: re.Pattern, normalize) -> 
             or (kind in ("impact", "perception") and (edition != "yearly" or roles != {kind}))
             or (kind == "fait" and roles != {"source"})
             or (kind == "annonce" and not roles <= {"source", "annonce"})
+            or row["section"] in (retrospective.CHANGES, retrospective.PAIRS)
             or (row["section"] == "Impact constaté") != (kind == "impact")
             or (row["section"] == "Perceptions initiales") != (kind == "perception")):
         raise ValueError("rôle de preuve incompatible")
@@ -225,15 +230,15 @@ def batches(draft: list[dict], usable: dict):
     """Ne pas couper les preuves d'un groupe pour tenir dans le contexte."""
     sizes = Counter(p["group"] for p in usable.values())
     batch, groups = [], set()
-    for claim in draft:
-        group = claim["group"]
-        if sizes[group] > MAX_BATCH_PAGES:
+    for block in retrospective.blocks(draft):
+        combined = {c["group"] for c in block}
+        if len(block) > 8 or sum(sizes[g] for g in combined) > MAX_BATCH_PAGES:
             raise ValueError("groupe trop volumineux")
-        if len(batch) == 8 or sum(sizes[g] for g in groups | {group}) > MAX_BATCH_PAGES:
+        if len(batch) + len(block) > 8 or sum(sizes[g] for g in groups | combined) > MAX_BATCH_PAGES:
             yield batch
             batch, groups = [], set()
-        batch.append(claim)
-        groups.add(group)
+        batch.extend(block)
+        groups.update(combined)
     if batch:
         yield batch
 
@@ -303,14 +308,8 @@ def render_verified(edition: str, draft: list[dict], audit: list[dict], pool: di
     if edition == "weekly":
         selected = weekly.select(draft, audit, pool, rendered)
     else:
-        # Conserver le verdict de chaque proposition, mais ne compter que la
-        # première occurrence étayée de chaque phrase, toutes rubriques confondues.
-        for decision in audit:
-            decision["published_section"] = None
-        unique = {}
-        for claim in selected:
-            unique.setdefault(claim["text"].casefold().rstrip("."), claim)
-        selected = sorted(unique.values(), key=lambda c: SECTIONS[edition].index(c["section"]))
+        selected = sorted(retrospective.select(draft, audit, pool),
+                          key=lambda c: SECTIONS[edition].index(c["section"]))
     sections = {s: [] for s in SECTIONS[edition]}
     groups, urls, impacts = set(), set(), set()
     for position, claim in enumerate(selected, 1):
@@ -320,6 +319,11 @@ def render_verified(edition: str, draft: list[dict], audit: list[dict], pool: di
         decisions[claim["id"]].update(published_section=name, position=position)
         if edition == "weekly" and name == weekly.DOSSIERS and claim["group"] in groups:
             line = "  " + line
+        if name in (retrospective.CHANGES, retrospective.PAIRS):
+            if claim["continued"]:
+                line = "  " + line
+            elif lines:
+                lines.append("")
         lines.append(line)
         groups.add(claim["group"])
         urls.update(memory.article(pool[r]["url"]) for r in claim["refs"])

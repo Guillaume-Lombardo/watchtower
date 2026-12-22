@@ -14,8 +14,8 @@ hardware, logiciel, sociétés, recherche et régulation.
 | Newsletter | Dossier | Parution | Contenu |
 |---|---|---|---|
 | **ai-weekly** | [`weekly/`](weekly/) | chaque lundi vers 7 h (heure de Paris) | l'actualité de la semaine précédente, du lundi au dimanche |
-| **ai-monthly** | [`monthly/`](monthly/) | le 1er de chaque mois | synthèse du mois précédent : tendances, chiffres, ce qui monte et ce qui retombe |
-| **ai-yearly** | [`yearly/`](yearly/) | vers le 20 décembre | rétrospective de l'année et analyse d'impact : ce qui semblait important sans l'être, ce qui semblait annexe et a compté |
+| **ai-monthly** | [`monthly/`](monthly/) | le 1er de chaque mois | les transformations du mois précédent, leurs étapes datées et les engagements à suivre |
+| **ai-yearly** | [`yearly/`](yearly/) | le 20 décembre | les attentes initiales confrontées aux effets observés, sujet par sujet |
 
 Les fichiers sont nommés `AAAA-MM-JJ_<newsletter>.md`, d'après leur date de parution. Première
 édition : ai-weekly du 23 novembre 2026.
@@ -42,6 +42,34 @@ proposé et l'ordre de rédaction en cas d'égalité. Il ne garde qu'une rubriqu
 écarte les phrases identiques et omet les rubriques vides. Les seuils restent de huit événements
 distincts hors reprises avant rédaction et de cinq groupes et cinq pages distinctes dans le rendu.
 La qualification des conséquences, des rectifications et des suites dépend du contrôle de sens.
+
+### Lire les trajectoires du mois et de l’année
+
+Le **mensuel** couvre le mois civil précédent, du premier au dernier jour inclus. Dans
+**Évolutions du mois**, chaque liste suit un sujet précis, par exemple une expérimentation
+puis son ouverture à de nouveaux publics. Chaque étape a ses propres références. Les dates
+des liens sont celles des pages, qui peuvent différer des dates des faits indiquées dans le
+texte. Le script trie les étapes par première page citée et exige au moins deux dates et des
+pages distinctes. Si le contrôle ne laisse qu’un point, celui-ci rejoint **Le mois en bref**.
+**Engagements à suivre** exige une annonce attribuée, encore à venir, avec une source primaire.
+
+La **rétrospective** paraît le 20 décembre et s’arrête au 19 décembre inclus. La première
+couvre le 1er janvier au 19 décembre 2026. La suivante commence le lendemain de la fin de la
+dernière rétrospective publiée. Ainsi, celle de 2027 couvre le 20 décembre 2026 au 19 décembre
+2027 inclus. Une année manquée allonge la période. Sans archive antérieure disponible après
+2026, le début par défaut est le 20 décembre de l’année précédente.
+
+Dans **Attentes et effets observés**, une attente attribuée précède le constat corroboré du
+même sujet. Toutes ses références doivent être antérieures aux pages du premier constat.
+Une attente isolée disparaît. Un effet solide peut rester seul dans **Impact constaté**.
+**L’année en bref** conserve les autres jalons vérifiés. La popularité d’une annonce, la
+succession de deux événements et l’absence de nouvelles ne démontrent ni effet, ni lien de
+cause à effet, ni abandon. L’absence d’une rubrique peut simplement tenir au manque de preuves.
+
+Les rapprochements proposés sont contrôlés ensemble, puis recomposés après les rejets et le
+dédoublonnage. L’identité du sujet et la comparabilité des mesures dépendent du contrôle de
+sens. Chaque phrase doit être autonome. Les seuils de cinq groupes et cinq pages s’appliquent
+au texte final. L’annuel exige en plus six sujets présélectionnés et au moins un impact publié.
 
 ## Méthode
 
@@ -94,11 +122,19 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    phrase, toutes rubriques confondues. L’audit garde tous les verdicts. Seules les phrases
    retenues ont une `published_section` non nulle et une `position` dans l’ordre de lecture.
 
-Le mensuel complète les jours sans hebdo par une recherche. La rétrospective utilise les archives
-pour guider sa recherche d'impact. Les deux bilans relisent les pages des événements historiques
-éligibles, y compris pour les archives antérieures au registre. Le texte des anciennes éditions et
-leurs liens isolés ne peuvent pas servir de preuve. Une page disparue ou modifiée peut donc empêcher
-une reprise. L'historique publié n'est jamais réécrit.
+Le mensuel complète les jours sans hebdo par une recherche. Les engagements déjà publiés au
+début de ces jours orientent les relances. La recherche d’impact annuelle utilise la chronologie
+du registre et les faits publiés. Les deux bilans reconstruisent en lecture seule, depuis
+`origin/main`, le contexte de la [mémoire des faits](#retrouver-un-événement-et-ses-preuves). Ils prennent au plus
+64 phrases confirmées en alternant les dates de parution pour le mois et les mois pour l’année.
+Les engagements sont prioritaires dans chaque période. Les parutions corrigées à la date du bilan,
+les propositions rejetées, les brouillons et le bilan lui-même sont exclus de ce contexte.
+Les consultations de versions privées et les écritures dans l’index ne sont pas nécessaires.
+
+Sans audit ancien, le registre reconstruit à partir des recherches validées fournit les pistes.
+Pour servir de preuve, chaque page doit être relue et vérifiée pour la période. Le texte d’une
+ancienne édition et ses liens isolés ne peuvent justifier une nouvelle affirmation. Une page
+disparue ou modifiée peut donc empêcher une reprise. L’historique publié n’est jamais réécrit.
 
 ### Collecte quotidienne
 

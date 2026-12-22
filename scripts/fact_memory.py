@@ -7,20 +7,21 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from itertools import zip_longest
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from . import claims, event_memory as memory, source_archive, weekly
+    from . import claims, event_memory as memory, source_archive, weekly, retrospective
 else:
-    import claims, event_memory as memory, source_archive, weekly
+    import claims, event_memory as memory, source_archive, weekly, retrospective
 
 KINDS = ("weekly", "monthly", "yearly")
 EDITION = re.compile(r"(weekly|monthly|yearly)/(\d{4}-\d\d-\d\d)_ai-\1\.md")
 HASH = re.compile("[0-9a-f]{64}")
 
 
-def publications(git, commit: str, today: str):
+def publications(git, commit: str, today: str, *, before=None):
     """Figer les blobs ordinaires du même arbre, même si origin/main avance."""
     folders = defaultdict(dict)
     paths = []
@@ -44,6 +45,8 @@ def publications(git, commit: str, today: str):
     groups = {}
     for day, rank, blob in sorted(paths):
         kind = KINDS[rank]
+        if before and (day, rank) >= before:
+            continue
         meta, body = memory.read_front_matter(read(blob))
         if (meta.get("type"), meta.get("published")) != (kind, day):
             continue
@@ -109,6 +112,31 @@ def publications(git, commit: str, today: str):
                 yield eid, day, kind, "unconfirmed", detail
         for rejected in audit.get("rejected", []):
             yield None, day, kind, "rejected", dict(id=rejected["id"], reason=rejected["reason"])
+
+
+def context(git, ed, today: dt.date) -> list[dict]:
+    """Projection Git en lecture seule, sans SQLite ni extrait, même pour un brouillon."""
+    commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
+    cutoff = min(today, ed.published).isoformat()
+    before = (ed.published.isoformat(), KINDS.index(ed.kind))
+    start, end = ed.start.isoformat(), ed.end.isoformat()
+    periods = defaultdict(list)
+    for eid, day, kind, category, detail in publications(git, commit, cutoff, before=before):
+        if category != "published" or detail["corrections"] or claims.contains_private((eid, detail)):
+            continue
+        watch = detail.get("watch")
+        if not (any(start <= p["date"] <= end for p in detail["proofs"])
+                or watch and start <= watch["due_date"] <= end
+                or ed.kind == "yearly" and kind == "yearly" and day == start):
+            continue
+        period = day[:7] if ed.kind == "yearly" else day
+        periods[period].append(dict(event_id=eid, published=day, edition=kind, kind=detail["kind"],
+                                    text=detail["text"], watch=watch))
+    # Alterner les périodes pour éviter de consacrer tout le contexte à la dernière parution.
+    for rows in periods.values():
+        rows.sort(key=lambda r: (bool(r["watch"]), r["edition"] != "weekly"), reverse=True)
+    items = [row for turn in zip_longest(*periods.values()) for row in turn if row]
+    return items[:64]
 
 
 def published_lines(body: str) -> list:
@@ -182,7 +210,17 @@ def publication(d, rendered, sources, kind, start, end, event, topic, origin):
                            passage_sha256=passage, url_sha256=source["url_sha256"],
                            excerpt_sha256=source["excerpt_sha256"]))
     try:
-        claim = claims.parse_claim(dict(group=d["group"], section=section, text=text,
+        # Le regroupement est fait après contrôle, sur la rubrique proposée.
+        proposed = section
+        if section == retrospective.PAIRS:
+            proposed = d.get("section")
+            if proposed not in (retrospective.PERCEPTION, retrospective.IMPACT):
+                return None
+        elif section == retrospective.CHANGES:
+            proposed = d.get("section")
+            if proposed not in retrospective.THREADS:
+                return None
+        claim = claims.parse_claim(dict(group=d["group"], section=proposed, text=text,
                                         kind=d["kind"], refs=d["refs"]), kind, pool, re.compile("(?!)"), None)
     except ValueError:
         return None

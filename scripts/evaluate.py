@@ -86,10 +86,9 @@ def verify(ed, batch, pool, workdir):
     """Même projection, consignes et appel sans outils que dans watchtower.synthesize."""
     groups = {c["group"] for c in batch}
     fields = ["group", "date", "url", "excerpt"]
-    rules = ""
+    rules = wt.render("verify-weekly.md" if ed.kind == "weekly" else "verify-reports.md")
     if ed.kind == "weekly":
         fields.extend(("previous", "fresh", "pending"))
-        rules = wt.render("verify-weekly.md")
     pages = {ref: {k: page[k] for k in fields} for ref, page in pool.items()
              if page["state"] == "lisible" and page["group"] in groups}
     prompt = rules + wt.render("verify.md", period=wt.fr_range(ed.start, ed.end),
