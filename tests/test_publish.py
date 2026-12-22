@@ -19,7 +19,7 @@ def sh(cwd, *args):
     return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-class PublishTests(unittest.TestCase):
+class PublishCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -67,6 +67,8 @@ class PublishTests(unittest.TestCase):
         return subprocess.run(["git", "cat-file", "-e", f"main:{rel}"], cwd=self.origin,
                               stderr=subprocess.DEVNULL).returncode == 0
 
+
+class PublishTests(PublishCase):
     def test_ordinary_days_feed_weekly_even_during_an_outage(self):
         feeds = {"OpenAI": ("https://openai.com/news/rss.xml", "https://openai.com/index/")}
         row = dict(url="https://openai.com/index/new", date="2026-11-17", title="Piste du mardi")
@@ -104,6 +106,7 @@ class PublishTests(unittest.TestCase):
         self.assertFalse(self.on_origin(rel))
         calls = self.research_calls
         original = wt.inventory(self.ed)
+        assert original is not None
         self.assertGreater(calls, 0)
 
         sh(self.root, "git", "remote", "set-url", "--push", "origin", str(self.origin))

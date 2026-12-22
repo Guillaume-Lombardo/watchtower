@@ -29,12 +29,14 @@ def trend_url(day, n):
 
 def fake_pages(urls):
     pages = {}
-    for url in urls:
+    for url in sorted(urls):  # Même ordre que read_batch pour les identifiants des observations.
         day = wt.re.search(r"\d{4}-\d{2}-\d{2}", url)
         pages[url] = {"url": url, "verdict": "ok", "page_date": day[0] if day else "2026-05-01",
                       "status": 200, "reason": "", "excerpt": f"Le projet de recherche publie ses résultats {url.split('/')[-1]}."}
         if "trending" in url:
-            pages[url]["page_date"] = wt.x_post_date(url).isoformat()
+            trend_day = wt.x_post_date(url)
+            assert trend_day is not None
+            pages[url]["page_date"] = trend_day.isoformat()
             pages[url]["x_trend"] = {"title": "Nouveau modèle d'IA", "description": "d"}
     return pages
 
@@ -43,7 +45,9 @@ def fake_runner(provider):
     def run(prompt, workdir, label, schema, search):
         start = None
         if search:
-            start = D.fromisoformat(wt.re.search(r"\((\d{4}-\d{2}-\d{2}) →", prompt).group(1))
+            period = wt.re.search(r"\((\d{4}-\d{2}-\d{2}) →", prompt)
+            assert period is not None
+            start = D.fromisoformat(period.group(1))
         if schema and schema.name == "trends.schema.json":
             # Les deux fournisseurs voient la même première tendance ; la seconde n'est vue que par un.
             n = 1 if provider == "codex" else 2
@@ -84,7 +88,7 @@ def fake_runner(provider):
     return run
 
 
-class PipelineTests(unittest.TestCase):
+class PipelineCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -109,6 +113,8 @@ class PipelineTests(unittest.TestCase):
             self.addCleanup(p.stop)
         self.addCleanup(self.tmp.cleanup)
 
+
+class PipelineTests(PipelineCase):
     def produce(self, kind, day):
         return wt.produce(wt.Edition(kind, day), ["codex", "claude"], push=False, force=False)
 
@@ -283,7 +289,7 @@ class PipelineTests(unittest.TestCase):
             self.assertNotIn("watch", suite)
             self.archive(result)
             registry = wt.rebuild(wt.Edition("weekly", D(2026, 12, 14)))
-            item = dict(suite["items"][0], url="https://news.example/2026-12-08/atlas", date="2026-12-08")
+            item: dict = dict(suite["items"][0], url="https://news.example/2026-12-08/atlas", date="2026-12-08")
             item["observations"] = [dict(v, url=item["url"], date=item["date"]) for v in item["observations"]]
             repeat, = registry.record("weekly", "2026-12-14", [item], [])["events"]
             self.assertEqual((repeat["event_id"], repeat["status"]), (eid, "repeat"))
@@ -326,6 +332,7 @@ class PipelineTests(unittest.TestCase):
             ed = wt.Edition(kind, D(2026, 12, day))
             ed.feeds = wt.feeds.Snapshot({"OpenAI": rows})
             path = wt.produce(ed, ["claude"], push=False, force=False)
+            assert path is not None
             for label, indices in expected.items():
                 prompt = (path.parents[1] / f"{label}.prompt.md").read_text()
                 self.assertEqual([i for i, r in enumerate(rows) if r["url"] in prompt], indices)

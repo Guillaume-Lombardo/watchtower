@@ -40,14 +40,23 @@ import urllib.parse
 from collections import Counter
 from itertools import islice
 from pathlib import Path
+from typing import Literal, overload
 from zoneinfo import ZoneInfo
 
 if __package__:
     from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
     from . import providers as routing, fact_memory, retrospective
 else:
-    import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
-    import providers as routing, fact_memory, retrospective
+    import event_memory as memory
+    import sources
+    import claims
+    import feeds
+    import weekly
+    import checkpoints
+    import source_archive
+    import providers as routing
+    import fact_memory
+    import retrospective
 
 # Le pull planifié peut remplacer les sources après leur import.
 LOADED_CODE = checkpoints.files(Path(__file__).resolve().parent, "*.py")
@@ -236,9 +245,11 @@ def yearly_start(published: dt.date) -> dt.date:
     if not previous:
         return dt.date(published.year - 1, 12, 20)
     meta, _ = read_front_matter(archive_text(previous))
+    previous_day = parse_day(previous.name[:10])
+    assert previous_day is not None  # Filtré par published_by.
     end = parse_day(meta.get("period_end", ""))
     if (meta.get("type") != "yearly" or meta.get("published") != previous.name[:10]
-            or not end or end.isoformat() != meta["period_end"] or end >= parse_day(previous.name[:10])):
+            or not end or end.isoformat() != meta["period_end"] or end >= previous_day):
         raise PipelineError("fin de rétrospective précédente invalide")
     return end + dt.timedelta(days=1)
 
@@ -353,6 +364,14 @@ def child_env() -> dict[str, str]:
     return env
 
 
+@overload
+def git(*args: str, check: bool = True, binary: Literal[False] = False) -> str: ...
+
+
+@overload
+def git(*args: str, check: bool = True, binary: Literal[True]) -> bytes: ...
+
+
 def git(*args: str, check: bool = True, binary: bool = False) -> str | bytes:
     try:
         proc = subprocess.run(["git", "--no-replace-objects", *args], cwd=ROOT, capture_output=True,
@@ -376,7 +395,7 @@ def provider_levels() -> dict[str, str]:
 # --------------------------------------------------------------------------- appels aux modèles
 
 
-def run_codex(prompt: str, workdir: Path, label: str, schema: Path | None, search: bool) -> str:
+def run_codex(prompt: str, workdir: Path, label: str, schema: Path, search: bool) -> str:
     if not search:
         return routing.isolated("codex", CODEX_MODEL, CODEX_EFFORT, prompt, schema, call_timeout(SYNTHESIS_TIMEOUT))
     out = workdir / f"{label}.codex.out"
@@ -396,7 +415,7 @@ def run_codex(prompt: str, workdir: Path, label: str, schema: Path | None, searc
     return out.read_text(encoding="utf-8")
 
 
-def run_claude(prompt: str, workdir: Path, label: str, schema: Path | None, search: bool) -> str:
+def run_claude(prompt: str, workdir: Path, label: str, schema: Path, search: bool) -> str:
     if not search:
         return routing.isolated("claude", CLAUDE_MODEL, CLAUDE_EFFORT, prompt, schema, call_timeout(SYNTHESIS_TIMEOUT))
     cmd = ["claude", "-p", "--model", CLAUDE_MODEL, "--effort", CLAUDE_EFFORT,
@@ -836,6 +855,7 @@ def validate_items(results: dict[str, dict], start: dt.date, end: dt.date,
             rejected.append({"found_by": provider, "title": item.get("title"), "url": url,
                              "reason": reason, "detail": detail})
             continue
+        assert claimed is not None
         main, extra = candidates[0], candidates[1:]
         level, notes = buzz(item.get("x_buzz")), str(item.get("x_buzz_notes") or "").strip()
         # Le buzz s'appuyait sur des liens X tous écartés : il n'est plus étayé.
@@ -1198,6 +1218,7 @@ def validate_trends(results: dict[str, dict], start: dt.date, end: dt.date) -> t
         if reason:
             rejected.append({**e, "reason": reason, "status": c.get("status"), "detail": c.get("reason")})
             continue
+        assert day is not None
         kept.append({"url": e["url"], "date": day.isoformat(), "title": trend.get("title", ""),
                      "description": trend.get("description", ""), "found_by": e["found_by"]})
     kept.sort(key=lambda t: (t["date"], t["url"]))
@@ -1213,6 +1234,7 @@ def scan_trends(workdir: Path, label: str, providers: list[str], start: dt.date,
                 purpose: str) -> dict:
     """Relevé des tendances X ; un échec n'arrête pas le passage, la recherche se fait alors sans pistes."""
     results = {}
+    stats: dict
     alerts = []
     try:
         prompt = render("trends.md", today=fr_date(today_paris()), period=fr_range(start, end),
@@ -1349,7 +1371,11 @@ def period_events(registry: memory.Registry, ed: Edition) -> list[dict]:
 def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: list[str]) -> None:
     registry = rebuild(ed)
     weeklies = editions_overlapping("weekly", ed.start, ed.end)
-    covered = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in weeklies]
+    covered = []
+    for _, meta, _ in weeklies:
+        start, end = parse_day(meta["period_start"]), parse_day(meta["period_end"])
+        assert start and end  # Déjà vérifiés par editions_overlapping.
+        covered.append((start, end))
     gaps = uncovered_ranges(ed.start, ed.end, covered)
     gap_items, stats_by_step, failed = [], {}, []
     for i, (gs, ge) in enumerate(gaps, 1):

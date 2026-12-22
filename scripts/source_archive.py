@@ -14,7 +14,9 @@ from pathlib import Path
 if __package__:
     from . import claims, feeds, sources
 else:
-    import claims, feeds, sources
+    import claims
+    import feeds
+    import sources
 
 RETENTION = 400
 WINDOW = 14

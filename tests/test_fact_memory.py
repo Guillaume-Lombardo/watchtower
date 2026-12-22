@@ -2,7 +2,6 @@
 import datetime as dt
 import io
 import json
-import unittest
 from unittest import mock
 
 import test_publish
@@ -12,10 +11,10 @@ facts = wt.fact_memory
 D = dt.date.fromisoformat
 
 
-class MemoryTests(unittest.TestCase):
+class MemoryTests(test_publish.PublishCase):
     def setUp(self):
-        test_publish.PublishTests.setUp(self)
-        self.enterContext(mock.patch.object(wt, "log"))
+        super().setUp()
+        self.log = self.enterContext(mock.patch.object(wt, "log"))
         self.enterContext(mock.patch.object(wt, "today_paris", return_value=self.ed.published))
         self.enterContext(mock.patch.object(facts, "today_paris", return_value=D("2026-12-22")))
         self.events = self.ed.raw_dir / "events.json"
@@ -198,6 +197,6 @@ class MemoryTests(unittest.TestCase):
                           BEGIN SELECT RAISE(ABORT, 'erreur'); END""")
         with mock.patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(wt.main(self.due), 0)
-        wt.log.assert_any_call("Alerte archive des sources (IntegrityError).")
+        self.log.assert_any_call("Alerte archive des sources (IntegrityError).")
         with wt.source_archive._database(wt.RUNS) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM entries").fetchone()[0], len(rows))

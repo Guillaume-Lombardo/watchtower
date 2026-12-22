@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 import test_publish
-from test_pipeline import fake_runner, wt
+from test_pipeline import REAL_ROOT, fake_runner, wt
 
 D = dt.date.fromisoformat
 reports = wt.retrospective
@@ -77,9 +77,9 @@ class CompositionTests(unittest.TestCase):
             list(wt.claims.batches(self.draft, self.pool))
 
 
-class GitTests(unittest.TestCase):
+class GitTests(test_publish.PublishCase):
     def setUp(self):
-        test_publish.PublishTests.setUp(self)
+        super().setUp()
         self.enterContext(mock.patch.object(wt, "log"))
         self.enterContext(mock.patch.object(wt, "today_paris", return_value=D("2026-12-22")))
         self.month = wt.Edition("monthly", D("2026-12-01"))
@@ -125,6 +125,7 @@ class GitTests(unittest.TestCase):
         self.assertIn(promise, seen["gap2"])
         self.assertIn(promise, seen["synthesis"])
         self.assertNotIn(promise, seen["verification-1"])
+        assert path is not None
         self.assertNotIn(promise, path.read_text())
 
     def test_grouped_reports_round_trip_through_git(self):
@@ -150,11 +151,29 @@ class GitTests(unittest.TestCase):
                                                text=page["excerpt"], group=page["group"], refs=[ref]))
             return json.dumps(data)
 
-        self.publish(self.ed)
-        with mock.patch.dict(wt.RUNNERS, {"claude": run}):
-            self.publish(self.month)
-            self.publish(self.year)
+        self.enterContext(mock.patch.object(wt.fact_memory, "today_paris", return_value=D("2026-12-22")))
+        self.enterContext(mock.patch.dict(wt.MODEL_NAMES, {"claude": "test"}))
+        reference = REAL_ROOT / "tests/fixtures/reference"
+        editions = (self.ed, self.month, self.year)
+        expected_memory = []
+        for ed in editions:
+            if ed == self.month:
+                self.enterContext(mock.patch.dict(wt.RUNNERS, {"claude": run}))
+            revision = wt.git("rev-parse", "--short", "HEAD")
+            self.publish(ed)
+            folder = reference / ed.kind
+            with self.subTest(edition=ed.kind, file="edition.md"):
+                expected = (folder / "edition.md").read_text(encoding="utf-8")
+                self.assertEqual(ed.path.read_text(encoding="utf-8"), expected.replace("{revision}", revision))
+            for name in ("claims.json", "events.json"):
+                with self.subTest(edition=ed.kind, file=name):
+                    self.assertEqual(json.loads((ed.raw_dir / name).read_bytes()),
+                                     json.loads((folder / name).read_bytes()))
+            expected_memory.extend(json.loads((folder / "memory.json").read_bytes()))
+
         rows = wt.fact_memory.timeline(wt.RUNS, wt.git)
+        commit = wt.git("rev-parse", "origin/main")
+        self.assertEqual(rows, [dict(row, commit=commit) for row in expected_memory])
         self.assertNotIn("unconfirmed", {r["category"] for r in rows})
         for section in (reports.CHANGES, reports.PAIRS):
             pair = [r for r in rows if r.get("section") == section]
