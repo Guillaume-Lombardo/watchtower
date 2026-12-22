@@ -54,8 +54,8 @@ pages distinctes. Si le contrôle ne laisse qu’un point, celui-ci rejoint **Le
 **Engagements à suivre** exige une annonce attribuée, encore à venir, avec une source primaire.
 
 La **rétrospective** paraît le 20 décembre et s’arrête au 19 décembre inclus. La première
-couvre le 1er janvier au 19 décembre 2026. La suivante commence le lendemain de la fin de la
-dernière rétrospective publiée. Ainsi, celle de 2027 couvre le 20 décembre 2026 au 19 décembre
+s’étend du 1er janvier au 19 décembre 2026. La suivante commence le lendemain de la fin de la
+dernière rétrospective publiée. Ainsi, celle de 2027 va du 20 décembre 2026 au 19 décembre
 2027 inclus. Une année manquée allonge la période. Sans archive antérieure disponible après
 2026, le début par défaut est le 20 décembre de l’année précédente.
 
@@ -127,7 +127,10 @@ début de ces jours orientent les relances. La recherche d’impact annuelle uti
 du registre et les faits publiés. Les deux bilans reconstruisent en lecture seule, depuis
 `origin/main`, le contexte de la [mémoire des faits](#retrouver-un-événement-et-ses-preuves). Ils prennent au plus
 64 phrases confirmées en alternant les dates de parution pour le mois et les mois pour l’année.
-Les engagements sont prioritaires dans chaque période. Les parutions corrigées à la date du bilan,
+Les engagements sont prioritaires dans chaque période. Sans échéance structurée, ils restent
+dans le contexte pendant le mois suivant leur parution. L’annuel reçoit en plus jusqu’à
+32 éléments de la rétrospective précédente. Si elle précède les audits, seuls des titres de
+sujets de recherche servent de pistes. Les parutions corrigées au jour du passage,
 les propositions rejetées, les brouillons et le bilan lui-même sont exclus de ce contexte.
 Les consultations de versions privées et les écritures dans l’index ne sont pas nécessaires.
 

@@ -56,6 +56,15 @@ class CompositionTests(unittest.TestCase):
         self.assertNotIn("## Perceptions initiales", body)
         self.assertIn("## Impact constaté", body)
 
+    def test_legacy_section_only_allowed_for_replay(self):
+        self.add("E1", "2026-11-01", "À surveiller le mois prochain", "annonce")
+        self.pool["P1"].update(role="annonce", state="lisible")
+        row, = self.draft
+        del row["id"]
+        wt.claims.parse_claim(row, "monthly", self.pool, wt.EMOJI, None)
+        with self.assertRaisesRegex(ValueError, "ancienne rubrique"):
+            wt.claims.parse_draft({"claims": [row]}, "monthly", self.pool, wt.EMOJI)
+
     def test_verifier_sees_whole_thread_or_fails_closed(self):
         for i in range(7):
             self.add(f"E{i}", "2026-11-01", reports.BRIEF)
@@ -153,6 +162,51 @@ class GitTests(unittest.TestCase):
             self.assertTrue(all(p["version"] for r in pair for p in r["proofs"]))
         self.assertFalse(any(r["edition"] == "yearly" for r in
                              wt.fact_memory.context(wt.git, self.year, self.year.published)))
+
+    def test_previous_year_without_audit_provides_only_uncorrected_leads(self):
+        self.publish(self.year)
+        (self.year.raw_dir / "claims.json").unlink()
+
+        def update():
+            wt.git("add", "-A")
+            wt.git("commit", "-qm", "archive")
+            wt.git("push", "-q", "origin", "HEAD:main")
+
+        update()
+        following = wt.Edition("yearly", D("2027-12-20"))
+        rows = wt.fact_memory.context(wt.git, following, following.published)
+        self.assertEqual(len(rows), 8)
+        self.assertTrue(all(set(r) == {"lead", "edition", "published"} for r in rows))
+        with self.year.path.open("a") as out:
+            out.write("\n## Correction du 22/12/2027\n\nPoint à revoir.\n")
+        update()
+        self.assertEqual(wt.fact_memory.context(wt.git, following, D("2027-12-22")), [])
+
+    def test_open_promises_follow_into_next_month(self):
+        def run(prompt, workdir, label, schema, search):
+            data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
+            if label == "research":
+                data["items"][0].update(kind="annonce", follow_up="Ouverture", due_date="")
+            if label == "synthesis":
+                if "ai-monthly" in prompt:
+                    data["claims"][1].update(section=reports.WATCH, kind="annonce")
+                else:
+                    data["claims"][0].update(section=wt.weekly.WATCH, kind="annonce")
+            return json.dumps(data)
+
+        with mock.patch.dict(wt.RUNNERS, {"claude": run}):
+            self.publish(self.ed)
+            self.publish(self.month)
+        following = wt.Edition("monthly", D("2027-01-01"))
+        rows = wt.fact_memory.context(wt.git, following, following.published)
+        self.assertEqual({r["edition"] for r in rows if r["watch"]}, {"weekly", "monthly"})
+
+    def test_bad_year_does_not_prevent_weekly(self):
+        with mock.patch.object(wt, "yearly_start", side_effect=wt.PipelineError("date invalide")):
+            failures = []
+            due = wt.due_editions(D("2027-12-20"), failures=failures)
+            self.assertEqual([ed.kind for ed in due], ["weekly"])
+            self.assertEqual(failures, ["ai-yearly : date invalide"])
 
     def test_year_starts_after_last_published_end_even_after_missed_run(self):
         self.publish(self.year)

@@ -217,6 +217,9 @@ def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern,
     for i, row in enumerate(data["claims"], 1):
         try:
             claim = parse_claim(row, edition, pool, emoji, normalize)
+            # Les rubriques historiques restent lisibles uniquement lors du rejeu Git.
+            if edition in retrospective.INPUTS and claim["section"] not in retrospective.INPUTS[edition]:
+                raise ValueError("ancienne rubrique")
         except ValueError as exc:
             if rejected is None:
                 raise

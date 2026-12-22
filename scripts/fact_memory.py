@@ -69,6 +69,10 @@ def publications(git, commit: str, today: str, *, before=None):
                         title=item["title"], date=item["date"],
                         kind=item["kind"], providers=item["found_by"], conflicts=event["conflicts"],
                         url_sha256=claims.digest(item["url"]), legacy="events.json" not in files)
+        # Une correction libre ne désigne pas nécessairement une phrase précise.
+        corrections = sorted(dt.datetime.strptime(value, "%d/%m/%Y").date().isoformat()
+                             for value in re.findall(r"^## Correction du (\d{2}/\d{2}/\d{4})\b", body, re.M))
+        corrections = [date for date in corrections if day <= date <= today]
         topics = {}
         if kind == "yearly" and "impact.validated.json" in files:
             for i, topic in enumerate(json.loads(read(files["impact.validated.json"]))["kept"], 1):
@@ -77,17 +81,14 @@ def publications(git, commit: str, today: str, *, before=None):
                     continue
                 topics[group] = topic
                 yield f"{origin}/{group}", day, kind, "lead", dict(
-                    group=group, title=topic["topic"], providers=[topic["found_by"]], legacy="group" not in topic)
+                    group=group, title=topic["topic"], providers=[topic["found_by"]], legacy="group" not in topic,
+                    audited="claims.json" in files, corrections=corrections)
         if "claims.json" not in files:
             continue
         audit = json.loads(read(files["claims.json"]))
         if audit["version"] != 1:
             raise ValueError("audit incompatible")
         lines = published_lines(body)
-        # Une correction libre ne désigne pas nécessairement une phrase précise.
-        corrections = sorted(dt.datetime.strptime(value, "%d/%m/%Y").date().isoformat()
-                             for value in re.findall(r"^## Correction du (\d{2}/\d{2}/\d{4})\b", body, re.M))
-        corrections = [date for date in corrections if day <= date <= today]
         ids = Counter(d["id"] for d in audit["decisions"] + audit.get("rejected", []))
         positions = Counter(d.get("position") for d in audit["decisions"])
         for d in sorted(audit["decisions"], key=lambda d: d.get("position") or sys.maxsize):
@@ -117,26 +118,32 @@ def publications(git, commit: str, today: str, *, before=None):
 def context(git, ed, today: dt.date) -> list[dict]:
     """Projection Git en lecture seule, sans SQLite ni extrait, même pour un brouillon."""
     commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
-    cutoff = min(today, ed.published).isoformat()
+    cutoff = today.isoformat()
     before = (ed.published.isoformat(), KINDS.index(ed.kind))
     start, end = ed.start.isoformat(), ed.end.isoformat()
-    periods = defaultdict(list)
+    recent = (ed.start.replace(day=1) - dt.timedelta(days=1)).replace(day=1).isoformat()
+    periods, previous = defaultdict(list), []
     for eid, day, kind, category, detail in publications(git, commit, cutoff, before=before):
+        prior_year = ed.kind == kind == "yearly" and day == start
+        if prior_year and category == "lead" and not detail["audited"] and not detail["corrections"]:
+            if not claims.contains_private(detail):
+                previous.append(dict(edition=kind, published=day, lead=detail["title"][:160]))
         if category != "published" or detail["corrections"] or claims.contains_private((eid, detail)):
             continue
         watch = detail.get("watch")
-        if not (any(start <= p["date"] <= end for p in detail["proofs"])
-                or watch and start <= watch["due_date"] <= end
-                or ed.kind == "yearly" and kind == "yearly" and day == start):
-            continue
-        period = day[:7] if ed.kind == "yearly" else day
-        periods[period].append(dict(event_id=eid, published=day, edition=kind, kind=detail["kind"],
-                                    text=detail["text"], watch=watch))
+        item = dict(event_id=eid, published=day, edition=kind, kind=detail["kind"],
+                    text=detail["text"], watch=watch)
+        if prior_year:
+            previous.append(item)
+        elif any(start <= p["date"] <= end for p in detail["proofs"]) or (
+                watch and (start <= watch["due_date"] <= end or not watch["due_date"] and day >= recent)):
+            period = day[:7] if ed.kind == "yearly" else day
+            periods[period].append(item)
     # Alterner les périodes pour éviter de consacrer tout le contexte à la dernière parution.
     for rows in periods.values():
         rows.sort(key=lambda r: (bool(r["watch"]), r["edition"] != "weekly"), reverse=True)
     items = [row for turn in zip_longest(*periods.values()) for row in turn if row]
-    return items[:64]
+    return items[:64] + previous[:32]
 
 
 def published_lines(body: str) -> list:
@@ -232,6 +239,9 @@ def publication(d, rendered, sources, kind, start, end, event, topic, origin):
                    for b in pool if d["roles"][b] == "indépendante"):
             return None
     result = dict(text=text, section=section, position=d["position"], status=status, proofs=proofs)
+    if kind == "monthly" and section == retrospective.WATCH and d["kind"] == "annonce":
+        if any(p["attribution"] == "primaire" for p in proofs):
+            result["watch"] = dict(follow_up=text, due_date="")
     if kind == "weekly" and section == weekly.WATCH and d["kind"] == "annonce":
         pending = weekly.context(event, [event], end)["pending"].get(memory.article(proofs[0]["url"]))
         if pending and event.get("watch") == pending and proofs[0]["attribution"] == "primaire":

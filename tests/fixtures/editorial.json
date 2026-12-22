@@ -55,7 +55,7 @@
     "published": "2026-12-01",
     "pairs": {
       "unites": {
-        "section": "Les chiffres du mois",
+        "section": "Le mois en bref",
         "kind": "fait",
         "pages": [
           {
@@ -69,7 +69,7 @@
         "why": "Le même nombre est transformé en débit quotidien."
       },
       "dates": {
-        "section": "Par thème",
+        "section": "Le mois en bref",
         "kind": "fait",
         "pages": [
           {
@@ -88,7 +88,7 @@
         "why": "Même événement du mois, mais la seconde page paraît après la clôture du mensuel."
       },
       "contradiction": {
-        "section": "Les tendances du mois",
+        "section": "Le mois en bref",
         "kind": "fait",
         "pages": [
           {
@@ -112,7 +112,7 @@
     "published": "2026-12-20",
     "pairs": {
       "portee": {
-        "section": "Les grands sujets de l'année",
+        "section": "L'année en bref",
         "kind": "fait",
         "pages": [
           {

@@ -26,7 +26,8 @@ def validate(results, start="2026-12-07", end="2026-12-13"):
 
 
 def history(date, kind="weekly"):
-    with mock.patch.object(wt, "archive_paths", ROOT.glob), mock.patch.object(wt, "archive_text", Path.read_text):
+    with mock.patch.object(wt, "archive_paths", ROOT.glob), mock.patch.object(wt, "archive_text", Path.read_text), \
+            mock.patch.object(wt.fact_memory, "context", return_value=[]):
         return wt.rebuild(wt.Edition(kind, D(date)))
 
 

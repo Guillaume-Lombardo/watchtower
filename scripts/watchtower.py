@@ -252,7 +252,7 @@ def default_edition(kind: str, today: dt.date) -> Edition:
     return Edition(kind, dt.date(year, 12, 20))
 
 
-def due_editions(today: dt.date, done=None) -> list[Edition]:
+def due_editions(today: dt.date, done=None, failures=None) -> list[Edition]:
     """Éditions à produire aujourd'hui, dans l'ordre (l'hebdo d'abord : le mensuel s'en sert).
 
     Un passage manqué est rattrapé : l'hebdo pendant toute sa semaine, le mensuel jusqu'au 7,
@@ -268,7 +268,13 @@ def due_editions(today: dt.date, done=None) -> list[Edition]:
     if monthly.published >= FIRST_MONTHLY and today.day <= 7 and not done(monthly):
         due.append(monthly)
     if today.month == 12 and today.day >= 20 and today.year >= FIRST_YEARLY:
-        yearly = Edition("yearly", dt.date(today.year, 12, 20))
+        try:
+            yearly = Edition("yearly", dt.date(today.year, 12, 20))
+        except (OSError, PipelineError) as exc:
+            if failures is None:
+                raise
+            failures.append(f"ai-yearly : {exc}")
+            return due
         if not done(yearly):
             due.append(yearly)
     return due
@@ -1046,11 +1052,6 @@ def uncovered_ranges(start: dt.date, end: dt.date, covered: list[tuple[dt.date, 
     return ranges
 
 
-def strip_method_section(body: str) -> str:
-    article = re.split(r"\n---\n\n## Méthode\n", body)[0]
-    return re.sub(r"(?m)^\[\^generation-ia\]: [^\n]*\n\n", "", article).strip()
-
-
 # --------------------------------------------------------------------------- écriture
 
 
@@ -1411,11 +1412,7 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     ed.save_raw("events.json", report)
     timeline = json.dumps(impact_timeline(report["timeline"]), ensure_ascii=False)
     monthlies = editions_overlapping("monthly", ed.start, ed.end)
-    monthly_periods = [(parse_day(m["period_start"]), parse_day(m["period_end"])) for _, m, _ in monthlies]
-    # Un hebdo n'est repris que s'il couvre des jours de l'année qu'aucun mensuel ne couvre.
-    weeklies = [w for w in editions_overlapping("weekly", ed.start, ed.end)
-                if uncovered_ranges(max(parse_day(w[1]["period_start"]), ed.start),
-                                    min(parse_day(w[1]["period_end"]), ed.end), monthly_periods)]
+    weeklies = editions_overlapping("weekly", ed.start, ed.end)
     archive = [r for r in ed.facts if r["edition"] != "yearly"]
     previous = [r for r in ed.facts if r["edition"] == "yearly"]
     trends = archived_trends(ed.start, ed.end)
@@ -1442,7 +1439,7 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
     failed = [f"{p} (échec)" for p in providers if p not in results]
     extra = (f"Périodes archivées recensées : {len(monthlies)} édition(s) mensuelle(s), {len(weeklies)} hebdomadaire(s)"
              + f", {len(trends)} tendance(s) X archivée(s)"
-             + ("" if previous else " ; aucun fait issu de la rétrospective précédente transmis") + ".")
+             + ("" if previous else " ; aucune piste de la rétrospective précédente transmise") + ".")
     steps = {"Recherche d'impact": stats}
     text = (header(ed, f"ai-yearly, rétrospective {ed.published.year}",
                    f"Bilan {fr_range(ed.start, ed.end)}, publié le {fr_date(ed.published)}", steps)
@@ -1682,14 +1679,17 @@ def main(argv: list[str] | None = None) -> int:
             if push:
                 daily_snapshot = snapshot
                 pull_rebase()
-            editions = due_editions(today, on_remote if push else None)
-            if not editions:
+            done, failures = [], []
+            editions = due_editions(today, on_remote if push else None, failures)
+            if not editions and not failures:
                 print(f"RIEN À FAIRE ({today.isoformat()})")
                 return 0
-            log("à produire : " + " ; ".join(map(repr, editions)))
+            if editions:
+                log("à produire : " + " ; ".join(map(repr, editions)))
             if args.dry_run:
+                if failures:
+                    raise PipelineError(" ; ".join(failures))
                 return 0
-            done, failures = [], []
             for ed in editions:  # un échec n'empêche pas les éditions suivantes
                 try:
                     ed.feeds = snapshot
