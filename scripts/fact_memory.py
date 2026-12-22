@@ -268,7 +268,7 @@ def main(wt) -> int:
     try:
         wt.ensure_runs()
         for row in timeline(wt.RUNS, wt.git, args.event_id, through=args.through):
-            print(json.dumps(row, ensure_ascii=False))
+            print(json.dumps(row))
     except Exception as exc:
         print(f"Mémoire inaccessible ({type(exc).__name__}).", file=sys.stderr)
         return 1
