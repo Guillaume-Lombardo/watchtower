@@ -43,7 +43,8 @@ class RSSBuilder(ET.TreeBuilder):
 def valid_link(name: str, url: str) -> bool:
     prefix = FEEDS[name][1]
     return (len(prefix) < len(url) <= 512 and url.startswith(prefix) and sources.public_url(url)
-            and "?" not in url and "#" not in url and not claims.contains_private(url))
+            and not set("?#%").intersection(url) and not {".", ".."}.intersection(url.split("/"))
+            and not claims.contains_private(url))
 
 
 def parse(name: str, body: bytes) -> list[dict]:
@@ -123,13 +124,11 @@ class Snapshot:
     items: dict[str, list[dict]] = field(default_factory=dict)
     alerts: list[str] = field(default_factory=list)
 
-    def select(self, start: dt.date, end: dt.date, published: dt.date, related) -> list[dict]:
+    def select(self, start: dt.date, end: dt.date, published: dt.date) -> list[dict]:
         leads = []
         for name, items in self.items.items():
             rows = [r for r in items if start.isoformat() <= r["date"] <= end.isoformat()
-                    and r["seen"] <= published.isoformat()
-                    and (name not in GENERAL or related(r["title"])
-                         or re.search(r"\b(copilot|deepfakes?)\b", r["title"], re.I))]
+                    and r["seen"] <= published.isoformat()]
             if len(rows) > MAX_LEADS:
                 # Répartir les pistes sur toute la période, même pour la rétrospective.
                 rows = [rows[i * (len(rows) - 1) // (MAX_LEADS - 1)] for i in range(MAX_LEADS)]
@@ -137,9 +136,14 @@ class Snapshot:
         return sorted(leads, key=lambda r: (r["date"], r["source"], r["url"]))
 
 
-def collect(directory: Path, today: dt.date, user_agent: str, log, write=None, refresh=True) -> Snapshot:
+def collect(directory: Path, today: dt.date, user_agent: str, log, related, write=None, refresh=True) -> Snapshot:
     snapshot = Snapshot()
     cutoff = (today - dt.timedelta(days=400)).isoformat()
+
+    def eligible(name, row):
+        return (cutoff <= row["date"] <= today.isoformat()
+                and (name not in GENERAL or related(row["title"])
+                     or re.search(r"\b(copilot|deepfakes?)\b", row["title"], re.I)))
 
     def alert(name, reason):
         snapshot.alerts.append(f"{name} ({reason})")
@@ -154,15 +158,15 @@ def collect(directory: Path, today: dt.date, user_agent: str, log, write=None, r
         except Exception:
             alert(name, "cache illisible")
         items = {event_memory.normalize_url(r["url"]): r for r in data["items"]
-                 if cutoff <= r["date"] and r["seen"] <= today.isoformat()}
+                 if eligible(name, r) and r["seen"] <= today.isoformat()}
         updated = False
         if refresh:
             try:
                 result = download(name, user_agent, data["validators"])
-                status = result["status"]
+                status = result.get("status")
                 if status == 200:
                     for row in result["items"]:
-                        if cutoff <= row["date"] <= today.isoformat():
+                        if eligible(name, row):
                             # Garder la première version observée, même après modification du flux.
                             items.setdefault(event_memory.normalize_url(row["url"]), dict(row, seen=today.isoformat()))
                     data["validators"] = result["validators"]
@@ -173,7 +177,7 @@ def collect(directory: Path, today: dt.date, user_agent: str, log, write=None, r
                     data["checked"] = today.isoformat()
                     log(f"RSS {name} : HTTP {status}, {min(len(items), MAX_ITEMS)} piste(s) en mémoire.")
                 else:
-                    alert(name, f"HTTP {status}")
+                    alert(name, result.get("error", f"HTTP {status}"))
             except Exception as exc:
                 alert(name, type(exc).__name__)
         rows = sorted(items.values(), key=lambda r: (r["date"], r["url"]))[-MAX_ITEMS:]
@@ -192,4 +196,8 @@ if __name__ == "__main__":
 
     # Limiter aussi l'expansion en mémoire du XML, y compris les espaces de noms.
     resource.setrlimit(resource.RLIMIT_AS, (256 * 1024**2, 256 * 1024**2))
-    json.dump(fetch(*json.load(sys.stdin)), sys.stdout)
+    try:
+        result = fetch(*json.load(sys.stdin))
+    except Exception as exc:
+        result = {"error": type(exc).__name__}  # aucun texte du serveur dans le journal
+    json.dump(result, sys.stdout)

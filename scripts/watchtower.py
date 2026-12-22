@@ -1213,7 +1213,7 @@ def trends_for_prompt(trends: list[dict]) -> str:
 
 
 def feed_leads(ed: Edition, start: dt.date, end: dt.date) -> tuple[str, dict]:
-    leads = ed.feeds.select(start, end, ed.published, is_ai_related)
+    leads = ed.feeds.select(start, end, ed.published)
     stats = {"sent": len(leads), "sources": dict(Counter(r["source"] for r in leads)),
              "alerts": ed.feeds.alerts}
     log(f"Flux RSS du {start} au {end} : {stats}")
@@ -1582,9 +1582,11 @@ def main(argv: list[str] | None = None) -> int:
             push = not args.no_push and not args.dry_run
             if push:
                 _deadline = time.monotonic() + RUN_BUDGET
-                pull_rebase()
             if not args.dry_run:
-                snapshot = feeds.collect(RUNS, today_paris(), USER_AGENT, log, write_atomic if push else None)
+                snapshot = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related,
+                                         write_atomic if push else None)
+            if push:
+                pull_rebase()
             editions = due_editions(today, on_remote if push else None)
             if not editions:
                 print(f"RIEN À FAIRE ({today.isoformat()})")
@@ -1614,7 +1616,7 @@ def main(argv: list[str] | None = None) -> int:
         ed = Edition(args.command, args.date) if args.date else default_edition(args.command, today_paris())
         if not args.no_push:
             pull_rebase()
-        ed.feeds = feeds.collect(RUNS, today_paris(), USER_AGENT, log, refresh=False)
+        ed.feeds = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related, refresh=False)
         path = produce(ed, providers, push=not args.no_push, force=args.force)
         if path is None:
             print(f"RIEN À FAIRE ({ed.path.relative_to(ROOT)})")

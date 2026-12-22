@@ -44,7 +44,7 @@ class FeedTests(unittest.TestCase):
     def collect(self, *rows, write=wt.write_atomic, status=200, today=TODAY):
         response = dict(status=status, items=rows, validators=ETAG)
         with mock.patch.object(feeds, "download", return_value=response) as download:
-            result = feeds.collect(self.directory, today, "test", wt.log, write)
+            result = feeds.collect(self.directory, today, "test", wt.log, wt.is_ai_related, write)
             self.validators = download.call_args.args[-1]
             return result
 
@@ -54,6 +54,7 @@ class FeedTests(unittest.TestCase):
                    ("A" * 200, URL, "Tue, 30 Jun 2026 21:59:59 GMT"),
                    ("Pas de fuseau", URL, "21 Dec 2026 23:00:00"), ("Date absente", URL, ""),
                    ("Adresse", "http://127.0.0.1/", day), ("Domaine", "https://openai.com.example/test", day),
+                   ("Sortie", URL + "/../../other", day), ("Encodé", URL + "/%2e%2e/other", day),
                    ("Paramètre", URL + "?id=test", day), ("Contact a@example.com", URL, day))
         self.assertEqual(feeds.parse("OpenAI", body), [item("2026-12-22", title="Hiver"),
                          item("2026-07-01", title="Été"), item("2026-06-30", title="A" * 160)])
@@ -97,8 +98,27 @@ class FeedTests(unittest.TestCase):
         rows = [item(url=URL + str(i)) for i in range(feeds.MAX_ITEMS + 5)]
         snap = self.collect(*rows)
         self.assertEqual(len(snap.items["OpenAI"]), feeds.MAX_ITEMS)
-        self.assertEqual(len(snap.select(D(2026, 12, 21), TODAY, TODAY, wt.is_ai_related)), feeds.MAX_LEADS)
-        self.assertFalse(snap.select(D(2026, 12, 21), TODAY, D(2026, 12, 21), wt.is_ai_related))
+        self.assertEqual(len(snap.select(D(2026, 12, 21), TODAY, TODAY)), feeds.MAX_LEADS)
+        self.assertFalse(snap.select(D(2026, 12, 21), TODAY, D(2026, 12, 21)))
+
+    def test_general_feed_filters_before_eviction_without_false_alert(self):
+        prefix = "https://blog.github.com/changelog/"
+        with mock.patch.object(feeds, "FEEDS", {"GitHub": (prefix + "feed/", prefix)}):
+            self.collect(item("2026-01-03", prefix + "initial", "Copilot"))
+            unrelated = [item(url=prefix + str(n), title="Notifications") for n in range(520)]
+            snap = self.collect(*unrelated)
+            self.assertFalse(snap.alerts)
+            self.assertEqual([r["title"] for r in snap.items["GitHub"]], ["Copilot"])
+            cache = json.loads((self.directory / "rss-github.json").read_text())
+            self.assertEqual(cache["items"], snap.items["GitHub"])
+
+    def test_pull_failure_still_refreshes_and_reports_feed_errors(self):
+        with mock.patch.object(wt, "RUNS", self.directory), mock.patch.object(wt, "_deadline", None), \
+                mock.patch.object(wt, "pull_rebase", side_effect=wt.PipelineError("panne")), \
+                mock.patch.object(feeds, "download", return_value={"error": "ParseError"}), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as log:
+            self.assertEqual(wt.main(["due"]), 1)
+            self.assertIn("Alerte flux RSS : OpenAI (ParseError)", log.getvalue())
 
     def test_corruption_and_failure_keep_previous_cache(self):
         self.cache.write_text("{")
@@ -127,7 +147,7 @@ class FeedTests(unittest.TestCase):
                 mock.patch.object(subprocess, "run", side_effect=[subprocess.TimeoutExpired("test", 15),
                     subprocess.CompletedProcess([], 0, json.dumps(dict(status=200, validators={},
                                                 items=[item(url=other + "news")])))]) as run:
-            snap = feeds.collect(self.directory, TODAY, "test", wt.log, wt.write_atomic)
+            snap = feeds.collect(self.directory, TODAY, "test", wt.log, wt.is_ai_related, wt.write_atomic)
         self.assertEqual(run.call_args.kwargs["timeout"], 15)
         self.assertEqual(target.read_text(), "privé")
         self.assertEqual(len(snap.alerts), 2)
