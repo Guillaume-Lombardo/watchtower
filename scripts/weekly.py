@@ -19,11 +19,16 @@ def context(event: dict, history: list[dict], end: str) -> dict:
     prior = [e for e in history if e["published"] < event["published"]]
     known = {memory.article(u) for e in prior for i in e["items"] for u in [i["url"], *i["other_urls"]]}
     variants = [v for i in event["items"] for v in i["observations"] if v["date"] <= end]
+    # Une observation sans date ne doit ni effacer une échéance ni réactiver une attente échue.
+    dates = {v["due_date"] for v in variants if v.get("due_date")}
+    pending = {}
+    if "due_date" not in event["conflicts"] and all(day > end for day in dates):
+        for v in variants:
+            if v.get("follow_up") and (not dates or v["due_date"]):
+                pending[memory.article(v["url"])] = {"follow_up": v["follow_up"], "due_date": v["due_date"]}
     return {"previous": memory.previous(prior) if prior else None, "known": known,
             "development": [v["development"] for v in variants if v.get("development")],
-            "pending": {memory.article(v["url"]): {"follow_up": v["follow_up"], "due_date": v["due_date"]}
-                        for v in variants if v.get("follow_up") and "due_date" not in event["conflicts"]
-                        and (not v["due_date"] or v["due_date"] > end)}}
+            "pending": pending}
 
 
 def page_context(info: dict, url: str) -> dict:
@@ -39,7 +44,7 @@ def eligible(claim: dict, decision: dict, pool: dict) -> bool:
     if page["origin"] == "update":
         if not prior or not all(p["fresh"] and memory.specific(p["url"]) for p in pages):
             return False
-        if claim["text"].casefold() in {t.casefold() for t in prior["coverage"]}:
+        if claim["text"].casefold().rstrip(".") in {t.casefold().rstrip(".") for t in prior["coverage"]}:
             return False
     if claim["section"] == FOLLOW:
         return page["origin"] == "update" and bool(prior["coverage"])

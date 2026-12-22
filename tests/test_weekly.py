@@ -79,6 +79,19 @@ class WeeklyTests(unittest.TestCase):
         self.assertNotIn("https://source.example/1)", body)
         self.assertEqual(self.audit[20]["published_section"], w.TOP)
 
+    def test_missing_date_neither_erases_nor_reopens_a_deadline(self):
+        lead = dict(url="https://source.example/atlas", date="2026-12-15", follow_up="Ouverture", due_date="")
+        for day in ("2027-02-15", "2026-12-20"):
+            dated = dict(lead, due_date=day)
+            for variants in ([lead, dated], [dated, lead]):
+                event = dict(items=[dict(observations=variants)], conflicts={}, published="2026-12-21")
+                info = w.context(event, [], "2026-12-20")
+                pending = w.page_context(info, lead["url"])["pending"]
+                if day == "2027-02-15":
+                    self.assertEqual(pending["due_date"], day)
+                else:
+                    self.assertIsNone(pending)
+
     def test_duplicate_and_unsupported_sections_do_not_fill_the_threshold(self):
         for i in range(4):
             self.add()
@@ -89,7 +102,7 @@ class WeeklyTests(unittest.TestCase):
         self.add(w.FOLLOW)
         self.add(w.FOLLOW, origin="update", previous={"coverage": []})
         self.add(w.FOLLOW, origin="update", fresh=False, previous={"coverage": ["Avant"]})
-        self.add(w.FOLLOW, origin="update", previous={"coverage": ["Déjà dit."]})["text"] = "Déjà dit."
+        self.add(w.FOLLOW, origin="update", previous={"coverage": ["Déjà dit"]})["text"] = "Déjà dit."
         self.add(w.CHECK)
         self.audit[-1]["roles"] = {"P13": "reprise"}
         with self.assertRaisesRegex(ValueError, "4/13"):

@@ -203,7 +203,9 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn(promise, prompt)
                     self.assertIn('"recheck": true', prompt)
                     self.assertIn('"due": true', prompt)
-                    if mode != "oubli":
+                    if mode == "oubli":
+                        data["rechecks"] = True
+                    else:
                         data["rechecks"] = [{"event_id": eid, "query": "Projet Atlas écoles ouverture"}]
                 if mode in ("annonce", "refus", "suite"):
                     item = fake_item("atlas", day - dt.timedelta(days=7))

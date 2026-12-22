@@ -1249,7 +1249,8 @@ def research_step(ed: Edition, workdir: Path, label: str, providers: list[str], 
     for provider, data in results.items():
         ed.save_raw(f"{label}.{provider}.json", data)
     expected = {h["event_id"] for h in history if h["recheck"]}
-    checked = {r["event_id"] for data in results.values() for r in (data.get("rechecks") or [])
+    checked = {r["event_id"] for data in results.values() if isinstance(data.get("rechecks"), list)
+               for r in data["rechecks"]
                if isinstance(r, dict) and isinstance(r.get("event_id"), str)
                and isinstance(r.get("query"), str) and r["query"].strip()}
     if expected - checked:
