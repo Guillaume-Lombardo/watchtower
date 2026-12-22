@@ -1,0 +1,7 @@
+[tool.ruff]
+target-version = "py311"
+
+[tool.ty.environment]
+python-version = "3.11"
+# Imports relatifs et exécution directe des scripts et des tests par unittest.
+root = [".", "scripts", "tests"]

@@ -261,7 +261,8 @@ class Registry:
                               "kind": item["kind"], "conflicts": latest["conflicts"], "pending": pending,
                               "due": due, "recheck": weekly and (due or bool(watch)),
                               "coverage": previous(past)["coverage"] if weekly else []})
-        return sorted(leads, key=lambda l: (l["due"], l["recheck"], bool(l["pending"]), l["date"], l["event_id"]),
+        return sorted(leads, key=lambda row: (row["due"], row["recheck"], bool(row["pending"]),
+                                              row["date"], row["event_id"]),
                       reverse=True)[:120]
 
 

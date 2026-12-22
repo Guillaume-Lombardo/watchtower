@@ -429,6 +429,27 @@ Si deux passages publient la même édition depuis des copies différentes et qu
 Prérequis : Python 3.11 ou plus récent (bibliothèque standard seulement), les CLI `codex` et
 `claude` authentifiées, `git` avec droit de push.
 
+## Vérifications locales
+
+La suite utilise Python 3.11 ou plus récent et Git. Elle fonctionne hors ligne. Le scénario
+de publication sur une origine Git temporaire compare les trois éditions, leurs preuves,
+leurs événements et la mémoire reconstruite aux [références](tests/fixtures/reference/).
+Vérifier chaque différence avant de mettre à jour ces exemples.
+
+```sh
+python3 -m unittest discover -s tests
+python3 scripts/watchtower.py due --dry-run --today 2027-03-01
+```
+
+La CI installe les outils de développement dans un job séparé. Les commandes suivantes reproduisent ces contrôles.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/ruff check scripts tests
+.venv/bin/ty check scripts tests
+```
+
 ## Licence
 
 - Les textes (éditions, prompts) sont sous licence

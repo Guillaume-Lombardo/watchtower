@@ -10,12 +10,15 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from typing import NotRequired, TypedDict
 from zoneinfo import ZoneInfo
 
 if __package__:
     from . import claims, sources, event_memory
 else:
-    import claims, sources, event_memory
+    import claims
+    import sources
+    import event_memory
 
 # URL du flux et préfixe obligatoire des articles. Aucune découverte de flux ou redirection.
 FEEDS = {
@@ -94,7 +97,14 @@ def download(name: str, user_agent: str, validators: dict) -> dict:
     return json.loads(proc.stdout)
 
 
-def load(path: Path, name: str) -> dict:
+class FeedCache(TypedDict):
+    feed: str
+    items: list[dict]
+    validators: dict
+    checked: NotRequired[str]
+
+
+def load(path: Path, name: str) -> FeedCache:
     if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_BYTES:
         raise ValueError
     data = json.loads(path.read_bytes())
@@ -151,7 +161,7 @@ def collect(directory: Path, today: dt.date, user_agent: str, log, related, writ
 
     for name, (url, _) in FEEDS.items():
         path = directory / f"rss-{name.lower().replace(' ', '-')}.json"
-        data = {"feed": url, "items": [], "validators": {}}
+        data: FeedCache = {"feed": url, "items": [], "validators": {}}
         try:
             if path.exists() or path.is_symlink():
                 data = load(path, name)

@@ -14,7 +14,11 @@ from zoneinfo import ZoneInfo
 if __package__:
     from . import claims, event_memory as memory, source_archive, weekly, retrospective
 else:
-    import claims, event_memory as memory, source_archive, weekly, retrospective
+    import claims
+    import event_memory as memory
+    import source_archive
+    import weekly
+    import retrospective
 
 KINDS = ("weekly", "monthly", "yearly")
 EDITION = re.compile(r"(weekly|monthly|yearly)/(\d{4}-\d\d-\d\d)_ai-\1\.md")

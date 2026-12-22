@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from collections.abc import Sequence
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -12,7 +13,7 @@ META = {"article:published_time", "og:published_time", "published_time", "datepu
         "pubdate", "pub_date", "publish-date", "publish_date", "parsely-pub-date",
         "dc.date.issued", "dcterms.issued", "citation_publication_date", "citation_date"}
 ARTICLES = {"Article", "NewsArticle", "BlogPosting", "TechArticle", "ScholarlyArticle"}
-MONTHS = "January February March April May June July August September October November December".split()
+MONTHS: Sequence[str] = "January February March April May June July August September October November December".split()
 
 
 def day(value: str) -> dt.date | None:
@@ -30,7 +31,7 @@ def day(value: str) -> dt.date | None:
     return None
 
 
-def openai_day(host: str, text: str) -> dt.date | None:
+def openai_day(host: str | None, text: str) -> dt.date | None:
     """Deux en-têtes observés avant le titre, en anglais quelle que soit la locale du processus."""
     if host == "deploymentsafety.openai.com":
         if not text.startswith("Published "):

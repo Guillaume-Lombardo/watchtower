@@ -55,11 +55,12 @@ class ClaimsTests(unittest.TestCase):
     def test_group_uses_most_cautious_role_and_unique_articles(self):
         ed = wt.Edition("weekly", dt.date(2026, 12, 21))
         item = dict(date=DAY, kind="fait", title="Étude", url=URL, other_urls=[], observations=[], importance=3)
-        second = dict(item, url=URL + "/details", other_urls=[URL + "#suite"], observations=[{"kind": "rumeur"}])
+        observation = {"kind": "rumeur"}
+        second = dict(item, url=URL + "/details", other_urls=[URL + "#suite"], observations=[observation])
         event = dict(items=[item, second], event_id="E-test", edition="weekly", published="2026-12-21",
                      conflicts={}, status="new")
         self.assertEqual(claims.candidates(ed, [event], []), [])
-        second["observations"][0]["kind"] = "annonce"
+        observation["kind"] = "annonce"
         self.assertEqual([r["role"] for r in claims.candidates(ed, [event], [])], ["annonce", "annonce"])
 
     def test_exclude_before_deduplication_and_cap(self):
@@ -285,7 +286,7 @@ class ClaimsTests(unittest.TestCase):
         self.assertEqual(self.verify(sensitive=True, second=True), "corroboration_absente")
 
     def test_repeated_single_link_or_year_without_impact_is_insufficient(self):
-        draft = [dict(self.parse()[0], id=str(i), group=str(i)) for i in range(5)]
+        draft: list[dict] = [dict(self.parse()[0], id=str(i), group=str(i)) for i in range(5)]
         audit = [dict(id=str(i), verdict="appuyé") for i in range(5)]
         with self.assertRaisesRegex(ValueError, "insuffisant"):
             claims.render_verified("weekly", draft, audit, self.pool)

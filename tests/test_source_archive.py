@@ -137,9 +137,9 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(len(archive.history(self.runs, DIGEST)), 1)
 
 
-class PublicationTests(unittest.TestCase):
+class PublicationTests(test_publish.PublishCase):
     def setUp(self):
-        test_publish.PublishTests.setUp(self)
+        super().setUp()
         self.out = self.enterContext(mock.patch("sys.stdout", new_callable=io.StringIO))
         self.enterContext(mock.patch.object(wt, "today_paris", return_value=DAY))
         self.enterContext(mock.patch.object(wt.feeds, "FEEDS", {

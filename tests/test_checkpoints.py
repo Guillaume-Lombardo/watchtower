@@ -1,7 +1,6 @@
 """Reprise après panne sur dépôt Git et origine temporaires, sans réseau."""
 import datetime as dt
 import json
-import unittest
 from collections import Counter
 from unittest import mock
 
@@ -9,18 +8,18 @@ import test_publish
 from test_pipeline import fake_pages, fake_runner, wt
 
 
-class ResumeTests(unittest.TestCase):
+class ResumeTests(test_publish.PublishCase):
     def setUp(self):
-        test_publish.PublishTests.setUp(self)
+        super().setUp()
         self.calls = Counter()
-        self.fail = None
+        self.fail_label = None
         self.change = lambda label, data: data
         self.enterContext(mock.patch.object(wt, "log"))
         self.enterContext(mock.patch.dict(wt.RUNNERS, {"claude": self.run_provider}))
 
     def run_provider(self, prompt, workdir, label, schema, search):
         self.calls[label] += 1
-        if label == self.fail:
+        if label == self.fail_label:
             raise wt.PipelineError("panne")
         data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
         if label == "synthesis":
@@ -32,10 +31,10 @@ class ResumeTests(unittest.TestCase):
         return wt.produce(ed or self.ed, ["claude"], push=push, force=False)
 
     def interrupt(self, label, **kwargs):
-        self.fail = label
+        self.fail_label = label
         with self.assertRaisesRegex(wt.PipelineError, label):
             self.build(**kwargs)
-        self.fail = None
+        self.fail_label = None
 
     def test_resume_second_batch_rechecks_pages_and_installs_only_fresh_files(self):
         self.interrupt("verification-2", push=True)
@@ -97,9 +96,9 @@ class ResumeTests(unittest.TestCase):
 
     def test_role_change_invalidates_identical_prompts_and_verdicts(self):
         with mock.patch.dict(wt.RUNNERS, {"codex": self.run_provider}):
-            self.fail = "verification-2"
+            self.fail_label = "verification-2"
             for writer, verifier in (("claude", "claude"), ("codex", "claude"), ("codex", "codex")):
-                with self.assertRaisesRegex(wt.PipelineError, self.fail):
+                with self.assertRaisesRegex(wt.PipelineError, self.fail_label):
                     wt.produce(self.ed, list(wt.PROVIDERS), push=False, force=False,
                                researchers=["claude"], roles=wt.routing.Roles(writer, verifier))
         self.assertEqual(self.calls["synthesis"], 3)
@@ -130,22 +129,23 @@ class ResumeTests(unittest.TestCase):
 
     def test_retry_only_missing_provider(self):
         with mock.patch.dict(wt.RUNNERS, {"codex": mock.Mock(side_effect=wt.PipelineError("panne"))}):
-            self.fail = "synthesis"
+            self.fail_label = "synthesis"
             with self.assertRaisesRegex(wt.PipelineError, "synthesis"):
                 wt.produce(self.ed, ["codex", "claude"], push=False, force=False)
-        self.fail = None
-        with mock.patch.dict(wt.RUNNERS, {"codex": mock.Mock(wraps=fake_runner("codex"))}):
+        self.fail_label = None
+        retry = mock.Mock(wraps=fake_runner("codex"))
+        with mock.patch.dict(wt.RUNNERS, {"codex": retry}):
             wt.produce(self.ed, ["codex", "claude"], push=False, force=False)
-            self.assertEqual(wt.RUNNERS["codex"].call_count, 1)
-            self.assertEqual(wt.RUNNERS["codex"].call_args.args[2], "research")
+            self.assertEqual(retry.call_count, 1)
+            self.assertEqual(retry.call_args.args[2], "research")
         self.assertEqual((self.calls["research.trends"], self.calls["research"]), (1, 1))
 
     def test_empty_trend_snapshot_after_outage(self):
-        self.fail = "research.trends"
+        self.fail_label = "research.trends"
         self.change = lambda label, data: {} if label == "synthesis" else data
         with self.assertRaises(wt.PipelineError):
             self.build()
-        self.fail = None
+        self.fail_label = None
         self.change = lambda label, data: data
         self.assertIn("échec du relevé", self.build().read_text())
         self.assertEqual((self.calls["research.trends"], self.calls["research"]), (1, 1))
@@ -188,11 +188,11 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual(self.calls["impact"], 2)
 
     def test_failed_trend_scan_retried_with_insufficient_research(self):
-        self.fail = "research.trends"
+        self.fail_label = "research.trends"
         self.change = lambda label, data: {"items": []} if label == "research" else data
         with self.assertRaisesRegex(wt.PipelineError, "0 événements"):
             self.build()
-        self.fail = None
+        self.fail_label = None
         self.change = lambda label, data: data
         self.build()
         self.assertEqual(self.calls["research.trends"], 2)

@@ -35,13 +35,17 @@ def public_response(url: str, headers: dict[str, str]):
         raise ValueError("adresse non admise")
     parts = urllib.parse.urlsplit(url)
     host = parts.hostname
+    assert host is not None  # public_url impose un nom de domaine.
     secure = parts.scheme == "https"
     addresses = socket.getaddrinfo(host + ".", 443 if secure else 80, socket.AF_INET, socket.SOCK_STREAM)
     address = ipaddress.IPv4Address(addresses[0][4][0])
     if not address.is_global or address.is_multicast or address.is_reserved:
         raise ValueError("destination non publique")
     connection = (http.client.HTTPSConnection if secure else http.client.HTTPConnection)(host, timeout=10)
-    connection._create_connection = lambda target, *args: socket.create_connection((str(address), target[1]), *args)
+    # Point d'injection de http.client absent des annotations de la bibliothèque standard.
+    connection._create_connection = (  # ty: ignore[missing-attribute]
+        lambda target, *args: socket.create_connection((str(address), target[1]), *args)
+    )
     try:
         path = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, ""))
         connection.request("GET", path, headers=headers)

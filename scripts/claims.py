@@ -11,7 +11,10 @@ from itertools import zip_longest
 if __package__:
     from . import event_memory as memory, sources, weekly, retrospective
 else:
-    import event_memory as memory, sources, weekly, retrospective
+    import event_memory as memory
+    import sources
+    import weekly
+    import retrospective
 
 SECTIONS = {
     "weekly": weekly.SECTIONS,

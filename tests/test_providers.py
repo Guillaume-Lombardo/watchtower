@@ -123,9 +123,9 @@ class TransportTests(unittest.TestCase):
                 codex_response.validated({**response, **override}, "m", "high")
 
 
-class RoleTests(unittest.TestCase):
+class RoleTests(test_pipeline.PipelineCase):
     def setUp(self):
-        test_pipeline.PipelineTests.setUp(self)
+        super().setUp()
         self.enterContext(mock.patch.object(wt, "log"))
 
     def test_crossed_cli_and_method(self):
@@ -145,10 +145,12 @@ class RoleTests(unittest.TestCase):
     def test_defaults_and_exclusions(self):
         self.assertEqual(routing.choose(list(wt.PROVIDERS))[1], ("claude", "claude"))
         self.assertEqual(routing.choose(["codex"])[1], ("codex", "codex"))
-        for options in (dict(allowed=[]), dict(allowed=["codex", "typo"]), dict(allowed=["codex", "codex"]),
-                        dict(allowed=["claude"], researchers=["codex"]), dict(allowed=["codex"], writer="claude"),
-                        dict(allowed=["claude"], cross_check=True),
-                        dict(allowed=list(wt.PROVIDERS), verifier="claude", cross_check=True)):
+        cases: tuple[dict, ...] = (
+            dict(allowed=[]), dict(allowed=["codex", "typo"]), dict(allowed=["codex", "codex"]),
+            dict(allowed=["claude"], researchers=["codex"]), dict(allowed=["codex"], writer="claude"),
+            dict(allowed=["claude"], cross_check=True),
+            dict(allowed=list(wt.PROVIDERS), verifier="claude", cross_check=True))
+        for options in cases:
             with self.assertRaises(wt.PipelineError):
                 routing.choose(**options)
 
@@ -164,9 +166,10 @@ class RoleTests(unittest.TestCase):
             wt.pick_providers(["codex"], routing.Roles())
 
     def test_incomplete_cross_check_blocks_the_edition(self):
-        with mock.patch.dict(wt.RUNNERS, {"codex": mock.Mock(return_value='{"decisions":[]}')}), \
+        verifier = mock.Mock(return_value='{"decisions":[]}')
+        with mock.patch.dict(wt.RUNNERS, {"codex": verifier}), \
                 mock.patch("sys.stderr"), mock.patch("sys.stdout"):
             self.assertEqual(wt.main(["due", "--today", "2026-11-23", "--no-push",
                                       "--researchers", "claude", "--verifier", "codex"]), 1)
-            wt.RUNNERS["codex"].assert_called_once()
+            verifier.assert_called_once()
             self.assertFalse(list(wt.RUNS.glob("*/weekly/*.md")))

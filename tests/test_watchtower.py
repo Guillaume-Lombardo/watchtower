@@ -349,8 +349,8 @@ class HelperTests(unittest.TestCase):
         perception = {"claim": "c", "url": trend, "source": "X", "date": "2026-03-02", "role": "perception"}
         impact = {"claim": "c", "url": "https://i.example/1", "source": "I", "date": "2026-11-01", "role": "impact"}
         topics = {"codex": {"topics": [{"topic": "T", "evidence": [perception, impact]}]}}
-        for x_trend, archived, expected in (({"title": "Le PSG gagne"}, set(), 1),
-                                            ({"title": "OpenAI lance Sora"}, set(), 2),
+        for x_trend, archived, expected in (({"title": "Le PSG gagne"}, {}, 1),
+                                            ({"title": "OpenAI lance Sora"}, {}, 2),
                                             ({}, {wt.normalize_url(trend): "2026-03-02"}, 2),
                                             ({}, {wt.normalize_url(trend): "2025-03-02"}, 1)):
             checks = {trend: {"verdict": "ok" if x_trend else "unverifiable", "page_date": "2026-03-02",
