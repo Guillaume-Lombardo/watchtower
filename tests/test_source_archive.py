@@ -166,8 +166,8 @@ class PublicationTests(test_publish.PublishCase):
             row, = archive.history(wt.RUNS, proof["url_sha256"])
             self.assertEqual(row["excerpt_sha256"], proof["excerpt_sha256"])
             self.assertEqual((row["origin"], row["day"]), ("weekly/2026-11-23", str(DAY)))
-        self.assertFalse(wt.git("ls-tree", "origin/main", "--", "runs"))
-        self.assertFalse(wt.git("grep", "-F", "texte témoin privé", "origin/main", check=False))
+        self.assertFalse(self.git("ls-tree", "origin/main", "--", "runs"))
+        self.assertFalse(self.git("grep", "-F", "texte témoin privé", "origin/main", check=False))
 
     def test_archive_never_rescues_missing_evidence(self):
         with mock.patch.object(wt, "structured", side_effect=wt.PipelineError("panne")):
@@ -180,9 +180,9 @@ class PublicationTests(test_publish.PublishCase):
             with self.assertRaisesRegex(wt.PipelineError, "cinq groupes"):
                 wt.produce(self.ed, ["claude"], push=True, force=False)
         self.assertIsNone(archive.history(wt.RUNS, url)[-1]["excerpt"])
-        self.assertFalse(wt.on_remote(self.ed))
+        self.assertFalse(self.publisher.on_remote(self.ed))
         self.assertEqual(wt.main(self.due), 0)
-        self.assertTrue(wt.on_remote(self.ed))
+        self.assertTrue(self.publisher.on_remote(self.ed))
 
     def test_corruption_is_visible_and_does_not_block_publication(self):
         self.assertEqual(wt.main(["due"]), 0)
@@ -190,5 +190,5 @@ class PublicationTests(test_publish.PublishCase):
         self.assertEqual(wt.main(self.due), 0)
         self.assertIn("Alerte archive des sources", self.out.getvalue())
         self.assertIn("PUBLIÉ", self.out.getvalue())
-        self.assertTrue(wt.on_remote(self.ed))
+        self.assertTrue(self.publisher.on_remote(self.ed))
         self.assertEqual(self.path.read_bytes(), b"archive illisible")

@@ -24,12 +24,12 @@ class MemoryTests(test_publish.PublishCase):
         wt.produce(ed or self.ed, ["claude"], push=True, force=False)
 
     def update(self):
-        wt.git("add", "-A")
-        wt.git("commit", "-qm", "archive")
-        wt.git("push", "-q", "origin", "HEAD:main")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "archive")
+        self.git("push", "-q", "origin", "HEAD:main")
 
     def rows(self, eid=None, through=None):
-        return facts.timeline(wt.RUNS, wt.git, eid, through=through)
+        return facts.timeline(wt.RUNS, self.git, eid, through=through)
 
     def test_auto_refresh_git_only_idempotent_and_cutoff(self):
         with mock.patch("sys.stdout", new_callable=io.StringIO):
@@ -42,13 +42,13 @@ class MemoryTests(test_publish.PublishCase):
         self.ed.path.write_text("brouillon")
         self.audit.unlink()
         self.events.write_text("invalide")
-        wt.git("add", "-A")
-        wt.git("commit", "-qm", "local")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "local")
         self.assertEqual(self.rows(), before)
         self.assertFalse(self.rows(through=D("2026-11-22")))
         with mock.patch.object(facts, "today_paris", return_value=D("2026-11-22")):
             self.assertFalse(self.rows(through=D("2027-01-01")))
-        self.assertFalse(wt.git("ls-tree", "origin/main", "--", "runs"))
+        self.assertFalse(self.git("ls-tree", "origin/main", "--", "runs"))
         self.assertTrue(all(row["path"] == self.rel for row in before))
 
     def test_legacy_orphan_and_deleted_coverage(self):

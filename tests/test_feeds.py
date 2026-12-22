@@ -114,7 +114,7 @@ class FeedTests(unittest.TestCase):
 
     def test_pull_failure_still_refreshes_and_reports_feed_errors(self):
         with mock.patch.object(wt, "RUNS", self.directory), \
-                mock.patch.object(wt, "pull_rebase", side_effect=wt.PipelineError("panne")), \
+                mock.patch.object(wt.Repository, "pull_rebase", side_effect=wt.PipelineError("panne")), \
                 mock.patch.object(feeds, "download", return_value={"error": "ParseError"}), \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as log:
             self.assertEqual(wt.main(["due"]), 1)
@@ -156,7 +156,8 @@ class FeedTests(unittest.TestCase):
     def test_dry_run_and_no_push_leave_cache_alone(self):
         self.collect(item())
         before = self.cache.read_bytes()
-        with mock.patch.object(wt, "RUNS", self.directory), mock.patch.object(wt, "git", side_effect=AssertionError), \
+        with mock.patch.object(wt, "RUNS", self.directory), \
+                mock.patch.object(wt.Repository, "git", side_effect=AssertionError), \
                 mock.patch.object(wt, "due_editions", return_value=[]), mock.patch.object(feeds, "download") as get, \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as log:
             self.assertEqual(wt.main(["due", "--dry-run"]), 0)

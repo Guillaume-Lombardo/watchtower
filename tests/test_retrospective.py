@@ -91,17 +91,17 @@ class GitTests(test_publish.PublishCase):
     def test_context_does_not_read_local_or_write_index_or_reuse_corrected_text(self):
         self.publish(self.ed)
         with mock.patch.object(wt.source_archive, "_database", side_effect=AssertionError):
-            original = wt.fact_memory.context(wt.git, self.month, self.month.published)
+            original = wt.fact_memory.context(self.git, self.month, self.month.published)
             self.assertEqual(len(original), 8)
             self.assertEqual(set(original[0]), {"event_id", "published", "edition", "kind", "text", "watch"})
             with self.ed.path.open("a") as out:
                 out.write("\n## Correction du 30/11/2026\n\nUne erreur.\n")
-            self.assertEqual(wt.fact_memory.context(wt.git, self.month, self.month.published), original)
-            wt.git("add", self.rel)
-            wt.git("commit", "-qm", "rectification")
-            wt.git("push", "-q", "origin", "HEAD:main")
-            self.assertEqual(wt.fact_memory.context(wt.git, self.month, D("2026-11-29")), original)
-            self.assertEqual(wt.fact_memory.context(wt.git, self.month, self.month.published), [])
+            self.assertEqual(wt.fact_memory.context(self.git, self.month, self.month.published), original)
+            self.git("add", self.rel)
+            self.git("commit", "-qm", "rectification")
+            self.git("push", "-q", "origin", "HEAD:main")
+            self.assertEqual(wt.fact_memory.context(self.git, self.month, D("2026-11-29")), original)
+            self.assertEqual(wt.fact_memory.context(self.git, self.month, self.month.published), [])
 
     def test_watch_guides_only_subsequent_gap_and_never_becomes_a_proof(self):
         runner = fake_runner("claude")
@@ -159,7 +159,7 @@ class GitTests(test_publish.PublishCase):
         for ed in editions:
             if ed == self.month:
                 self.enterContext(mock.patch.dict(wt.RUNNERS, {"claude": run}))
-            revision = wt.git("rev-parse", "--short", "HEAD")
+            revision = self.git("rev-parse", "--short", "HEAD")
             self.publish(ed)
             folder = reference / ed.kind
             with self.subTest(edition=ed.kind, file="edition.md"):
@@ -171,8 +171,8 @@ class GitTests(test_publish.PublishCase):
                                      json.loads((folder / name).read_bytes()))
             expected_memory.extend(json.loads((folder / "memory.json").read_bytes()))
 
-        rows = wt.fact_memory.timeline(wt.RUNS, wt.git)
-        commit = wt.git("rev-parse", "origin/main")
+        rows = wt.fact_memory.timeline(wt.RUNS, self.git)
+        commit = self.git("rev-parse", "origin/main")
         self.assertEqual(rows, [dict(row, commit=commit) for row in expected_memory])
         self.assertNotIn("unconfirmed", {r["category"] for r in rows})
         for section in (reports.CHANGES, reports.PAIRS):
@@ -180,26 +180,26 @@ class GitTests(test_publish.PublishCase):
             self.assertEqual([r["position"] for r in pair], [1, 2])
             self.assertTrue(all(p["version"] for r in pair for p in r["proofs"]))
         self.assertFalse(any(r["edition"] == "yearly" for r in
-                             wt.fact_memory.context(wt.git, self.year, self.year.published)))
+                             wt.fact_memory.context(self.git, self.year, self.year.published)))
 
     def test_previous_year_without_audit_provides_only_uncorrected_leads(self):
         self.publish(self.year)
         (self.year.raw_dir / "claims.json").unlink()
 
         def update():
-            wt.git("add", "-A")
-            wt.git("commit", "-qm", "archive")
-            wt.git("push", "-q", "origin", "HEAD:main")
+            self.git("add", "-A")
+            self.git("commit", "-qm", "archive")
+            self.git("push", "-q", "origin", "HEAD:main")
 
         update()
         following = wt.Edition("yearly", D("2027-12-20"))
-        rows = wt.fact_memory.context(wt.git, following, following.published)
+        rows = wt.fact_memory.context(self.git, following, following.published)
         self.assertEqual(len(rows), 8)
         self.assertTrue(all(set(r) == {"lead", "edition", "published"} for r in rows))
         with self.year.path.open("a") as out:
             out.write("\n## Correction du 22/12/2027\n\nPoint à revoir.\n")
         update()
-        self.assertEqual(wt.fact_memory.context(wt.git, following, D("2027-12-22")), [])
+        self.assertEqual(wt.fact_memory.context(self.git, following, D("2027-12-22")), [])
 
     def test_open_promises_follow_into_next_month(self):
         def run(prompt, workdir, label, schema, search, *, timeout=None):
@@ -217,7 +217,7 @@ class GitTests(test_publish.PublishCase):
             self.publish(self.ed)
             self.publish(self.month)
         following = wt.Edition("monthly", D("2027-01-01"))
-        rows = wt.fact_memory.context(wt.git, following, following.published)
+        rows = wt.fact_memory.context(self.git, following, following.published)
         self.assertEqual({r["edition"] for r in rows if r["watch"]}, {"weekly", "monthly"})
 
     def test_monthly_commitment_returns_at_its_structured_deadline(self):
@@ -233,7 +233,7 @@ class GitTests(test_publish.PublishCase):
         with mock.patch.dict(wt.RUNNERS, {"claude": run}):
             self.publish(self.month)
         following = wt.Edition("monthly", D("2027-04-01"))
-        row, = wt.fact_memory.context(wt.git, following, following.published)
+        row, = wt.fact_memory.context(self.git, following, following.published)
         self.assertEqual(row["watch"]["due_date"], "2027-03-15")
 
     def test_bad_year_does_not_prevent_weekly(self):

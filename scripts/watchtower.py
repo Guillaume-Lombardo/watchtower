@@ -23,8 +23,6 @@ import argparse
 import concurrent.futures as cf
 import copy
 import datetime as dt
-import fcntl
-import hashlib
 import html
 import http.client
 import json
@@ -42,13 +40,14 @@ from collections.abc import Callable
 from functools import partial
 from itertools import islice
 from pathlib import Path
-from typing import Literal, overload
 
 if __package__:
     from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
     from . import providers as routing, fact_memory, retrospective
     from .edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, now_paris,
                                   parse_day, period, today_paris, uncovered_ranges)
+    from .git_publication import Publisher, ensure_runs, lock_runs, write_atomic, write_generated
+    from .git_repository import Repository
     from .run_budget import Budget, step_timeout
     from .watchtower_config import (
         BLOCKED_CODES, BUZZ_LEVELS, CATEGORIES, CLAUDE_EFFORT, CLAUDE_MODEL, CODEX_EFFORT, CODEX_MODEL,
@@ -68,6 +67,8 @@ else:
     import retrospective
     from edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, now_paris,
                                   parse_day, period, today_paris, uncovered_ranges)
+    from git_publication import Publisher, ensure_runs, lock_runs, write_atomic, write_generated
+    from git_repository import Repository
     from run_budget import Budget, step_timeout
     from watchtower_config import (
         BLOCKED_CODES, BUZZ_LEVELS, CATEGORIES, CLAUDE_EFFORT, CLAUDE_MODEL, CODEX_EFFORT, CODEX_MODEL,
@@ -142,11 +143,7 @@ class Edition:
         return self.root / "raw" / self.kind / self.published.isoformat()
 
     def write(self, path: Path, text: str) -> None:
-        # L'inventaire vient des écritures du générateur, jamais du contenu trouvé sur disque.
-        if any(parent.is_symlink() for parent in path.parents if parent.is_relative_to(RUNS)):
-            raise PipelineError("lien symbolique dans le dossier de travail")
-        write_atomic(path, text)
-        self.files[path.relative_to(self.root).as_posix()] = hashlib.sha256(text.encode()).hexdigest()
+        write_generated(self, RUNS, path, text)
 
     def save_raw(self, name: str, data) -> None:
         if claims.contains_private(data):
@@ -255,25 +252,6 @@ def child_env() -> dict[str, str]:
     for key in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT"):
         env.pop(key, None)
     return env
-
-
-@overload
-def git(*args: str, check: bool = True, binary: Literal[False] = False) -> str: ...
-
-
-@overload
-def git(*args: str, check: bool = True, binary: Literal[True]) -> bytes: ...
-
-
-def git(*args: str, check: bool = True, binary: bool = False) -> str | bytes:
-    try:
-        proc = subprocess.run(["git", "--no-replace-objects", *args], cwd=ROOT, capture_output=True,
-                              text=not binary, timeout=GIT_TIMEOUT)
-    except subprocess.TimeoutExpired:
-        raise PipelineError(f"git {' '.join(args)} : délai dépassé") from None
-    if check and proc.returncode != 0:
-        raise PipelineError(f"git {' '.join(args)} : {proc.stderr.strip()}")
-    return proc.stdout if binary else proc.stdout.strip()
 
 
 def provider_levels(budget: Budget) -> dict[str, str]:
@@ -866,16 +844,12 @@ def validate_impact(results: dict[str, dict], start: dt.date, end: dt.date,
 # --------------------------------------------------------------------------- éditions publiées
 
 
-def archive_paths(pattern: str):
-    directory = pattern.split("/")[0]
-    for name in git("ls-tree", "-r", "--name-only", "-z", "origin/main", "--", directory).split("\0"):
-        if name and Path(name).match(pattern):
-            yield ROOT / name
+def repository() -> Repository:
+    return Repository(ROOT, GIT_TIMEOUT)
 
 
-def archive_text(path: Path) -> str:
-    """Lire les octets publiés, sans inclure les brouillons ni les résidus locaux."""
-    return git("show", f"origin/main:{path.relative_to(ROOT)}")
+def publisher() -> Publisher:
+    return Publisher(repository(), RUNS, REPO_URL, Edition, log)
 
 
 def published_by(path: Path, cutoff: dt.date) -> bool:
@@ -884,19 +858,21 @@ def published_by(path: Path, cutoff: dt.date) -> bool:
 
 
 def previous_year(cutoff: dt.date) -> tuple[str, dict] | None:
-    previous = max((path for path in archive_paths("yearly/*_ai-yearly.md")
+    repo = repository()
+    previous = max((path for path in repo.archive_paths("yearly/*_ai-yearly.md")
                     if published_by(path, cutoff)), default=None)
     if previous is None:
         return None
-    meta, _ = read_front_matter(archive_text(previous))
+    meta, _ = read_front_matter(repo.archive_text(previous))
     return previous.name[:10], meta
 
 
 def published_raw(cutoff: dt.date, pattern: str):
     """Le fichier d'édition publié doit exister lui aussi, même pour les anciens raw."""
+    repo = repository()
     published = {(kind, path.name[:10]) for kind in ("weekly", "monthly")
-                 for path in archive_paths(f"{kind}/*_ai-{kind}.md") if published_by(path, cutoff)}
-    for path in archive_paths(f"raw/*/*/{pattern}"):
+                 for path in repo.archive_paths(f"{kind}/*_ai-{kind}.md") if published_by(path, cutoff)}
+    for path in repo.archive_paths(f"raw/*/*/{pattern}"):
         if (path.parents[1].name, path.parent.name) in published:
             yield path
 
@@ -904,7 +880,7 @@ def published_raw(cutoff: dt.date, pattern: str):
 def rebuild(ed: Edition) -> memory.Registry:
     try:
         if ed.kind != "weekly":
-            ed.facts = fact_memory.context(git, ed, today_paris())
+            ed.facts = fact_memory.context(repository().git, ed, today_paris())
         return load_registry(ed)
     except (ValueError, KeyError, TypeError) as exc:
         raise PipelineError(f"registre d’événements illisible : {exc}") from exc
@@ -912,6 +888,7 @@ def rebuild(ed: Edition) -> memory.Registry:
 
 def load_registry(ed: Edition) -> memory.Registry:
     # Les bilans peuvent utiliser l’hebdo déjà publié le même jour. Jamais l’inverse.
+    repo = repository()
     registry = memory.Registry()
     folders = {}
     cutoff = ed.end if ed.kind == "weekly" else ed.published
@@ -922,16 +899,17 @@ def load_registry(ed: Edition) -> memory.Registry:
         if memory.RESEARCH.fullmatch(path.name):
             folders.setdefault((day, kind), {})[path.name] = path
     for (day, kind), files in sorted(folders.items(), key=lambda p: (p[0][0], p[0][1] != "weekly")):
-        memory.replay(registry, kind, day, files, archive_text)
+        memory.replay(registry, kind, day, files, repo.archive_text)
     return registry
 
 
 def editions_overlapping(kind: str, start: dt.date, end: dt.date) -> list[tuple[Path, dict, str]]:
+    repo = repository()
     found = []
-    for path in archive_paths(f"{kind}/*.md"):
+    for path in repo.archive_paths(f"{kind}/*.md"):
         if not published_by(path, end + dt.timedelta(days=1)):
             continue
-        meta, body = read_front_matter(archive_text(path))
+        meta, body = read_front_matter(repo.archive_text(path))
         s, e = parse_day(meta.get("period_start", "")), parse_day(meta.get("period_end", ""))
         if s and e and s <= end and e >= start:
             found.append((path, meta, body))
@@ -965,7 +943,7 @@ def header(ed: Edition, title: str, subtitle: str, steps: dict[str, dict]) -> st
 
 
 def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, missing: list[str], extra: str = "") -> str:
-    version = git("rev-parse", "--short", "HEAD", check=False) or "inconnue"
+    version = repository().revision()
     raw_rel = f"../raw/{ed.kind}/{ed.published.isoformat()}/"
     lines = ["", "---", "", "## Méthode", ""]
     lines.append(f"- Période couverte : {fr_range(ed.start, ed.end)} (heure de Paris).")
@@ -1025,18 +1003,6 @@ def method_section(ed: Edition, stats_by_step: dict[str, dict], writer: str, mis
     lines.append(f"- Données brutes et liens écartés : [{raw_rel.strip('./')}]({raw_rel}) ; "
                  f"prompts : [prompts/](../prompts/) (version `{version}`).")
     return "\n".join(lines) + "\n"
-
-
-def write_atomic(path: Path, text: str) -> None:
-    """Écrit puis renomme : un passage interrompu ne laisse pas de fichier tronqué à publier."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
-    try:
-        with tmp:
-            tmp.write(text)
-        os.replace(tmp.name, path)
-    finally:
-        Path(tmp.name).unlink(missing_ok=True)
 
 
 def pick_providers(researchers: list[str], roles: routing.Roles,
@@ -1281,10 +1247,11 @@ def build_monthly(ed: Edition, workdir: Path, providers: list[str], missing: lis
 
 def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
     """Tendances X vérifiées lors des passages précédents (raw/), datées de [start, end], sans doublon."""
+    repo = repository()
     found: dict[str, dict] = {}
     for path in published_raw(end + dt.timedelta(days=1), "*trends.validated.json"):
         try:
-            data = json.loads(archive_text(path))
+            data = json.loads(repo.archive_text(path))
         except (OSError, json.JSONDecodeError):
             continue
         for t in data.get("kept", []):
@@ -1346,154 +1313,16 @@ def build_yearly(ed: Edition, workdir: Path, providers: list[str], missing: list
 BUILDERS = {"weekly": build_weekly, "monthly": build_monthly, "yearly": build_yearly}
 
 
-def pull_rebase() -> None:
-    try:
-        git("pull", "--rebase", "--autostash", "origin", "main")
-    except PipelineError:
-        git("rebase", "--abort", check=False)
-        raise
-
-
-def on_remote(ed: Edition) -> bool:
-    rel = ed.path.relative_to(ROOT).as_posix()
-    return git("ls-tree", "origin/main", "--", rel).startswith("100644 blob ")
-
-
-def manifest_paths(ed: Edition) -> tuple[Path, Path]:
-    ensure_runs()
-    name = f"publish-{ed.kind}-{ed.published}"
-    # Le témoin privé du checkout reste hors de l'arbre de travail. Modifier runs/ seul
-    # (même en recalculant tous les SHA-256 du manifeste) ne permet pas de publier.
-    return RUNS / f"{name}.json", ROOT / git("rev-parse", "--git-path", name)
-
-
-def check_parents(ed: Edition) -> None:
-    for directory in (ed.path.parent, ed.raw_dir.parent.parent, ed.raw_dir.parent):
-        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
-            raise PipelineError(f"répertoire de publication invalide : {directory.relative_to(ROOT)}")
-
-
-def inventory(ed: Edition) -> dict[str, str] | None:
-    check_parents(ed)
-    if ed.raw_dir.is_symlink() or not ed.raw_dir.is_dir():
-        return None
-    files = {}
-    for path in [ed.path, *ed.raw_dir.iterdir()]:
-        if path.is_symlink() or not path.is_file():
-            return None
-        files[path.relative_to(ed.root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
-    return files if len(files) > 1 else None
-
-
-def attested(ed: Edition) -> dict[str, str] | None:
-    manifest, receipt = manifest_paths(ed)
-    if any(p.is_symlink() or not p.is_file() for p in (manifest, receipt)):
-        return None
-    try:
-        data = manifest.read_bytes()
-        if receipt.read_bytes() != hashlib.sha256(data).hexdigest().encode():
-            return None
-        files = inventory(ed)
-        if (files and f"raw/{ed.kind}/{ed.published}/claims.json" in files
-                and json.loads(data) == {"edition": str(ed), "files": files}):
-            return files
-    except (OSError, ValueError, RecursionError):
-        pass
-    return None
-
-
-def quarantine(ed: Edition) -> None:
-    """Ne déplace jamais un fichier de l'index ou de HEAD, même supprimé localement."""
-    check_parents(ed)
-    manifest, _ = manifest_paths(ed)
-    scope = (ed.path, ed.raw_dir, manifest)
-    paths = [str(p.relative_to(ROOT)) for p in scope]
-    if git("ls-files", "-z", "--", *paths) or git("ls-tree", "-z", "HEAD", "--", *paths):
-        raise PipelineError(f"{ed} : fichiers suivis sans attestation valide, publication refusée")
-    residues = [p for p in scope if p.is_symlink() or p.exists()]
-    if residues:
-        dest = Path(tempfile.mkdtemp(prefix="quarantine-", dir=RUNS))
-        for path in residues:
-            path.rename(dest / path.name)
-            log(f"mis de côté : {path.relative_to(ROOT)} dans runs/{dest.name}")
-
-
-def install(ed: Edition, built: Edition) -> None:
-    if f"raw/{ed.kind}/{ed.published}/claims.json" not in built.files or inventory(built) != built.files:
-        raise PipelineError("fichiers produits incomplets ou altérés")
-    quarantine(ed)
-    for src, dst in ((built.raw_dir, ed.raw_dir), (built.path, ed.path)):
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        src.rename(dst)
-    manifest, receipt = manifest_paths(ed)
-    text = json.dumps({"edition": str(ed), "files": built.files}, sort_keys=True)
-    write_atomic(manifest, text)
-    write_atomic(receipt, hashlib.sha256(text.encode()).hexdigest())
-
-
-def check_outgoing(head: str) -> None:
-    """Chaque commit, y compris une reprise antérieure, doit ajouter exactement une édition attestée."""
-    parent = git("rev-parse", "origin/main")
-    for commit in git("rev-list", "--reverse", f"{parent}..{head}").splitlines():
-        if git("show", "-s", "--format=%P", commit) != parent:
-            raise PipelineError("historique sortant non linéaire")
-        subject = git("show", "-s", "--format=%B", commit)
-        m = re.fullmatch(r"docs\((weekly|monthly|yearly)\): ai-\1 (\d{4}-\d{2}-\d{2})", subject)
-        if not m or not (day := parse_day(m[2])):
-            raise PipelineError("commit local étranger, publication refusée")
-        files = attested(Edition(m[1], day))
-        if not files:
-            raise PipelineError("commit sans attestation valide, publication refusée")
-        # Lire les blobs du commit lui-même : l'index, un filtre Git ou un hook peut
-        # avoir changé les octets. Vérifier aussi les modes et refuser tout retrait.
-        records = git("diff-tree", "-r", "--raw", "--no-abbrev", "--no-renames", "-z", parent, commit).split("\0")
-        for meta, path in zip(records[::2], records[1::2]):
-            _, mode, _, blob, status = meta.split()
-            if (mode != "100644" or status != "A" or path not in files
-                    or hashlib.sha256(git("cat-file", "blob", blob, binary=True)).hexdigest() != files[path]):
-                raise PipelineError("ajout non attesté, publication refusée")
-        if set(records[1::2]) != set(files):
-            raise PipelineError("commit incomplet, publication refusée")
-        parent = commit
-    if parent != head:
-        raise PipelineError("branche locale en retard")
-
-
-def publish(ed: Edition) -> None:
-    files = attested(ed)
-    if not files:
-        raise PipelineError(f"{ed} : attestation invalide")
-    git("add", "--", *files)
-    if git("diff", "--cached", "--name-only", "--", *files):
-        git("commit", "-m", f"docs({ed.kind}): {ed.name} {ed.published}", "--", *files)
-    pull_rebase()
-    head = git("rev-parse", "HEAD")
-    check_outgoing(head)
-    if not on_remote(ed):
-        if not git("ls-tree", head, "--", str(ed.path.relative_to(ROOT))):
-            raise PipelineError("édition absente du commit")
-        git("push", "--no-follow-tags", "origin", f"{head}:main")
-    log(f"publié : {REPO_URL}/blob/main/{ed.path.relative_to(ROOT)}")
-
-
-def ensure_runs() -> None:
-    if RUNS.is_symlink():
-        raise PipelineError("runs est un lien symbolique")
-    RUNS.mkdir(exist_ok=True, mode=0o700)
-
-
 def produce(ed: Edition, requested: list[str], push: bool, force: bool, *,
             researchers: list[str] | None = None, roles: routing.Roles | None = None) -> Path | None:
     """Renvoie le chemin produit ou repris, ou None si l'édition existait déjà."""
-    ensure_runs()
+    publication = publisher()
+    ensure_runs(RUNS)
     if push:
-        if on_remote(ed):
+        if publication.on_remote(ed):
             return None
-        if attested(ed):
-            log(f"reprise de {ed}")
-            publish(ed)
+        if publication.resume(ed):
             return ed.path
-        quarantine(ed)
     elif ed.path.exists() and not force:
         return None
 
@@ -1505,21 +1334,19 @@ def produce(ed: Edition, requested: list[str], push: bool, force: bool, *,
     built.roles = roles
     built.feeds = ed.feeds
     built.archive = push
-    name = f"resume-{'publish' if push else 'draft'}-{ed.kind}-{ed.published}"
-    receipt = git("rev-parse", "--git-path", name)
-    if receipt:
+    if receipt := publication.resume_receipt(ed, push=push):
         context = dict(today=today_paris().isoformat(), published=str(ed), force=force,
                        requested=requested, researchers=researchers, providers=providers, roles=roles,
                        versions=[sys.version, CODEX_MODEL, CODEX_EFFORT, CLAUDE_MODEL, CLAUDE_EFFORT],
                        loaded=LOADED_CODE, code=checkpoints.files(Path(__file__).resolve().parent, "*.py"),
                        prompts=checkpoints.files(PROMPTS, "*.md"), schemas=checkpoints.files(SCHEMAS, "*.json"))
-        built.steps.open(RUNS, ROOT / receipt, context, write_atomic, log)
+        built.steps.open(RUNS, receipt, context, write_atomic, log)
     BUILDERS[ed.kind](built, workdir, providers, missing)
     if push:
-        install(ed, built)
+        publication.install(ed, built)
     built.steps.clear()
     if push:
-        publish(ed)
+        publication.publish(ed)
         return ed.path
     return built.path
 
@@ -1546,16 +1373,12 @@ def main(argv: list[str] | None = None, *, clock: Callable[[], float] = time.mon
         parser.error("--force exige --no-push : une édition publiée ne se réécrit pas")
 
     try:
-        ensure_runs()
-        lock = os.fdopen(os.open(RUNS / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+")
+        lock = lock_runs(RUNS)
     except (OSError, PipelineError) as exc:
         print(f"ÉCHEC : {exc}", file=sys.stderr)
         return 1
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
+    if lock is None:
         print("Un autre passage est en cours : abandon.", file=sys.stderr)
-        lock.close()
         return 3
 
     budget = Budget()
@@ -1573,9 +1396,9 @@ def main(argv: list[str] | None = None, *, clock: Callable[[], float] = time.mon
                                          write_atomic if push else None)
             if push:
                 daily_snapshot = snapshot
-                pull_rebase()
+                repository().pull_rebase()
             done, failures = [], []
-            editions = due_editions(today, on_remote if push else None, failures)
+            editions = due_editions(today, publisher().on_remote if push else None, failures)
             if not editions and not failures:
                 print(f"RIEN À FAIRE ({today.isoformat()})")
                 return 0
@@ -1604,7 +1427,7 @@ def main(argv: list[str] | None = None, *, clock: Callable[[], float] = time.mon
                 return 1
             return 0
         if not args.no_push:
-            pull_rebase()
+            repository().pull_rebase()
         ed = Edition(args.command, args.date) if args.date else default_edition(args.command, today_paris())
         ed.feeds = feeds.collect(RUNS, today_paris(), USER_AGENT, log, is_ai_related, refresh=False)
         path = produce(ed, args.providers, push=not args.no_push, force=args.force,
@@ -1623,7 +1446,7 @@ def main(argv: list[str] | None = None, *, clock: Callable[[], float] = time.mon
             source_archive.attempt(log, source_archive.daily, RUNS, today_paris(), daily_snapshot,
                                    partial(check_urls, budget=budget), log)
         if not args.no_push and not getattr(args, "dry_run", False):
-            source_archive.attempt(log, fact_memory.refresh, RUNS, git, today_paris())
+            source_archive.attempt(log, fact_memory.refresh, RUNS, repository().git, today_paris())
         lock.close()
 
 

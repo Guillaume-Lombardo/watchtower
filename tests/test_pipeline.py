@@ -104,9 +104,9 @@ class PipelineCase(unittest.TestCase):
             mock.patch.object(wt, "check_urls", fake_pages),
             mock.patch.object(wt, "provider_levels", lambda budget: {}),
             mock.patch.object(wt.routing, "which", side_effect=lambda name: name),
-            mock.patch.object(wt, "git", lambda *a, **k: ""),
-            mock.patch.object(wt, "archive_paths", lambda pattern: sorted(self.root.glob(pattern))),
-            mock.patch.object(wt, "archive_text", Path.read_text),
+            mock.patch.object(wt.Repository, "git", return_value=""),
+            mock.patch.object(wt.Repository, "archive_paths", side_effect=lambda pattern: sorted(self.root.glob(pattern))),
+            mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text),
         ]
         for p in patches:
             p.start()

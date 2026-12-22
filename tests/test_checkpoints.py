@@ -39,7 +39,7 @@ class ResumeTests(test_publish.PublishCase):
     def test_resume_second_batch_rechecks_pages_and_installs_only_fresh_files(self):
         self.interrupt("verification-2", push=True)
         self.assertFalse(self.ed.path.exists())
-        self.assertIsNone(wt.attested(self.ed))
+        self.assertIsNone(self.publisher.attested(self.ed))
         residue = next(wt.RUNS.glob("weekly-*/raw/weekly/*/research.claude.json"))
         residue.write_text("altéré")
         with mock.patch.object(wt, "check_urls", wraps=fake_pages) as pages, \
@@ -49,9 +49,9 @@ class ResumeTests(test_publish.PublishCase):
                                       "verification-1": 1, "verification-2": 2})
         self.assertEqual((pages.call_count, checks.call_count), (1, 2))
         self.assertIn("items", json.loads((self.ed.raw_dir / residue.name).read_text()))
-        self.assertTrue(wt.attested(self.ed))
+        self.assertTrue(self.publisher.attested(self.ed))
         self.assertFalse(list(wt.RUNS.glob("resume-*")))
-        self.assertFalse(wt.git("ls-tree", "origin/main", "--", "runs"))
+        self.assertFalse(self.git("ls-tree", "origin/main", "--", "runs"))
 
     def test_month_and_year_resume_after_writer_outage(self):
         for kind, day, label in (("monthly", 1, "gap1"), ("yearly", 20, "impact")):
@@ -109,8 +109,8 @@ class ResumeTests(test_publish.PublishCase):
         with mock.patch.object(wt, "provider_levels", return_value={"claude": "red"}):
             with self.assertRaisesRegex(wt.PipelineError, "red"):
                 self.build()
-        wt.git("commit", "--allow-empty", "-m", "base")
-        wt.git("push", "origin", "HEAD:main")
+        self.git("commit", "--allow-empty", "-m", "base")
+        self.git("push", "origin", "HEAD:main")
         self.interrupt("synthesis")
         self.assertEqual(self.calls["research"], 1)
         self.build(wt.Edition("weekly", dt.date(2026, 11, 16)), push=True)
@@ -198,12 +198,12 @@ class ResumeTests(test_publish.PublishCase):
         self.assertEqual(self.calls["research.trends"], 2)
 
     def test_install_failure_before_attestation(self):
-        with mock.patch.object(wt, "install", side_effect=OSError), self.assertRaises(OSError):
+        with mock.patch.object(wt.Publisher, "install", side_effect=OSError), self.assertRaises(OSError):
             self.build(push=True)
         before = self.calls.copy()
         self.build(push=True)
         self.assertEqual(self.calls, before)
-        self.assertTrue(wt.attested(self.ed))
+        self.assertTrue(self.publisher.attested(self.ed))
 
     def test_changed_page_invalidates_draft_and_affected_verification(self):
         self.interrupt("verification-2")
