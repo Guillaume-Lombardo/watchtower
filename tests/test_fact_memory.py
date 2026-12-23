@@ -37,7 +37,7 @@ class MemoryTests(test_publish.PublishCase):
         with wt.source_archive._database(wt.RUNS) as db:
             total, = db.execute("SELECT COUNT(*) FROM entries WHERE category='published'").fetchone()
             self.assertEqual(total, 8)
-        before = self.rows()
+        before = facts.timeline(wt.RUNS, wt.repository().git, through=self.ed.published)
         self.assertEqual(len(before), 18)
         self.ed.path.write_text("brouillon")
         self.audit.unlink()

@@ -189,6 +189,9 @@ class Pipeline:
                 return 0
             print(("PUBLIÉ : " if push else "BROUILLON : ") + str(path.relative_to(repo.root)))
             return 0
+        except (OSError, PipelineError) as exc:
+            print(f"ÉCHEC : {exc}", file=sys.stderr)
+            return 1
         finally:
             if daily_snapshot is not None:
                 source_archive.attempt(log, source_archive.daily, runs, self.today(), daily_snapshot,

@@ -37,7 +37,7 @@ if __package__:
     from .edition_calendar import default_publication, fr_range, now_paris, parse_day, today_paris, uncovered_ranges
     from .git_publication import Publisher, lock_runs, write_atomic
     from .git_repository import Repository
-    from .links import X_EPOCH_MS, check_url, extract_page_date, is_ai_related, x_post_date
+    from .links import X_EPOCH_MS, check_url, extract_page_date, is_ai_related, read_batch, x_post_date
     from .pipeline import (BUILDERS, EMOJI, Pipeline, RunContext, impact_timeline, method_section,
                            normalize_typography, rebuild, synthesize)
     from .run_budget import Budget
@@ -64,7 +64,7 @@ else:
     from edition_calendar import default_publication, fr_range, now_paris, parse_day, today_paris, uncovered_ranges
     from git_publication import Publisher, lock_runs, write_atomic
     from git_repository import Repository
-    from links import X_EPOCH_MS, check_url, extract_page_date, is_ai_related, x_post_date
+    from links import X_EPOCH_MS, check_url, extract_page_date, is_ai_related, read_batch, x_post_date
     from pipeline import (BUILDERS, EMOJI, Pipeline, RunContext, impact_timeline, method_section,
                            normalize_typography, rebuild, synthesize)
     from run_budget import Budget
@@ -73,7 +73,8 @@ else:
 
 # Points d'entrée et imports conservés pour les appelants, dont l'évaluation hors ligne.
 __all__ = [
-    "main", "compose", "edition", "default_edition", "produce", "render", "structured", "Pipeline", "PipelineError",
+    "main", "compose", "repository", "read_batch",
+    "edition", "default_edition", "produce", "render", "structured", "Pipeline", "PipelineError",
     "EditionSpec", "RunContext", "DraftClaim", "Event", "Item", "Page", "EMOJI", "CLAUDE_MODEL",
     "MODEL_NAMES", "TZ", "X_EPOCH_MS", "claims", "weekly", "checkpoints", "source_archive", "fact_memory",
     "retrospective", "research", "verification", "publication_audit", "links", "fr_range", "parse_day",
@@ -101,7 +102,7 @@ def check_urls(urls: set[str], *, budget: Budget = Budget()) -> dict[str, Page]:
     # Une limite de lecture par socket ne borne ni la résolution DNS ni un débit très lent.
     try:
         result = subprocess.run(
-            [sys.executable, "-c", "import links; links.read_batch()"],
+            [sys.executable, "-c", "import watchtower as w; w.read_batch()"],
             cwd=Path(__file__).resolve().parent, input=json.dumps(sorted(urls)), capture_output=True,
             text=True, timeout=budget.timeout(LINKS_TIMEOUT), check=True)
         return json.loads(result.stdout)
@@ -123,8 +124,12 @@ def collect(runs: Path, today: dt.date, *, refresh: bool, persist: bool) -> feed
                          write_atomic if persist else None, refresh=refresh)
 
 
+def repository() -> Repository:
+    return Repository(ROOT, GIT_TIMEOUT)
+
+
 def publisher() -> Publisher:
-    repo = Repository(ROOT, GIT_TIMEOUT)
+    repo = repository()
     return Publisher(repo, RUNS, REPO_URL, partial(pipeline.edition, repo), log)
 
 
@@ -183,16 +188,12 @@ def main(argv: list[str] | None = None, *, pipeline: Pipeline | None = None,
         return 3
 
     with lock:
-        try:
-            dry_run = getattr(args, "dry_run", False)
-            return pipeline.run(
-                args.command, args.today if args.command == "due" else args.date, args.providers,
-                researchers=args.researchers, writer=args.writer, verifier=args.verifier, cross_check=args.cross_check,
-                push=not args.no_push and not dry_run, force=getattr(args, "force", False),
-                dry_run=dry_run, clock=clock)
-        except (OSError, PipelineError) as exc:
-            print(f"ÉCHEC : {exc}", file=sys.stderr)
-            return 1
+        dry_run = getattr(args, "dry_run", False)
+        return pipeline.run(
+            args.command, args.today if args.command == "due" else args.date, args.providers,
+            researchers=args.researchers, writer=args.writer, verifier=args.verifier, cross_check=args.cross_check,
+            push=not args.no_push and not dry_run, force=getattr(args, "force", False),
+            dry_run=dry_run, clock=clock)
 
 
 if __name__ == "__main__":
