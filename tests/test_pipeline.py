@@ -116,7 +116,7 @@ class PipelineCase(unittest.TestCase):
 
 class PipelineTests(PipelineCase):
     def produce(self, kind, day):
-        return wt.produce(wt.Edition(kind, day), ["codex", "claude"], push=False, force=False)
+        return wt.produce(wt.edition(kind, day), ["codex", "claude"], push=False, force=False)
 
     def archive(self, path):
         # Simuler une publication sans les champs de la nouvelle version.
@@ -247,7 +247,7 @@ class PipelineTests(PipelineCase):
             return json.dumps(data)
 
         def produce():
-            return wt.produce(wt.Edition("weekly", day), ["claude"], push=False, force=True)
+            return wt.produce(wt.edition("weekly", day), ["claude"], push=False, force=True)
 
         def events(path):
             return json.loads(next((path.parents[1] / "raw").glob("weekly/*/events.json")).read_text())["events"]
@@ -274,7 +274,7 @@ class PipelineTests(PipelineCase):
             self.assertNotIn("coverage", rejected)
             self.archive(refused)
             day = D(2026, 12, 7)
-            history = wt.rebuild(wt.Edition("weekly", day)).history[eid]
+            history = wt.rebuild(wt.RunContext(wt.edition("weekly", day))).history[eid]
             self.assertEqual(wt.memory.classify(history, rejected["items"]), "repeat")
             mode = "suite"
             result = produce()
@@ -288,9 +288,10 @@ class PipelineTests(PipelineCase):
             self.assertEqual(suite["coverage"][0]["text"], update)
             self.assertNotIn("watch", suite)
             self.archive(result)
-            registry = wt.rebuild(wt.Edition("weekly", D(2026, 12, 14)))
-            item: dict = dict(suite["items"][0], url="https://news.example/2026-12-08/atlas", date="2026-12-08")
-            item["observations"] = [dict(v, url=item["url"], date=item["date"]) for v in item["observations"]]
+            registry = wt.rebuild(wt.RunContext(wt.edition("weekly", D(2026, 12, 14))))
+            item: wt.Item = suite["items"][0].copy()
+            item.update(url="https://news.example/2026-12-08/atlas", date="2026-12-08")
+            item["observations"] = [{**v, "url": item["url"], "date": item["date"]} for v in item["observations"]]
             repeat, = registry.record("weekly", "2026-12-14", [item], [])["events"]
             self.assertEqual((repeat["event_id"], repeat["status"]), (eid, "repeat"))
 
@@ -329,9 +330,9 @@ class PipelineTests(PipelineCase):
                     ("2026-12-18", "2026-12-21")])]
         for kind, day, expected in (("monthly", 1, {"gap1": [0], "gap2": [2]}),
                                     ("yearly", 20, {"impact": [0, 1, 2, 3, 4]})):
-            ed = wt.Edition(kind, D(2026, 12, day))
-            ed.feeds = wt.feeds.Snapshot({"OpenAI": rows})
-            path = wt.produce(ed, ["claude"], push=False, force=False)
+            ed = wt.edition(kind, D(2026, 12, day))
+            snapshot = wt.feeds.Snapshot({"OpenAI": rows})
+            path = wt.produce(ed, ["claude"], push=False, force=False, snapshot=snapshot)
             assert path is not None
             for label, indices in expected.items():
                 prompt = (path.parents[1] / f"{label}.prompt.md").read_text()

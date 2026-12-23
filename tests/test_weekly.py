@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from watchtower import claims, weekly as w  # noqa: E402
+from test_claims import event as sample_event  # noqa: E402
+from watchtower import claims, memory, weekly as w  # noqa: E402
 
 
 class WeeklyTests(unittest.TestCase):
@@ -80,12 +81,15 @@ class WeeklyTests(unittest.TestCase):
         self.assertEqual(self.audit[20]["published_section"], w.TOP)
 
     def test_missing_date_neither_erases_nor_reopens_a_deadline(self):
-        lead = dict(url="https://source.example/atlas", date="2026-12-15", follow_up="Ouverture", due_date="")
+        lead = memory.observation({"date": "2026-12-15", "follow_up": "Ouverture"},
+                                  "test", "https://source.example/atlas", [])
         for day in ("2027-02-15", "2026-12-20"):
-            dated = dict(lead, due_date=day)
+            dated = lead.copy()
+            dated["due_date"] = day
             for variants in ([lead, dated], [dated, lead]):
-                event = dict(items=[dict(observations=variants)], conflicts={}, published="2026-12-21")
-                info = w.context(event, [], "2026-12-20")
+                group = sample_event(1, "2026-12-21")
+                group["items"][0]["observations"] = variants
+                info = w.context(group, [], "2026-12-20")
                 pending = w.page_context(info, lead["url"])["pending"]
                 if day == "2027-02-15":
                     self.assertEqual(pending["due_date"], day)

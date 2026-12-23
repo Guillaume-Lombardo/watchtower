@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Iterable
 
 if __package__:
+    from .domain import Catalogue, Decision, DraftClaim, citation_date
     from . import event_memory as memory
 else:
+    from domain import Catalogue, Decision, DraftClaim, citation_date
     import event_memory as memory
 
 THREADS = [f"Fil {n}" for n in range(1, 13)]
@@ -19,9 +22,9 @@ YEAR = "L'année en bref"
 INPUTS = {"monthly": [*THREADS, BRIEF, WATCH], "yearly": [PERCEPTION, IMPACT, YEAR]}
 
 
-def blocks(draft):
+def blocks(draft: Iterable[DraftClaim]) -> Iterable[list[DraftClaim]]:
     """Un rapprochement doit être examiné en entier par le même vérificateur."""
-    blocks = defaultdict(list)
+    blocks: defaultdict[str | int, list[DraftClaim]] = defaultdict(list)
     for index, row in enumerate(draft):
         if row.get("section") in THREADS:
             key = row["section"]
@@ -33,7 +36,7 @@ def blocks(draft):
     return blocks.values()
 
 
-def select(draft, audit, pool):
+def select(draft: list[DraftClaim], audit: list[Decision], pool: Catalogue) -> list[DraftClaim]:
     decisions = {d["id"]: d for d in audit}
     for decision in audit:
         decision["published_section"] = None
@@ -48,29 +51,29 @@ def select(draft, audit, pool):
         unique.setdefault(row["text"].casefold().rstrip("."), row)
 
     def date(row):
-        return min(pool[r]["date"] for r in row["refs"])
+        return min(citation_date(pool[r]) for r in row["refs"])
 
     def pages(row):
         return {memory.article(pool[r]["url"]) for r in row["refs"]}
 
-    selected = []
+    selected: list[DraftClaim] = []
     for rows in blocks(unique.values()):
         first = rows[0]
         if first["section"] in THREADS:
             rows.sort(key=date)
             # Une nouvelle date de reprise du même article ne suffit pas.
             if any(date(a) < date(b) and pages(a).isdisjoint(pages(b)) for a in rows for b in rows):
-                selected.extend(dict(r, section=CHANGES, continued=i > 0) for i, r in enumerate(rows))
+                selected.extend({**r, "section": CHANGES, "continued": i > 0} for i, r in enumerate(rows))
             else:
-                selected.extend(dict(r, section=BRIEF) for r in rows)
+                selected.extend({**r, "section": BRIEF} for r in rows)
         elif first["kind"] in ("perception", "impact"):
             effects = sorted((r for r in rows if r["kind"] == "impact"), key=date)
             if not effects:
                 continue
             expectations = sorted((r for r in rows if r["kind"] == "perception" and
-                                   max(pool[p]["date"] for p in r["refs"]) < date(effects[0])), key=date)
+                                   max(citation_date(pool[p]) for p in r["refs"]) < date(effects[0])), key=date)
             if expectations:
-                selected.extend(dict(r, section=PAIRS, continued=i > 0)
+                selected.extend({**r, "section": PAIRS, "continued": i > 0}
                                 for i, r in enumerate(expectations + effects))
             else:
                 selected.extend(effects)

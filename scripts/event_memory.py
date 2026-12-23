@@ -7,6 +7,12 @@ import json
 import re
 import urllib.parse
 from collections import defaultdict
+from typing import Literal
+
+if __package__:
+    from .domain import Event, EventReport, Item, Observation
+else:
+    from domain import Event, EventReport, Item, Observation
 
 RESEARCH = re.compile(r"events\.json|(?:research|gap[0-9]+)\.(?:validated|claude|codex)\.json")
 X_HOSTS = {"x.com", "twitter.com", "mobile.twitter.com", "mobile.x.com"}
@@ -69,15 +75,19 @@ def launch(title: str) -> tuple | None:
     return tuple(g.casefold() for g in match.groups()) if match else None
 
 
-def evidence(item: dict) -> set[str]:
+def evidence(item: Item | Observation) -> set[str]:
     return {article(u) for u in [item["url"], *item["other_urls"]]
             if specific(u) and urllib.parse.urlsplit(normalize_url(u)).hostname != "x.com"}
 
 
-def observation(item: dict, provider: str, main: str, others: list[str]) -> dict:
+def observation(item: dict, provider: str, main: str, others: list[str]) -> Observation:
+    def text(key: str) -> str:
+        return str(item.get(key) or "").strip()
+
     return {"provider": provider, "url": main, "other_urls": others,
-            **{k: str(item.get(k) or "").strip() for k in
-               ("title", "summary", "date", "kind", "prior_event_id", "development", "follow_up", "due_date")}}
+            "title": text("title"), "summary": text("summary"), "date": text("date"), "kind": text("kind"),
+            "prior_event_id": text("prior_event_id"), "development": text("development"),
+            "follow_up": text("follow_up"), "due_date": text("due_date")}
 
 
 def restore(items: list[dict], originals: dict[str, list[dict]]) -> None:
@@ -99,7 +109,7 @@ def restore(items: list[dict], originals: dict[str, list[dict]]) -> None:
         item["observations"] = variants
 
 
-def conflicts(variants: list[dict]) -> dict:
+def conflicts(variants: list[Observation]) -> dict[str, list[str]]:
     result = {}
     for key in ("date", "kind", "due_date"):
         values = sorted({v[key] for v in variants if v.get(key)})
@@ -108,7 +118,7 @@ def conflicts(variants: list[dict]) -> dict:
     return result
 
 
-def classify(prior: list[dict], group: list[dict]) -> str:
+def classify(prior: list[Event], group: list[Item]) -> Literal["update", "repeat"]:
     # Toute page examinée est connue, même après un rejet. Seules les suites
     # publiées complètent en revanche les faits du signalement initial.
     known = {u for e in prior for i in e["items"] for u in evidence(i)}
@@ -130,7 +140,7 @@ def classify(prior: list[dict], group: list[dict]) -> str:
     return "repeat"
 
 
-def previous(history: list[dict]) -> dict:
+def previous(history: list[Event]) -> dict:
     """Dernière mention publiée, à défaut dernière piste. Ne jamais en faire une preuve."""
     event = next((e for e in reversed(history) if e.get("coverage")), history[-1])
     item = event["items"][0]
@@ -142,12 +152,12 @@ class Registry:
     """Index jetable. Une ligne d'historique par événement et édition, sans copie des antécédents."""
 
     def __init__(self):
-        self.history = defaultdict(list)
+        self.history: defaultdict[str, list[Event]] = defaultdict(list)
         self.sources = {}
         self.articles = defaultdict(set)
         self.launches = defaultdict(set)
 
-    def index(self, event_id: str, item: dict) -> None:
+    def index(self, event_id: str, item: Item) -> None:
         self.sources.setdefault(source_key(item["url"], item["title"]), event_id)
         for url in evidence(item):
             self.articles[(item["date"], url)].add((event_id, item["title"]))
@@ -155,18 +165,18 @@ class Registry:
         if key:
             self.launches[key].add((event_id, item["date"]))
 
-    def remember(self, events: list[dict]) -> None:
+    def remember(self, events: list[Event]) -> None:
         for event in events:
             self.history[event["event_id"]].append(event)
             for item in event["items"]:
                 self.index(event["event_id"], item)
 
-    def matching_launch(self, item: dict) -> set[str]:
+    def matching_launch(self, item: Item | dict) -> set[str]:
         day = dt.date.fromisoformat(item["date"])
         return {eid for eid, when in self.launches.get(launch(item["title"]), ())
                 if abs((day - dt.date.fromisoformat(when)).days) <= 14}
 
-    def identify(self, item: dict) -> str | None:
+    def identify(self, item: Item) -> str | None:
         key = source_key(item["url"], item["title"])
         if key in self.sources:
             return self.sources[key]
@@ -183,8 +193,8 @@ class Registry:
                 candidates.add(prior)
         return candidates.pop() if len(candidates) == 1 else None
 
-    def record(self, edition: str, published: str, items: list[dict], trends: list[dict]) -> dict:
-        groups = defaultdict(list)
+    def record(self, edition: str, published: str, items: list[Item], trends: list[dict]) -> EventReport:
+        groups: defaultdict[str, list[Item]] = defaultdict(list)
         ordered = sorted(items, key=lambda x: (article(x["url"]), x["url"], x["title"], x["date"]))
         # Ancrer les suites dans l'historique avant de créer les identifiants de cette édition.
         matches = [(self.identify(item), item) for item in ordered]
@@ -197,19 +207,21 @@ class Registry:
                 eid = self.identify(item) or "E-" + hashlib.sha256(key.encode()).hexdigest()[:20]
                 self.index(eid, item)
             groups[eid].append(item)
-        events = []
+        events: list[Event] = []
         for eid, group in groups.items():
             prior = self.history.get(eid, [])
             variants = [v for i in group for v in i["observations"]]
             status = classify(prior, group) if prior else "new"
             if status == "repeat":
                 variants.extend(v for e in prior for i in e["items"] for v in i["observations"])
-            event = {"event_id": eid, "edition": edition, "published": published, "status": status,
-                     "previous": next((e["published"] for e in reversed(prior) if e["status"] != "repeat"), None),
-                     "conflicts": conflicts(variants), "items": group,
-                     "providers": sorted({p for i in group for p in i["found_by"]}),
-                     "primary_source_count": len({article(i["url"]) for i in group}),
-                     "independence": "unknown"}
+            event: Event = {
+                "event_id": eid, "edition": edition, "published": published, "status": status,
+                "previous": next((e["published"] for e in reversed(prior) if e["status"] != "repeat"), None),
+                "conflicts": conflicts(variants), "items": group,
+                "providers": sorted({p for i in group for p in i["found_by"]}),
+                "primary_source_count": len({article(i["url"]) for i in group}),
+                "independence": "unknown",
+            }
             events.append(event)
         echoes = []
         for trend in trends:
@@ -280,7 +292,7 @@ def read_front_matter(text: str) -> tuple[dict, str]:
     return meta, m.group(2)
 
 
-def replay(registry: Registry, kind: str, day: str, files: dict, read) -> list[dict]:
+def replay(registry: Registry, kind: str, day: str, files: dict, read) -> list[Event]:
     """Occurrences du registre publié ou reconstruction depuis les anciennes recherches."""
     if "events.json" in files:
         report = json.loads(read(files["events.json"]))

@@ -29,7 +29,7 @@ def history(date, kind="weekly"):
     with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
             mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text), \
             mock.patch.object(wt.fact_memory, "context", return_value=[]):
-        return wt.rebuild(wt.Edition(kind, D(date)))
+        return wt.rebuild(wt.RunContext(wt.edition(kind, D(date))))
 
 
 def record_for(registry, date, item_id):
@@ -83,9 +83,9 @@ class ArchiveTests(unittest.TestCase):
                 mock.patch.object(wt.research.Research, "step", return_value=step), \
                 mock.patch.object(wt.Repository, "git", return_value=""), \
                 mock.patch.object(wt, "synthesize", return_value=("texte", "claude")) as synth:
-            ed = wt.Edition("weekly", D(day), Path(work))
-            wt.build_weekly(ed, Path(work), ["claude"], [])
-            _, _, events, topics = synth.call_args.args
+            ed = wt.edition("weekly", D(day), Path(work))
+            wt.build_weekly(wt.RunContext(ed), ["claude"], [])
+            _, events, topics = synth.call_args.args
             allowed = {r["url"] for r in wt.claims.candidates(ed, events, topics)}
             echo = "https://x.com/i/trending/2130031385926631754"
             self.assertNotIn(echo, allowed)

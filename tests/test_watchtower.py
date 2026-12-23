@@ -2,6 +2,7 @@ import datetime as dt
 import sys
 import tempfile
 import unittest
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 from unittest import mock
 
@@ -49,18 +50,34 @@ class BudgetTests(unittest.TestCase):
 
 
 class EditionTests(unittest.TestCase):
+    def test_runs_isolate_state_and_snapshot_generated_files(self):
+        with tempfile.TemporaryDirectory() as work:
+            ed = wt.edition("weekly", D(2026, 11, 23), Path(work))
+            with self.assertRaises(FrozenInstanceError):
+                setattr(ed, "published", D(2026, 11, 30))
+            first, retry = wt.RunContext(ed), wt.RunContext(ed)
+            first.pages["url"] = {"verdict": "dead", "page_date": None}
+            first.save_raw("claims.json", {})
+            result = first.finish("Texte")
+            first.files.clear()
+            self.assertEqual(result.edition, ed)
+            self.assertEqual(result.files, wt.publisher().inventory(ed))
+            self.assertEqual(len(result.files), 2)
+            self.assertEqual((retry.pages, retry.files), ({}, {}))
+            self.assertIsNot(first.steps, retry.steps)
+
     def test_weekly_period_is_previous_monday_to_sunday(self):
-        ed = wt.Edition("weekly", D(2026, 11, 23))
+        ed = wt.edition("weekly", D(2026, 11, 23))
         self.assertEqual((ed.start, ed.end), (D(2026, 11, 16), D(2026, 11, 22)))
         self.assertTrue(str(ed.path).endswith("weekly/2026-11-23_ai-weekly.md"))
 
     def test_monthly_period_is_previous_month(self):
-        ed = wt.Edition("monthly", D(2027, 3, 1))
+        ed = wt.edition("monthly", D(2027, 3, 1))
         self.assertEqual((ed.start, ed.end), (D(2027, 2, 1), D(2027, 2, 28)))
         self.assertTrue(str(ed.path).endswith("monthly/2027-03-01_ai-monthly.md"))
 
     def test_yearly_period(self):
-        ed = wt.Edition("yearly", D(2026, 12, 20))
+        ed = wt.edition("yearly", D(2026, 12, 20))
         self.assertEqual((ed.start, ed.end), (D(2026, 1, 1), D(2026, 12, 19)))
         self.assertTrue(str(ed.path).endswith("yearly/2026-12-20_ai-yearly.md"))
 
@@ -75,9 +92,9 @@ class EditionTests(unittest.TestCase):
 
     def test_wrong_publication_day_is_refused(self):
         with self.assertRaises(wt.PipelineError):
-            wt.Edition("weekly", D(2026, 11, 24))
+            wt.edition("weekly", D(2026, 11, 24))
         with self.assertRaises(wt.PipelineError):
-            wt.Edition("monthly", D(2026, 12, 2))
+            wt.edition("monthly", D(2026, 12, 2))
 
 
 class DueTests(unittest.TestCase):
@@ -102,7 +119,7 @@ class DueTests(unittest.TestCase):
         self.assertEqual(self.kinds(D(2026, 11, 26)), [("weekly", D(2026, 11, 23))])
 
     def test_nothing_when_weekly_exists(self):
-        path = wt.Edition("weekly", D(2026, 11, 23)).path
+        path = wt.edition("weekly", D(2026, 11, 23)).path
         path.parent.mkdir(parents=True)
         path.write_text("x")
         self.assertEqual(self.kinds(D(2026, 11, 24)), [])
@@ -463,7 +480,8 @@ class HelperTests(unittest.TestCase):
         self.assertEqual([e["date_check"] for e in topics[0]["evidence"]], states)
         for data in (stats, impact):
             self.assertEqual(data["date_checks"], dict.fromkeys(states, 1))
-        method = wt.method_section(wt.Edition("weekly", D(2026, 11, 23)), {"Recherche": stats}, "codex", [])
+        run = wt.RunContext(wt.edition("weekly", D(2026, 11, 23)), roles=wt.routing.Roles("codex", "codex"))
+        method = wt.method_section(run, {"Recherche": stats}, [])
         for text in ("HTTP 200 datée(s) dans la période", "réponse(s) sans date", "non lue(s)", "date annoncée illisible"):
             self.assertIn(text, method)
 

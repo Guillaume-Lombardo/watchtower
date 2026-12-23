@@ -6,11 +6,17 @@ import hashlib
 import re
 import urllib.parse
 from collections import Counter, defaultdict
+from collections.abc import Callable, Iterator, Mapping
 from itertools import zip_longest
+from typing import cast
 
 if __package__:
+    from .domain import (Catalogue, Claim, Decision, DraftClaim, EditionSpec, Event, Page, PageInfo,
+                         Source, Topic, citation_date)
     from . import event_memory as memory, sources, weekly, retrospective
 else:
+    from domain import (Catalogue, Claim, Decision, DraftClaim, EditionSpec, Event, Page, PageInfo,
+                         Source, Topic, citation_date)
     import event_memory as memory
     import sources
     import weekly
@@ -64,7 +70,7 @@ def balanced(rows: list[dict], kind: str):
             yield from (row for row in turn if row is not None)
 
 
-def page_info(url: str, role: str, page: dict | None, start: str, end: str) -> dict:
+def page_info(url: str, role: str, page: Page | None, start: str, end: str) -> PageInfo:
     """Même contrôle avant le plafond et après lecture des pages manquantes."""
     day = page.get("page_date") if page is not None else None
     text = page.get("excerpt", "")[:sources.MAX_EXCERPT] if page is not None else ""
@@ -91,27 +97,32 @@ def page_info(url: str, role: str, page: dict | None, start: str, end: str) -> d
     return dict(state=state, date=day, excerpt=text, host=host)
 
 
-def candidates(ed, events: list[dict], topics: list[dict], excluded: Counter | None = None) -> list[dict]:
+def candidates(ed: EditionSpec, events: list[Event], topics: list[Topic], excluded: Counter[str] | None = None,
+               *, pages: Mapping[str, Page] | None = None,
+               weekly_context: Mapping[str, dict] | None = None) -> list[Source]:
     """Pas de lien tiré du Markdown. Chaque référence appartient à une occurrence ou un sujet d'impact."""
-    rows = []
+    pages = pages or {}
+    weekly_context = weekly_context or {}
+    rows: list[Source] = []
     start, end = ed.start.isoformat(), ed.end.isoformat()
     if excluded is None:
         excluded = Counter()
 
-    def eligible(url, role):
-        state = page_info(url, role, ed.pages.get(url), start, end)["state"]
+    def eligible(url: str, role: str) -> bool:
+        state = page_info(url, role, pages.get(url), start, end)["state"]
         if state in ("à_lire", "lisible"):
             return True
         excluded[state] += 1
         return False
 
-    def include(group, limit):
+    def include(group: list[Source], limit: int) -> None:
         if len(group) <= MAX_BATCH_PAGES and len(rows) + len(group) <= limit:
             rows.extend(group)
         else:
             excluded["hors_plafond"] += len(group)
 
     # Le rang I… reste celui du sujet archivé, même si un groupe précédent ne tient pas.
+    proofs: list[Source]
     for topic in topics:
         proofs, seen = [], set()
         for evidence in topic["evidence"]:
@@ -145,7 +156,7 @@ def candidates(ed, events: list[dict], topics: list[dict], excluded: Counter | N
                 seen.add(key)
                 extra = {}
                 if ed.kind == "weekly":
-                    info = ed.weekly_context.get(event["event_id"], {})
+                    info = weekly_context.get(event["event_id"], {})
                     extra = dict(importance=lead["importance"], **weekly.page_context(info, url))
                 proofs.append(dict(group=group, origin=event["status"], url=url, role=role,
                                    hint=item["title"][:160], conflicts=list(event["conflicts"]), **extra))
@@ -156,12 +167,13 @@ def candidates(ed, events: list[dict], topics: list[dict], excluded: Counter | N
     return rows
 
 
-def catalogue(rows: list[dict], pages: dict, start: str, end: str) -> dict:
-    return {f"P{i}": {**row, **page_info(row["url"], row["role"], pages.get(row["url"], {}), start, end)}
+def catalogue(rows: list[Source], pages: Mapping[str, Page], start: str, end: str) -> Catalogue:
+    missing: Page = {"verdict": "dead", "page_date": None}
+    return {f"P{i}": {**row, **page_info(row["url"], row["role"], pages.get(row["url"], missing), start, end)}
             for i, row in enumerate(rows, 1)}
 
 
-def audit_sources(pool: dict) -> dict:
+def audit_sources(pool: Catalogue) -> dict:
     return {key: {**{k: row[k] for k in ("group", "role", "origin", "date", "state")},
                   "url_sha256": digest(row["url"]), "excerpt_sha256": digest(row["excerpt"])}
             for key, row in pool.items()}
@@ -178,7 +190,8 @@ def numbers(text: str) -> set[str]:
             for minus, value in re.findall(r"(?:((?<!\w)-|−)\s*)?(\d+(?:\.\d+)*%?)", text)}
 
 
-def parse_claim(row, edition: str, pool: dict, emoji: re.Pattern, normalize) -> dict:
+def parse_claim(row: object, edition: str, pool: Catalogue, emoji: re.Pattern,
+                normalize: Callable[[str], str] | None) -> Claim:
     if not isinstance(row, dict) or set(row) != {"section", "text", "kind", "group", "refs"}:
         raise ValueError("structure invalide")
     text, refs, kind = row["text"], row["refs"], row["kind"]
@@ -207,16 +220,17 @@ def parse_claim(row, edition: str, pool: dict, emoji: re.Pattern, normalize) -> 
             or (row["section"] == "Impact constaté") != (kind == "impact")
             or (row["section"] == "Perceptions initiales") != (kind == "perception")):
         raise ValueError("rôle de preuve incompatible")
-    return dict(row, text=text)
+    # Toutes les clés sont contrôlées. Conserver leur ordre dans le prompt de vérification.
+    return cast(Claim, dict(row, text=text))
 
 
-def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern,
-                rejected: list[dict] | None = None, normalize=None) -> list[dict]:
+def parse_draft(data: object, edition: str, pool: Catalogue, emoji: re.Pattern,
+                rejected: list[dict] | None = None, normalize: Callable[[str], str] | None = None) -> list[DraftClaim]:
     if not isinstance(data, dict) or set(data) != {"claims"} or not isinstance(data["claims"], list):
         raise ValueError("objet claims attendu")
     if not 1 <= len(data["claims"]) <= MAX_CLAIMS:
         raise ValueError("nombre d'affirmations invalide")
-    draft = []
+    draft: list[DraftClaim] = []
     for i, row in enumerate(data["claims"], 1):
         try:
             claim = parse_claim(row, edition, pool, emoji, normalize)
@@ -228,11 +242,11 @@ def parse_draft(data: dict, edition: str, pool: dict, emoji: re.Pattern,
                 raise
             rejected.append(dict(id=f"A{i}", reason=str(exc)))
         else:
-            draft.append(dict(claim, id=f"A{i}"))
+            draft.append({**claim, "id": f"A{i}"})
     return draft
 
 
-def batches(draft: list[dict], usable: dict):
+def batches(draft: list[DraftClaim], usable: Catalogue) -> Iterator[list[DraftClaim]]:
     """Ne pas couper les preuves d'un groupe pour tenir dans le contexte."""
     sizes = Counter(p["group"] for p in usable.values())
     batch, groups = [], set()
@@ -249,14 +263,14 @@ def batches(draft: list[dict], usable: dict):
         yield batch
 
 
-def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
+def decisions(batch: list[DraftClaim], response: object, pool: Catalogue) -> list[Decision]:
     """Une décision complète par affirmation. Aucune citation libre du vérificateur n'est publiée."""
     if not isinstance(response, dict) or set(response) != {"decisions"}:
         raise ValueError("objet decisions attendu")
     results = response["decisions"]
     if not isinstance(results, list) or len(results) != len(batch):
         raise ValueError("contrôle incomplet")
-    audit = []
+    audit: list[Decision] = []
     for claim, result in zip(batch, results):
         verdict = result["verdict"]
         if (set(result) != {"id", "verdict", "sensitive", "proofs"} or not isinstance(result["proofs"], list)
@@ -292,22 +306,23 @@ def decisions(batch: list[dict], response: dict, pool: dict) -> list[dict]:
         sentence = re.sub(r"\b(?:(?:[A-Z]\.)+|(?:Dr|Pr|vs)\.) ", " ", claim["text"])
         if verdict == "appuyé" and re.search(r"[.!?] +[A-ZÀ-ÖØ-ÞŒ]", sentence):
             verdict = "plusieurs_phrases"
-        audit.append({**{k: claim[k] for k in ("id", "group", "kind", "refs", "section")},
+        audit.append({"id": claim["id"], "group": claim["group"], "kind": claim["kind"],
+                      "refs": claim["refs"], "section": claim["section"],
                       "text_sha256": digest(claim["text"]), "verdict": verdict,
                       "sensitive": result["sensitive"], "roles": roles, "passages_sha256": passages})
     return audit
 
 
-def render_line(claim: dict, pool: dict) -> str:
+def render_line(claim: Claim, pool: Catalogue) -> str:
     links = []
     for ref in claim["refs"]:
         page = pool[ref]
-        day = "/".join(reversed(page["date"].split("-")))
+        day = "/".join(reversed(citation_date(page).split("-")))
         links.append(f'[{page["host"]}]({page["url"]}), {day}')
     return f'- **{KINDS[claim["kind"]]}** : {claim["text"]} ({" · ".join(links)})'
 
 
-def render_verified(edition: str, draft: list[dict], audit: list[dict], pool: dict) -> tuple[str, str]:
+def render_verified(edition: str, draft: list[DraftClaim], audit: list[Decision], pool: Catalogue) -> tuple[str, str]:
     decisions = {d["id"]: d for d in audit}
     selected = [c for c in draft if decisions[c["id"]]["verdict"] == "appuyé"]
     rendered = {c["id"]: render_line(c, pool) for c in selected}

@@ -27,8 +27,8 @@ class ResumeTests(test_publish.PublishCase):
             data["claims"].append(data["claims"][0].copy())
         return json.dumps(self.change(label, data))
 
-    def build(self, ed=None, push=False):
-        return wt.produce(ed or self.ed, ["claude"], push=push, force=False)
+    def build(self, ed=None, push=False, snapshot=None):
+        return wt.produce(ed or self.ed, ["claude"], push=push, force=False, snapshot=snapshot)
 
     def interrupt(self, label, **kwargs):
         self.fail_label = label
@@ -55,7 +55,7 @@ class ResumeTests(test_publish.PublishCase):
 
     def test_month_and_year_resume_after_writer_outage(self):
         for kind, day, label in (("monthly", 1, "gap1"), ("yearly", 20, "impact")):
-            ed = wt.Edition(kind, dt.date(2026, 12, day))
+            ed = wt.edition(kind, dt.date(2026, 12, day))
             self.interrupt("synthesis", ed=ed)
             self.assertTrue(self.build(ed).is_file())
             self.assertEqual(self.calls[label], 1)
@@ -63,7 +63,7 @@ class ResumeTests(test_publish.PublishCase):
 
     def test_resumes_only_in_same_edition_and_mode(self):
         self.interrupt("synthesis")
-        self.interrupt("synthesis", ed=wt.Edition("weekly", dt.date(2026, 11, 30)))
+        self.interrupt("synthesis", ed=wt.edition("weekly", dt.date(2026, 11, 30)))
         self.interrupt("synthesis", push=True)
         self.assertEqual(self.calls["research"], 3)
         self.build()
@@ -113,18 +113,18 @@ class ResumeTests(test_publish.PublishCase):
         self.git("push", "origin", "HEAD:main")
         self.interrupt("synthesis")
         self.assertEqual(self.calls["research"], 1)
-        self.build(wt.Edition("weekly", dt.date(2026, 11, 16)), push=True)
+        self.build(wt.edition("weekly", dt.date(2026, 11, 16)), push=True)
         self.interrupt("synthesis")
         self.assertEqual(self.calls["research"], 3)
 
     def test_only_selected_feed_entries_change_search(self):
         self.interrupt("synthesis")
         row = dict(date="2026-11-24", seen="2026-11-24", title="Piste", url="https://news.example/article")
-        self.ed.feeds = wt.feeds.Snapshot({"Ex": [row]}, ["alerte"])
-        self.interrupt("synthesis")
+        snapshot = wt.feeds.Snapshot({"Ex": [row]}, ["alerte"])
+        self.interrupt("synthesis", snapshot=snapshot)
         self.assertEqual(self.calls["research"], 1)
         row.update(date="2026-11-16", seen="2026-11-17")
-        self.build()
+        self.build(snapshot=snapshot)
         self.assertEqual(self.calls["research"], 2)
 
     def test_retry_only_missing_provider(self):
@@ -175,7 +175,7 @@ class ResumeTests(test_publish.PublishCase):
                                       "verification-1": 1, "verification-2": 2})
 
     def test_retry_impact_when_pages_disappeared(self):
-        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        ed = wt.edition("yearly", dt.date(2026, 12, 20))
         self.interrupt("synthesis", ed=ed)
 
         def removed(urls, *, budget=None):

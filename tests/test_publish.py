@@ -61,7 +61,7 @@ class PublishCase(unittest.TestCase):
 
         self.publisher = wt.publisher()
         self.git = self.publisher.repo.git
-        self.ed = wt.Edition("weekly", dt.date(2026, 11, 23))
+        self.ed = wt.edition("weekly", dt.date(2026, 11, 23))
         self.rel = self.ed.path.relative_to(self.root).as_posix()
         self.due = ["due", "--today", "2026-11-23"]
 
@@ -299,9 +299,9 @@ class PublishTests(PublishCase):
         self.assertTrue(self.on_origin(self.rel))
 
     def test_interrupted_generation_has_no_manifest(self):
-        def interrupted(ed, *args):
-            ed.write(ed.path, "incomplet")
-            ed.save_raw("research.validated.json", {})
+        def interrupted(run, *args):
+            run.save_raw("research.validated.json", {})
+            run.finish("incomplet")
             raise wt.PipelineError("panne")
         with mock.patch.dict(wt.BUILDERS, {"weekly": interrupted}):
             self.assertEqual(wt.main(self.due), 1)
@@ -337,15 +337,15 @@ class PublishTests(PublishCase):
         self.assertEqual(json.loads(path.read_text())["weeklies"], ["2027-03-01_ai-weekly.md"])
 
     def test_registry_ignores_local_edits_and_drafts(self):
-        later = wt.Edition("weekly", dt.date(2026, 11, 30))
+        later = wt.edition("weekly", dt.date(2026, 11, 30))
         self.assertEqual(wt.main(self.due + ["--no-push"]), 0)
-        self.assertFalse(wt.rebuild(later).history)
+        self.assertFalse(wt.rebuild(wt.RunContext(later)).history)
         self.assertEqual(wt.main(self.due), 0)
-        published = wt.rebuild(later).history
+        published = wt.rebuild(wt.RunContext(later)).history
         self.assertEqual(len(published), 10)
         (self.ed.raw_dir / "events.json").write_text("contenu local")
-        self.assertEqual(wt.rebuild(later).history, published)
-        self.assertFalse(wt.rebuild(self.ed).history)
+        self.assertEqual(wt.rebuild(wt.RunContext(later)).history, published)
+        self.assertFalse(wt.rebuild(wt.RunContext(self.ed)).history)
 
     def test_commit_bytes_are_checked_even_with_restored_worktree(self):
         with mock.patch.object(wt.Publisher, "publish", side_effect=wt.PipelineError("panne")):

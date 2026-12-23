@@ -160,7 +160,7 @@ class MemoryTests(test_publish.PublishCase):
         with mock.patch.dict(wt.RUNNERS, {"claude": runner}):
             self.publish()
             eid = next(r["event_id"] for r in self.rows() if r.get("watch"))
-            self.publish(wt.Edition("weekly", D("2026-11-30")))
+            self.publish(wt.edition("weekly", D("2026-11-30")))
         _, watch, update, rejected = self.rows(eid)
         self.assertIn("watch", watch)
         self.assertEqual(update["status"], "update")
@@ -168,8 +168,8 @@ class MemoryTests(test_publish.PublishCase):
 
     def test_three_horizons_reuse_occurrence_and_scope_impact(self):
         self.publish()
-        self.publish(wt.Edition("monthly", D("2026-12-01")))
-        self.publish(wt.Edition("yearly", D("2026-12-20")))
+        self.publish(wt.edition("monthly", D("2026-12-01")))
+        self.publish(wt.edition("yearly", D("2026-12-20")))
         rows = self.rows()
         self.assertNotIn("unconfirmed", {r["category"] for r in rows})
         published = [r for r in rows if r["category"] == "published"]

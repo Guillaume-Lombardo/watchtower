@@ -4,8 +4,10 @@ from __future__ import annotations
 from collections import defaultdict
 
 if __package__:
+    from .domain import Catalogue, Decision, DraftClaim, Event
     from . import event_memory as memory
 else:
+    from domain import Catalogue, Decision, DraftClaim, Event
     import event_memory as memory
 
 TOP, DOSSIERS, SHORT, FOLLOW, CHECK, WATCH = (
@@ -14,7 +16,7 @@ SECTIONS = [TOP, DOSSIERS, SHORT, FOLLOW, CHECK, WATCH]
 MAX_WORDS = 1800
 
 
-def context(event: dict, history: list[dict], end: str) -> dict:
+def context(event: Event, history: list[Event], end: str) -> dict:
     """Contexte de comparaison uniquement, sans ajouter de référence aux preuves actuelles."""
     prior = [e for e in history if e["published"] < event["published"]]
     known = {memory.article(u) for e in prior for i in e["items"] for u in [i["url"], *i["other_urls"]]}
@@ -37,7 +39,7 @@ def page_context(info: dict, url: str) -> dict:
             "fresh": key not in info.get("known", ()), "pending": info.get("pending", {}).get(key)}
 
 
-def eligible(claim: dict, decision: dict, pool: dict) -> bool:
+def eligible(claim: DraftClaim, decision: Decision, pool: Catalogue) -> bool:
     pages = [pool[r] for r in claim["refs"]]
     page = pages[0]
     prior = page.get("previous") or {}
@@ -56,10 +58,10 @@ def eligible(claim: dict, decision: dict, pool: dict) -> bool:
     return True
 
 
-def select(draft: list[dict], audit: list[dict], pool: dict, lines: dict) -> list[dict]:
+def select(draft: list[DraftClaim], audit: list[Decision], pool: Catalogue, lines: dict[str, str]) -> list[DraftClaim]:
     """Une seule place par événement. Une phrase de dossier isolée reste publiable."""
     decisions = {d["id"]: d for d in audit}
-    groups = defaultdict(list)
+    groups: defaultdict[str, list[DraftClaim]] = defaultdict(list)
     seen = set()
     for claim in draft:
         decision = decisions[claim["id"]]
@@ -75,7 +77,7 @@ def select(draft: list[dict], audit: list[dict], pool: dict, lines: dict) -> lis
         page = pool[rows[0]["refs"][0]]
         return -page.get("importance", 0), rows[0]["section"] != TOP
 
-    sections = {s: [] for s in SECTIONS}
+    sections: dict[str, list[list[DraftClaim]]] = {s: [] for s in SECTIONS}
     words = 0
     for rows in sorted(groups.values(), key=priority):
         first = rows[0]
@@ -96,13 +98,15 @@ def select(draft: list[dict], audit: list[dict], pool: dict, lines: dict) -> lis
             words += size
             sections[section].append(entry)
 
-    return [dict(row, section=name) for name, entries in sections.items() for entry in entries for row in entry]
+    return [{**row, "section": name} for name, entries in sections.items() for entry in entries for row in entry]
 
 
-def remember(events: list[dict], selected: list[dict], pool: dict) -> None:
+def remember(events: list[Event], selected: list[DraftClaim], pool: Catalogue) -> None:
     by_id = {e["event_id"]: e for e in events}
     for claim in selected:
         event = by_id[claim["group"].split("/")[0]]
         event.setdefault("coverage", []).append({k: claim[k] for k in ("id", "section", "text")})
         if claim["section"] == WATCH:
-            event["watch"] = pool[claim["refs"][0]]["pending"]
+            pending = pool[claim["refs"][0]]["pending"]
+            assert pending is not None  # Vérifié par eligible.
+            event["watch"] = pending
