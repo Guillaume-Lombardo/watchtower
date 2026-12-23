@@ -113,12 +113,17 @@ class FeedTests(unittest.TestCase):
             self.assertEqual(cache["items"], snap.items["GitHub"])
 
     def test_pull_failure_still_refreshes_and_reports_feed_errors(self):
+        errors = io.StringIO()
+        reported = []
         with mock.patch.object(wt, "RUNS", self.directory), \
                 mock.patch.object(wt.Repository, "pull_rebase", side_effect=wt.PipelineError("panne")), \
                 mock.patch.object(feeds, "download", return_value={"error": "ParseError"}), \
+                mock.patch("sys.stderr", errors), \
+                mock.patch.object(wt.source_archive, "daily", side_effect=lambda *a: reported.append(errors.getvalue())), \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as log:
             self.assertEqual(wt.main(["due"]), 1)
             self.assertIn("Alerte flux RSS : OpenAI (ParseError)", log.getvalue())
+            self.assertEqual(reported, ["ÉCHEC : panne\n"])
 
     def test_corruption_and_failure_keep_previous_cache(self):
         self.cache.write_text("{")
@@ -158,7 +163,7 @@ class FeedTests(unittest.TestCase):
         before = self.cache.read_bytes()
         with mock.patch.object(wt, "RUNS", self.directory), \
                 mock.patch.object(wt.Repository, "git", side_effect=AssertionError), \
-                mock.patch.object(wt, "due_editions", return_value=[]), mock.patch.object(feeds, "download") as get, \
+                mock.patch.object(wt.Pipeline, "due_editions", return_value=[]), mock.patch.object(feeds, "download") as get, \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as log:
             self.assertEqual(wt.main(["due", "--dry-run"]), 0)
             get.assert_not_called()

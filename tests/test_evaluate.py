@@ -158,7 +158,7 @@ class EvaluationTests(unittest.TestCase):
                 with mock.patch.object(ev.claims, "catalogue", return_value=pool), \
                         mock.patch.dict(wt.RUNNERS, {"claude": runner}):
                     with self.assertRaisesRegex(wt.PipelineError, "contredit"):
-                        wt.synthesize(wt.RunContext(ed), [], [])
+                        wt.synthesize(wt.RunContext(ed, wt.compose()), [], [])
                     results = ev.evaluate(ed, pool, {"P1": "primaire"}, [[("oracle", False, row)]], ed.root, "claude")
                 self.assertEqual(results, [ev.score("oracle", False, "contredit")])
                 if kind == "weekly":

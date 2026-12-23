@@ -155,9 +155,10 @@ class Clients:
     schemas: Path
     runners: Mapping[str, Runner]
     levels: Callable[[Budget], dict[str, str]]
+    available: Callable[[str], bool] = routing.installed
 
     def require(self, provider: str, budget: Budget) -> None:
-        routing.require(provider, self.levels(budget))
+        routing.require(provider, self.levels(budget), self.available)
 
     def structured(self, prompt: str, workdir: Path, label: str, schema: str, provider: str,
                    *, budget: Budget) -> dict:

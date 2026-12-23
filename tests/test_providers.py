@@ -204,16 +204,13 @@ class ResearchTests(unittest.TestCase):
 
 
 class RoleTests(test_pipeline.PipelineCase):
-    def setUp(self):
-        super().setUp()
-        self.enterContext(mock.patch.object(wt, "log"))
-
     def test_crossed_cli_and_method(self):
         for writer, verifier in (("claude", "codex"), ("codex", "claude")):
             runners = {name: mock.Mock(wraps=fake_runner(name)) for name in wt.PROVIDERS}
-            with mock.patch.dict(wt.RUNNERS, runners), mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.runners.update(runners)
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
                 self.assertEqual(wt.main(["weekly", "--date", "2026-11-23", "--no-push",
-                                          "--researchers", writer, "--writer", writer, "--cross-check"]), 0)
+                                          "--researchers", writer, "--writer", writer, "--cross-check"], pipeline=self.pipeline), 0)
                 text = (self.root / out.getvalue().strip().split(" : ")[-1]).read_text()
             self.assertIn(f"Rédaction : {writer} ({wt.MODEL_NAMES[writer]})", text)
             self.assertIn(f"extraits datés ({verifier}, {wt.MODEL_NAMES[verifier]})", text)
@@ -236,20 +233,20 @@ class RoleTests(test_pipeline.PipelineCase):
 
     def test_unavailable_or_red_never_replaces_requested_role(self):
         levels = {"codex": "red", "claude": "amber"}
-        usable, missing = routing.pick_providers(list(wt.PROVIDERS), routing.Roles(), levels)
+        usable, missing = routing.pick_providers(list(wt.PROVIDERS), routing.Roles(), levels, self.runners.__contains__)
         self.assertEqual(usable, ["claude"])
         self.assertIn("red", missing[0])
         for roles in (routing.Roles("codex", "claude"), routing.Roles("claude", "codex")):
             with self.assertRaisesRegex(wt.PipelineError, "red"):
-                routing.pick_providers(["claude"], roles, levels)
-        with mock.patch.object(routing, "which", return_value=None), self.assertRaisesRegex(wt.PipelineError, "absente"):
-            routing.pick_providers(["codex"], routing.Roles(), {})
+                routing.pick_providers(["claude"], roles, levels, self.runners.__contains__)
+        with self.assertRaisesRegex(wt.PipelineError, "absente"):
+            routing.pick_providers(["codex"], routing.Roles(), {}, lambda name: False)
 
     def test_incomplete_cross_check_blocks_the_edition(self):
         verifier = mock.Mock(return_value='{"decisions":[]}')
-        with mock.patch.dict(wt.RUNNERS, {"codex": verifier}), \
-                mock.patch("sys.stderr"), mock.patch("sys.stdout"):
+        self.runners["codex"] = verifier
+        with mock.patch("sys.stderr"), mock.patch("sys.stdout"):
             self.assertEqual(wt.main(["due", "--today", "2026-11-23", "--no-push",
-                                      "--researchers", "claude", "--verifier", "codex"]), 1)
+                                      "--researchers", "claude", "--verifier", "codex"], pipeline=self.pipeline), 1)
             verifier.assert_called_once()
-            self.assertFalse(list(wt.RUNS.glob("*/weekly/*.md")))
+            self.assertFalse(list(self.pipeline.publication.runs.glob("*/weekly/*.md")))

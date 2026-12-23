@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from shutil import which
 from typing import NamedTuple
 
@@ -47,26 +48,30 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--cross-check", action="store_true", help="exiger un contrôle par l’autre fournisseur")
 
 
-def unavailable(provider: str, levels: dict[str, str]) -> str:
+def installed(provider: str) -> bool:
+    return which(provider) is not None
+
+
+def unavailable(provider: str, levels: dict[str, str], available: Callable[[str], bool]) -> str:
     if provider not in PROVIDERS:
         raise PipelineError("fournisseur inconnu")
     if levels.get(provider) == "red":
         return f"{provider} (budget red dans agents-usage)"
-    if not which(provider):
+    if not available(provider):
         return f"{provider} (CLI absente)"
     return ""
 
 
-def require(provider: str, levels: dict[str, str]) -> None:
-    if reason := unavailable(provider, levels):
+def require(provider: str, levels: dict[str, str], available: Callable[[str], bool] = installed) -> None:
+    if reason := unavailable(provider, levels, available):
         raise PipelineError(f"fournisseur indisponible : {reason}")
 
 
 def pick_providers(researchers: list[str], roles: Roles,
-                   levels: dict[str, str]) -> tuple[list[str], list[str]]:
+                   levels: dict[str, str], available: Callable[[str], bool] = installed) -> tuple[list[str], list[str]]:
     for provider in roles:
-        require(provider, levels)
-    reasons = {p: unavailable(p, levels) for p in researchers}
+        require(provider, levels, available)
+    reasons = {p: unavailable(p, levels, available) for p in researchers}
     usable = [p for p in researchers if not reasons[p]]
     missing = [reason for reason in reasons.values() if reason]
     if not usable:

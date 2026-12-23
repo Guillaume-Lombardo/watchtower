@@ -257,9 +257,9 @@ class GitTests(test_publish.PublishCase):
         self.assertEqual(row["watch"]["due_date"], "2027-03-15")
 
     def test_bad_year_does_not_prevent_weekly(self):
-        with mock.patch.object(wt, "previous_year", side_effect=wt.PipelineError("date invalide")):
+        with mock.patch.object(wt.pipeline, "previous_year", side_effect=wt.PipelineError("date invalide")):
             failures = []
-            due = wt.due_editions(D("2027-12-20"), failures=failures)
+            due = wt.compose().due_editions(D("2027-12-20"), failures=failures)
             self.assertEqual([ed.kind for ed in due], ["weekly"])
             self.assertEqual(failures, ["ai-yearly : date invalide"])
 
@@ -269,5 +269,5 @@ class GitTests(test_publish.PublishCase):
         for year in (2027, 2028):
             ed = wt.edition("yearly", dt.date(year, 12, 20))
             self.assertEqual((ed.start, ed.end), (D("2026-12-20"), dt.date(year, 12, 19)))
-        self.assertEqual(wt.due_editions(D("2027-12-20"))[-1].start, D("2026-12-20"))
+        self.assertEqual(wt.compose().due_editions(D("2027-12-20"))[-1].start, D("2026-12-20"))
         self.assertEqual(wt.edition("monthly", D("2028-03-01")).end, D("2028-02-29"))

@@ -1,11 +1,14 @@
 """Passages complets avec de faux modèles : aucun appel réseau ni CLI."""
 import datetime as dt
 import json
-import io
+import re
 import shutil
 import sys
 import tempfile
 import unittest
+from collections.abc import Callable
+from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from unittest import mock
 
@@ -30,7 +33,7 @@ def trend_url(day, n):
 def fake_pages(urls, *, budget=None):
     pages = {}
     for url in sorted(urls):  # Même ordre que read_batch pour les identifiants des observations.
-        day = wt.re.search(r"\d{4}-\d{2}-\d{2}", url)
+        day = re.search(r"\d{4}-\d{2}-\d{2}", url)
         pages[url] = {"url": url, "verdict": "ok", "page_date": day[0] if day else "2026-05-01",
                       "status": 200, "reason": "", "excerpt": f"Le projet de recherche publie ses résultats {url.split('/')[-1]}."}
         if "trending" in url:
@@ -45,7 +48,7 @@ def fake_runner(provider):
     def run(prompt, workdir, label, schema, search, *, timeout=None):
         start = None
         if search:
-            period = wt.re.search(r"\((\d{4}-\d{2}-\d{2}) →", prompt)
+            period = re.search(r"\((\d{4}-\d{2}-\d{2}) →", prompt)
             assert period is not None
             start = D.fromisoformat(period.group(1))
         if schema and schema.name == "trends.schema.json":
@@ -56,7 +59,7 @@ def fake_runner(provider):
         if schema and schema.name == "research.schema.json":
             items = [fake_item(f"{provider}{i}", start) for i in range(10)]
             # La recherche rattache la première tendance fournie en piste à un sujet.
-            if (m := wt.re.search(r"https://x\.com/i/trending/\d+", prompt)):
+            if (m := re.search(r"https://x\.com/i/trending/\d+", prompt)):
                 items[0]["other_urls"] = [m.group(0)]
             return json.dumps({"items": items, "notes": ""})
         if schema and schema.name == "impact.schema.json":
@@ -88,35 +91,66 @@ def fake_runner(provider):
     return run
 
 
+def draft_pipeline(root: Path, runners: dict[str, wt.transports.Runner], log: Callable[[str], None]) -> wt.Pipeline:
+    for folder in ("prompts", "schemas"):
+        shutil.copytree(REAL_ROOT / folder, root / folder)
+    repo = mock.create_autospec(wt.Repository, instance=True, root=root)
+    repo.git.return_value = repo.git_path.return_value = ""
+    repo.revision.return_value = "inconnue"
+    repo.archive_paths.side_effect = lambda pattern: sorted(root.glob(pattern))
+    repo.archive_text.side_effect = Path.read_text
+    publication = wt.Publisher(repo, root / "runs", wt.REPO_URL, partial(wt.pipeline.edition, repo), log)
+    clients = wt.transports.Clients(root / "schemas", runners, lambda budget: {}, runners.__contains__)
+    return wt.Pipeline(publication=publication, clients=clients, prompts=root / "prompts", read_pages=fake_pages,
+                       collect=lambda runs, today, *, refresh, persist: wt.feeds.Snapshot(),
+                       today=lambda: D(2026, 12, 22))
+
+
 class PipelineCase(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        for d in ("prompts", "schemas"):
-            shutil.copytree(REAL_ROOT / d, self.root / d)
-        patches = [
-            mock.patch.object(wt.feeds, "FEEDS", {}),
-            mock.patch.object(wt, "ROOT", self.root),
-            mock.patch.object(wt, "PROMPTS", self.root / "prompts"),
-            mock.patch.object(wt, "SCHEMAS", self.root / "schemas"),
-            mock.patch.object(wt, "RUNS", self.root / "runs"),
-            mock.patch.dict(wt.RUNNERS, {"codex": fake_runner("codex"), "claude": fake_runner("claude")}),
-            mock.patch.object(wt, "check_urls", fake_pages),
-            mock.patch.object(wt, "provider_levels", lambda budget: {}),
-            mock.patch.object(wt.routing, "which", side_effect=lambda name: name),
-            mock.patch.object(wt.Repository, "git", return_value=""),
-            mock.patch.object(wt.Repository, "archive_paths", side_effect=lambda pattern: sorted(self.root.glob(pattern))),
-            mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text),
-        ]
-        for p in patches:
-            p.start()
-            self.addCleanup(p.stop)
-        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.runners = {name: fake_runner(name) for name in wt.PROVIDERS}
+        self.logs = []
+        self.pipeline = draft_pipeline(self.root, self.runners, self.logs.append)
+        self.edition = self.pipeline.publication.edition
 
 
 class PipelineTests(PipelineCase):
     def produce(self, kind, day):
-        return wt.produce(wt.edition(kind, day), ["codex", "claude"], push=False, force=False)
+        return self.pipeline.produce(self.edition(kind, day), ["codex", "claude"], push=False, force=False)
+
+    def test_two_passes_keep_their_own_services(self):
+        # Le second passage démarre pendant que le premier détient encore son verrou.
+        other = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        logs = []
+
+        def other_pages(urls, *, budget):
+            pages = fake_pages(urls, budget=budget)
+            for page in pages.values():
+                page["excerpt"] = page["excerpt"].replace("Le projet", "Le laboratoire")
+            return pages
+
+        second = draft_pipeline(other, {"claude": fake_runner("second")}, logs.append)
+        second = replace(second, read_pages=other_pages)
+        (other / "prompts/style.md").write_text("Style du second passage")
+        args = ["due", "--today", "2026-11-23", "--providers", "claude", "--no-push"]
+
+        def collect(runs, today, *, refresh, persist):
+            self.assertEqual((runs, refresh, persist), (self.root / "runs", True, False))
+            self.assertEqual(wt.main(args, pipeline=second), 0)
+            row = dict(date="2026-11-16", seen="2026-11-17", title="Piste privée", url="https://news.example/lead")
+            return wt.feeds.Snapshot({"Ex": [row]})
+
+        first = replace(self.pipeline, collect=collect)
+        self.assertEqual(wt.main(args, pipeline=first), 0)
+        self.assertTrue(self.logs and logs)
+        for root, is_second in ((self.root, False), (other, True)):
+            path, = root.glob("runs/*/weekly/*.md")
+            work = path.parents[1]
+            self.assertEqual("second0" in path.read_text(), is_second)
+            self.assertEqual("Le laboratoire" in path.read_text(), is_second)
+            self.assertEqual("Style du second passage" in (work / "synthesis.prompt.md").read_text(), is_second)
+            self.assertEqual("Piste privée" in (work / "research.prompt.md").read_text(), not is_second)
 
     def archive(self, path):
         # Simuler une publication sans les champs de la nouvelle version.
@@ -251,53 +285,54 @@ class PipelineTests(PipelineCase):
             return json.dumps(data)
 
         def produce():
-            return wt.produce(wt.edition("weekly", day), ["claude"], push=False, force=True)
+            return self.pipeline.produce(self.edition("weekly", day), ["claude"], push=False, force=True)
 
         def events(path):
             return json.loads(next((path.parents[1] / "raw").glob("weekly/*/events.json")).read_text())["events"]
 
-        with mock.patch.dict(wt.RUNNERS, {"claude": run}), mock.patch.object(wt, "check_urls", pages):
-            first = produce()
-            self.archive(first)
-            watch, = [e for e in events(first) if e.get("watch")]
-            eid = watch["event_id"]
-            self.assertEqual(watch["coverage"][0]["text"], promise)
-            self.assertEqual(watch["watch"]["due_date"], "2026-11-25")
-            day = D(2026, 11, 30)
-            mode = "oubli"
-            with self.assertRaisesRegex(wt.PipelineError, "relance"):
-                produce()
-            mode = "silence"
-            silent = produce().read_text()
-            self.assertNotIn("Atlas", silent)
-            self.assertIn("Relances déclarées : 1", silent)
-            mode = "refus"
-            refused = produce()
-            self.assertNotIn("Atlas", refused.read_text())
-            rejected = next(e for e in events(refused) if e["event_id"] == eid)
-            self.assertNotIn("coverage", rejected)
-            self.archive(refused)
-            day = D(2026, 12, 7)
-            history = wt.rebuild(wt.RunContext(wt.edition("weekly", day))).history[eid]
-            self.assertEqual(wt.memory.classify(history, rejected["items"]), "repeat")
-            mode = "suite"
-            result = produce()
-            self.assertIn(promise, prompts[-1])
-            self.assertIn("## On en avait parlé", result.read_text())
-            self.assertEqual(result.read_text().count(update), 1)
-            self.assertNotIn(promise, result.read_text())
-            suite = next(e for e in events(result) if e["event_id"] == eid)
-            self.assertEqual(suite["status"], "update")
-            self.assertNotEqual(suite["items"][0]["url"], rejected["items"][0]["url"])
-            self.assertEqual(suite["coverage"][0]["text"], update)
-            self.assertNotIn("watch", suite)
-            self.archive(result)
-            registry = wt.rebuild(wt.RunContext(wt.edition("weekly", D(2026, 12, 14))))
-            item: wt.Item = suite["items"][0].copy()
-            item.update(url="https://news.example/2026-12-08/atlas", date="2026-12-08")
-            item["observations"] = [{**v, "url": item["url"], "date": item["date"]} for v in item["observations"]]
-            repeat, = registry.record("weekly", "2026-12-14", [item], [])["events"]
-            self.assertEqual((repeat["event_id"], repeat["status"]), (eid, "repeat"))
+        self.runners["claude"] = run
+        self.pipeline = replace(self.pipeline, read_pages=pages)
+        first = produce()
+        self.archive(first)
+        watch, = [e for e in events(first) if e.get("watch")]
+        eid = watch["event_id"]
+        self.assertEqual(watch["coverage"][0]["text"], promise)
+        self.assertEqual(watch["watch"]["due_date"], "2026-11-25")
+        day = D(2026, 11, 30)
+        mode = "oubli"
+        with self.assertRaisesRegex(wt.PipelineError, "relance"):
+            produce()
+        mode = "silence"
+        silent = produce().read_text()
+        self.assertNotIn("Atlas", silent)
+        self.assertIn("Relances déclarées : 1", silent)
+        mode = "refus"
+        refused = produce()
+        self.assertNotIn("Atlas", refused.read_text())
+        rejected = next(e for e in events(refused) if e["event_id"] == eid)
+        self.assertNotIn("coverage", rejected)
+        self.archive(refused)
+        day = D(2026, 12, 7)
+        history = wt.rebuild(wt.RunContext(self.edition("weekly", day), self.pipeline)).history[eid]
+        self.assertEqual(wt.memory.classify(history, rejected["items"]), "repeat")
+        mode = "suite"
+        result = produce()
+        self.assertIn(promise, prompts[-1])
+        self.assertIn("## On en avait parlé", result.read_text())
+        self.assertEqual(result.read_text().count(update), 1)
+        self.assertNotIn(promise, result.read_text())
+        suite = next(e for e in events(result) if e["event_id"] == eid)
+        self.assertEqual(suite["status"], "update")
+        self.assertNotEqual(suite["items"][0]["url"], rejected["items"][0]["url"])
+        self.assertEqual(suite["coverage"][0]["text"], update)
+        self.assertNotIn("watch", suite)
+        self.archive(result)
+        registry = wt.rebuild(wt.RunContext(self.edition("weekly", D(2026, 12, 14)), self.pipeline))
+        item: wt.Item = suite["items"][0].copy()
+        item.update(url="https://news.example/2026-12-08/atlas", date="2026-12-08")
+        item["observations"] = [{**v, "url": item["url"], "date": item["date"]} for v in item["observations"]]
+        repeat, = registry.record("weekly", "2026-12-14", [item], [])["events"]
+        self.assertEqual((repeat["event_id"], repeat["status"]), (eid, "repeat"))
 
     def test_reports_publish_identical_claim_only_once(self):
         runner = fake_runner("claude")
@@ -310,20 +345,20 @@ class PipelineTests(PipelineCase):
                     data["claims"][0].update(section=wt.retrospective.WATCH, kind="annonce")
             return json.dumps(data)
 
-        with mock.patch.dict(wt.RUNNERS, {"claude": duplicate}):
-            for kind, day in (("monthly", 1), ("yearly", 20)):
-                with self.subTest(kind=kind):
-                    path = self.produce(kind, D(2026, 12, day))
-                    text = path.read_text()
-                    self.assertIn("7/8 affirmation(s)", text)
-                    self.assertEqual(text.count("Le projet de recherche publie"), 7)
-                    trace = next((path.parents[1] / "raw").glob("*/*/claims.json"))
-                    audit = json.loads(trace.read_text())["decisions"]
-                    self.assertEqual([d["verdict"] for d in audit], ["appuyé"] * 8)
-                    positions = [7, 1, 2, 3, 4, 5, 6] if kind == "monthly" else list(range(1, 8))
-                    self.assertEqual([d.get("position") for d in audit], [*positions, None])
-                    self.assertIsNone(audit[-1]["published_section"])
-                    self.assertNotIn("text", audit[-1])
+        self.runners["claude"] = duplicate
+        for kind, day in (("monthly", 1), ("yearly", 20)):
+            with self.subTest(kind=kind):
+                path = self.produce(kind, D(2026, 12, day))
+                text = path.read_text()
+                self.assertIn("7/8 affirmation(s)", text)
+                self.assertEqual(text.count("Le projet de recherche publie"), 7)
+                trace = next((path.parents[1] / "raw").glob("*/*/claims.json"))
+                audit = json.loads(trace.read_text())["decisions"]
+                self.assertEqual([d["verdict"] for d in audit], ["appuyé"] * 8)
+                positions = [7, 1, 2, 3, 4, 5, 6] if kind == "monthly" else list(range(1, 8))
+                self.assertEqual([d.get("position") for d in audit], [*positions, None])
+                self.assertIsNone(audit[-1]["published_section"])
+                self.assertNotIn("text", audit[-1])
 
     def test_each_gap_and_yearly_search_get_their_own_feeds(self):
         self.archive(self.produce("weekly", D(2026, 11, 23)))
@@ -335,9 +370,9 @@ class PipelineTests(PipelineCase):
                     ("2026-12-18", "2026-12-21")])]
         for kind, day, expected in (("monthly", 1, {"gap1": [0], "gap2": [2]}),
                                     ("yearly", 20, {"impact": [0, 1, 2, 3, 4]})):
-            ed = wt.edition(kind, D(2026, 12, day))
+            ed = self.edition(kind, D(2026, 12, day))
             snapshot = wt.feeds.Snapshot({"OpenAI": rows})
-            path = wt.produce(ed, ["claude"], push=False, force=False, snapshot=snapshot)
+            path = self.pipeline.produce(ed, ["claude"], push=False, force=False, snapshot=snapshot)
             assert path is not None
             for label, indices in expected.items():
                 prompt = (path.parents[1] / f"{label}.prompt.md").read_text()
@@ -349,7 +384,8 @@ class PipelineTests(PipelineCase):
             if search:
                 return fake_runner("claude")(prompt, workdir, label, schema, search)
             return "Sans source. " + "[A](https://news.example/2026-11-16/claude1) " * 5
-        with mock.patch.dict(wt.RUNNERS, {"claude": bad}), self.assertRaises(wt.PipelineError):
+        self.runners["claude"] = bad
+        with self.assertRaises(wt.PipelineError):
             self.produce("weekly", D(2026, 11, 23))
 
     def test_missing_verifier_blocks_publication(self):
@@ -357,26 +393,30 @@ class PipelineTests(PipelineCase):
             if label.startswith("verification"):
                 raise wt.PipelineError("panne")
             return fake_runner("claude")(prompt, workdir, label, schema, search)
-        with mock.patch.dict(wt.RUNNERS, {"claude": outage}), self.assertRaisesRegex(wt.PipelineError, "bloquée"):
+        self.runners["claude"] = outage
+        with self.assertRaisesRegex(wt.PipelineError, "bloquée"):
             self.produce("weekly", D(2026, 11, 23))
         self.assertFalse(list(self.root.glob("runs/*/weekly/*.md")))
 
     def test_due_tries_every_edition_after_a_failure(self):
         calls = []
 
-        def produce(ed, *a, **k):
-            calls.append(ed.kind)
-            if ed.kind == "weekly":
-                raise wt.PipelineError("panne")
-            return ed.path
+        def fail_weekly(prompt, workdir, label, schema, search, *, timeout=None):
+            if label == "synthesis":
+                kind = workdir.name.split("-")[0]
+                calls.append(kind)
+                if kind == "weekly":
+                    raise wt.PipelineError("panne")
+            return fake_runner("claude")(prompt, workdir, label, schema, search)
 
-        with mock.patch.object(wt, "produce", produce):
-            code = wt.main(["due", "--today", "2027-03-01", "--no-push"])
+        self.runners["claude"] = fail_weekly
+        code = wt.main(["due", "--today", "2027-03-01", "--no-push"], pipeline=self.pipeline)
         self.assertEqual((code, calls), (1, ["weekly", "monthly"]))
+        self.assertTrue(list(self.root.glob("runs/*/monthly/*.md")))
 
     def test_force_needs_no_push(self):
         with self.assertRaises(SystemExit):
-            wt.main(["weekly", "--date", "2026-11-23", "--force"])
+            wt.main(["weekly", "--date", "2026-11-23", "--force"], pipeline=self.pipeline)
 
     def test_empty_metadata_0_of_64_warns_in_log_and_method(self):
         day = D(2026, 12, 14)
@@ -391,14 +431,14 @@ class PipelineTests(PipelineCase):
         def checks(urls, *, budget=None):
             return {u: {**v, "x_trend": {"title": "", "description": ""}} for u, v in fake_pages(urls).items()}
 
-        with mock.patch.dict(wt.RUNNERS, dict.fromkeys(wt.PROVIDERS, run)), \
-                mock.patch.object(wt, "check_urls", checks), mock.patch("sys.stdout", new_callable=io.StringIO) as out:
-            path = self.produce("weekly", D(2026, 12, 21))
+        self.runners.update(dict.fromkeys(wt.PROVIDERS, run))
+        self.pipeline = replace(self.pipeline, read_pages=checks)
+        path = self.produce("weekly", D(2026, 12, 21))
         data = json.loads((path.parents[1] / "raw/weekly/2026-12-21/research.trends.validated.json").read_text())
         stats = data["stats"]
         self.assertEqual((stats["kept"], stats["x_trends_no_metadata"], stats["x_trends_off_topic"]), (0, 64, 0))
         self.assertIn("0/64", stats["alert"])
-        self.assertIn(stats["alert"], out.getvalue())
+        self.assertIn(stats["alert"], "\n".join(self.logs))
         self.assertIn(stats["alert"], path.read_text().split("## Méthode")[1])
         self.assertEqual(data["rejected"][0]["status"], 200)
 
@@ -418,18 +458,18 @@ class PipelineTests(PipelineCase):
                     raise wt.PipelineError("panne")
                 return run(*args)
 
-            original = wt.check_urls
-
             def checks(urls, *, budget=None):
-                values = original(urls)
+                values = fake_pages(urls)
                 if mode == "threshold" and len(urls) == 2:
                     values[sorted(urls)[0]]["verdict"] = "unverifiable"
                 return values
 
-            with self.subTest(mode=mode), mock.patch.dict(wt.RUNNERS, {"codex": run, "claude": claude}), \
-                    mock.patch.object(wt, "check_urls", checks), mock.patch("sys.stdout", new_callable=io.StringIO) as log:
+            with self.subTest(mode=mode):
+                self.logs.clear()
+                self.runners.update(codex=run, claude=claude)
+                self.pipeline = replace(self.pipeline, read_pages=checks)
                 text = self.produce("weekly", D(2026, 11, 23)).read_text()
-                self.assertIn(warning, log.getvalue())
+                self.assertIn(warning, "\n".join(self.logs))
                 self.assertIn(warning, text.split("## Méthode")[1])
                 if mode == "partial":
                     self.assertIn("Recherche effectuée par codex.", text)
@@ -439,7 +479,12 @@ class PipelineTests(PipelineCase):
         for day in (8, 15, 22):
             self.archive(self.produce("weekly", D(2027, 2, day)))
         self.archive(self.produce("weekly", D(2027, 3, 1)))
-        with mock.patch.object(wt.research, "research_all", side_effect=AssertionError):
-            text = self.produce("monthly", D(2027, 3, 1)).read_text()
+
+        def no_search(prompt, workdir, label, schema, search, *, timeout=None):
+            self.assertFalse(search)
+            return fake_runner("claude")(prompt, workdir, label, schema, search)
+
+        self.runners.update(dict.fromkeys(wt.PROVIDERS, no_search))
+        text = self.produce("monthly", D(2027, 3, 1)).read_text()
         self.assertEqual(text.count("sans recherche complémentaire"), 2)
         self.assertIn("Texte généré automatiquement par IA", text)

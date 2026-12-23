@@ -71,9 +71,10 @@ class ResumeTests(test_publish.PublishCase):
         self.assertEqual(self.calls["research"], 3)
 
     def test_freshness_and_context(self):
+        self.assertTrue({"watchtower.py", "pipeline.py", "links.py"} <= wt.pipeline.LOADED_CODE.keys())
         self.interrupt("synthesis")
-        for changed in (mock.patch.object(wt, "CLAUDE_MODEL", "autre"),
-                        mock.patch.object(wt, "LOADED_CODE", {}),
+        for changed in (mock.patch.object(wt.pipeline, "CLAUDE_MODEL", "autre"),
+                        mock.patch.object(wt.pipeline, "LOADED_CODE", {}),
                         mock.patch.object(wt.checkpoints, "VERSION", 2),
                         mock.patch.object(wt, "today_paris", return_value=dt.date(2026, 1, 1))):
             before = self.calls["research"]
@@ -254,7 +255,7 @@ class ResumeTests(test_publish.PublishCase):
             original(path, text)
 
         original = wt.write_atomic
-        with mock.patch.object(wt, "write_atomic", write), self.assertRaises(OSError):
+        with mock.patch.object(wt.pipeline, "write_atomic", write), self.assertRaises(OSError):
             self.build()
         self.build()
         self.assertEqual((self.calls["research"], self.calls["synthesis"]), (1, 2))

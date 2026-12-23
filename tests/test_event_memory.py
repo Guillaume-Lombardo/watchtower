@@ -20,16 +20,17 @@ def weekly(day, name="validated"):
 
 
 def validate(results, start="2026-12-07", end="2026-12-13"):
-    with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {
-            u: {"verdict": "ok", "page_date": None} for u in urls}):
-        return wt.validate_items(results, D(start), D(end))[0]
+    def read(urls):
+        return {u: {"verdict": "ok", "page_date": None} for u in urls}
+
+    return wt.links.validate_items(results, D(start), D(end), read=read)[0]
 
 
 def history(date, kind="weekly"):
     with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
             mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text), \
             mock.patch.object(wt.fact_memory, "context", return_value=[]):
-        return wt.rebuild(wt.RunContext(wt.edition(kind, D(date))))
+        return wt.rebuild(wt.RunContext(wt.edition(kind, D(date)), wt.compose()))
 
 
 def record_for(registry, date, item_id):
@@ -79,12 +80,12 @@ class ArchiveTests(unittest.TestCase):
         data = weekly(day)
         wt.memory.restore(data["kept"], {p: weekly(day, p)["items"] for p in wt.PROVIDERS})
         step = data["kept"], {**data["stats"], "date_checks": {}}, [], data["trends_uncovered"]
-        with tempfile.TemporaryDirectory() as work, mock.patch.object(wt, "rebuild", return_value=history(day)), \
+        with tempfile.TemporaryDirectory() as work, mock.patch.object(wt.pipeline, "rebuild", return_value=history(day)), \
                 mock.patch.object(wt.research.Research, "step", return_value=step), \
                 mock.patch.object(wt.Repository, "git", return_value=""), \
-                mock.patch.object(wt, "synthesize", return_value=("texte", "claude", {})) as synth:
+                mock.patch.object(wt.pipeline, "synthesize", return_value=("texte", "claude", {})) as synth:
             ed = wt.edition("weekly", D(day), Path(work))
-            wt.build_weekly(wt.RunContext(ed), ["claude"], [])
+            wt.pipeline.build_weekly(wt.RunContext(ed, wt.compose()), ["claude"], [])
             _, events, topics = synth.call_args.args
             allowed = {r["url"] for r in wt.claims.candidates(ed, events, topics)}
             echo = "https://x.com/i/trending/2130031385926631754"
@@ -112,8 +113,8 @@ class ArchiveTests(unittest.TestCase):
                              for r in registry.timeline(D("2026-11-01"), D("2026-11-30"))))
         with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
                 mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text):
-            self.assertFalse(wt.editions_overlapping("weekly", D("2026-12-14"), D("2026-12-19")))
-            self.assertFalse(wt.archived_trends(D("2026-12-14"), D("2026-12-19")))
+            self.assertFalse(wt.pipeline.editions_overlapping(wt.publisher().repo, "weekly", D("2026-12-14"), D("2026-12-19")))
+            self.assertFalse(wt.pipeline.archived_trends(wt.publisher().repo, D("2026-12-14"), D("2026-12-19")))
 
 
 class RegistryTests(unittest.TestCase):
