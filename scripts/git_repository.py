@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 from typing import Literal, overload
 
@@ -47,12 +48,44 @@ class Repository:
     def git_path(self, name: str) -> str:
         return self.git("rev-parse", "--git-path", name)
 
+    def history(self) -> History:
+        return History(self.git)
+
+
+@dataclass
+class History:
+    """Un arbre par tentative, partagé entre registre, faits et bilans. Aucun fichier local."""
+
+    git: Callable
+    _texts: dict[str, str] = field(default_factory=dict, init=False)
+
+    def origin(self) -> str:
+        return self.git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
+
+    @cached_property
+    def commit(self) -> str:
+        return self.origin()
+
+    @cached_property
+    def blobs(self) -> dict[str, str]:
+        tree = self.git("ls-tree", "-r", "-z", self.commit, "--", "weekly", "monthly", "yearly", "raw")
+        blobs = {}
+        for entry in tree.split("\0"):
+            if entry.startswith("100644 blob "):
+                header, path = entry.split("\t", 1)
+                blobs[path] = header.split()[-1]
+        return blobs
+
+    def read(self, blob: str) -> str:
+        """Préserver les octets du Markdown scellé, y compris les fins de ligne."""
+        if blob not in self._texts:
+            self._texts[blob] = self.git("cat-file", "blob", blob, binary=True).decode("utf-8")
+        return self._texts[blob]
+
     def archive_paths(self, pattern: str) -> Iterator[Path]:
-        directory = pattern.split("/")[0]
-        for name in self.git("ls-tree", "-r", "--name-only", "-z", "origin/main", "--", directory).split("\0"):
-            if name and Path(name).match(pattern):
-                yield self.root / name
+        for name in self.blobs:
+            if name.count("/") == pattern.count("/") and Path(name).match(pattern):
+                yield Path(name)
 
     def archive_text(self, path: Path) -> str:
-        """Lire les octets publiés, sans inclure les brouillons ni les résidus locaux."""
-        return self.git("show", f"origin/main:{path.relative_to(self.root)}")
+        return self.read(self.blobs[path.as_posix()]).strip().replace("\r\n", "\n")

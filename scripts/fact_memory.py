@@ -9,22 +9,23 @@ import sys
 from collections import Counter, defaultdict
 from itertools import zip_longest
 from pathlib import Path
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 if __package__:
     from .domain import EditionSpec
     from .git_publication import ensure_runs
-    from .git_repository import Repository
+    from .git_repository import History, Repository
     from .watchtower_config import GIT_TIMEOUT, ROOT, RUNS
-    from . import claims, event_memory as memory, source_archive, weekly, retrospective, publication_audit, rendering
+    from . import claims, event_memory as memory, private_store, weekly, retrospective, publication_audit, rendering
 else:
     from domain import EditionSpec
     from git_publication import ensure_runs
-    from git_repository import Repository
+    from git_repository import History, Repository
     from watchtower_config import GIT_TIMEOUT, ROOT, RUNS
     import claims
     import event_memory as memory
-    import source_archive
+    import private_store
     import weekly
     import retrospective
     import publication_audit
@@ -35,47 +36,86 @@ EDITION = re.compile(r"(weekly|monthly|yearly)/(\d{4}-\d\d-\d\d)_ai-\1\.md")
 HASH = re.compile("[0-9a-f]{64}")
 
 
-def publications(git, commit: str, today: str, *, before=None):
-    """Figer les blobs ordinaires du même arbre, même si origin/main avance."""
+class Edition(NamedTuple):
+    day: str
+    rank: int
+    markdown: str
+    files: dict[str, str]
+
+    @property
+    def origin(self) -> str:
+        return f"{KINDS[self.rank]}/{self.day}"
+
+
+def manifest(history: History, today: str, *, before=None) -> list[Edition]:
+    """Ordre de publication et identifiants Git de toutes les entrées du rejeu."""
     folders = defaultdict(dict)
     paths = []
-    for entry in git("ls-tree", "-r", "-z", commit, "--", *KINDS, "raw").split("\0"):
-        if not entry.startswith("100644 blob "):
-            continue
-        header, path = entry.split("\t", 1)
-        blob = header.split()[-1]
+    for path, blob in history.blobs.items():
         if match := EDITION.fullmatch(path):
             kind, day = match.groups()
-            if day <= today:
-                paths.append((day, KINDS.index(kind), blob))
+            rank = KINDS.index(kind)
+            if day <= today and (not before or (day, rank) < before):
+                paths.append((day, rank, blob))
         elif path.startswith("raw/") and path.count("/") == 3:
             _, kind, day, name = path.split("/")
             folders[kind, day][name] = blob
+    return [Edition(day, rank, blob, folders[KINDS[rank], day]) for day, rank, blob in sorted(paths)]
 
-    def read(blob):
-        return git("cat-file", "blob", blob)
 
+def metadata(history: History, ed: Edition):
+    markdown = history.read(ed.markdown)
+    meta, body = memory.read_front_matter(markdown.strip().replace("\r\n", "\n"))
+    if (meta.get("type"), meta.get("published")) != (KINDS[ed.rank], ed.day):
+        return None
+    start, end = meta["period_start"], meta["period_end"]
+    if not dt.date.fromisoformat(start) <= dt.date.fromisoformat(end) < dt.date.fromisoformat(ed.day):
+        return None
+    return markdown, body, start, end
+
+
+def dependencies(history: History, editions: list[Edition], skip: int) -> set[str]:
+    """Un bilan peut citer une occurrence passée. Seuls les anciens relevés sans
+    registre ont besoin du rejeu des occurrences précédentes pour retrouver leurs identifiants.
+    """
+    needed = set()
+    for ed in editions[skip:]:
+        if "claims.json" in ed.files and metadata(history, ed):
+            audit = json.loads(history.read(ed.files["claims.json"]))
+            for decision in audit["decisions"]:
+                group = decision["group"]
+                if isinstance(group, str):
+                    needed.add("/".join(group.rsplit("/", 2)[-2:]))
+    for i in reversed(range(len(editions))):
+        ed = editions[i]
+        if (i >= skip or ed.origin in needed) and KINDS[ed.rank] != "yearly" and "events.json" not in ed.files:
+            needed.update(prev.origin for prev in editions[:i])
+            break
+    return needed
+
+
+def publications(history: History, editions: list[Edition], *, skip=0):
     registry = memory.Registry()
     groups = {}
-    for day, rank, blob in sorted(paths):
-        kind = KINDS[rank]
-        if before and (day, rank) >= before:
+    read = history.read
+    needed = dependencies(history, editions, skip) if skip else set()
+    for i, ed in enumerate(editions):
+        if i < skip and ed.origin not in needed:
             continue
-        markdown = git("cat-file", "blob", blob, binary=True).decode("utf-8")
-        meta, body = memory.read_front_matter(markdown.strip().replace("\r\n", "\n"))
-        if (meta.get("type"), meta.get("published")) != (kind, day):
+        data = metadata(history, ed)
+        if not data:
             continue
-        start, end = meta["period_start"], meta["period_end"]
-        if not dt.date.fromisoformat(start) <= dt.date.fromisoformat(end) < dt.date.fromisoformat(day):
-            continue
-        files = folders[kind, day]
-        origin = f"{kind}/{day}"
+        markdown, body, start, end = data
+        day, kind, files = ed.day, KINDS[ed.rank], ed.files
+        origin = ed.origin
         if kind != "yearly":
             research = {k: v for k, v in files.items() if memory.RESEARCH.fullmatch(k)}
             for event in memory.replay(registry, kind, day, research, read):
                 eid = event["event_id"]
                 group = f"{eid}/{origin}"
                 groups[group] = event
+                if i < skip:
+                    continue
                 for item in event["items"]:
                     yield eid, day, kind, "lead", dict(
                         group=group, status=event["status"], previous=event.get("previous"),
@@ -84,14 +124,16 @@ def publications(git, commit: str, today: str, *, before=None):
                         title=item["title"], date=item["date"],
                         kind=item["kind"], providers=item["found_by"], conflicts=event["conflicts"],
                         url_sha256=claims.digest(item["url"]), legacy="events.json" not in files)
+        if i < skip:
+            continue
         # Une correction libre ne désigne pas nécessairement une phrase précise.
         corrections = sorted(dt.datetime.strptime(value, "%d/%m/%Y").date().isoformat()
                              for value in publication_audit.CORRECTION.findall(body))
-        corrections = [date for date in corrections if day <= date <= today]
+        corrections = [date for date in corrections if day <= date]
         topics = {}
         if kind == "yearly" and "impact.validated.json" in files:
-            for i, topic in enumerate(json.loads(read(files["impact.validated.json"]))["kept"], 1):
-                group = f"I{i}"
+            for number, topic in enumerate(json.loads(read(files["impact.validated.json"]))["kept"], 1):
+                group = f"I{number}"
                 if topic.get("group", group) != group:
                     continue
                 topics[group] = topic
@@ -146,14 +188,20 @@ def publications(git, commit: str, today: str, *, before=None):
 
 
 def context(git, ed: EditionSpec, today: dt.date) -> list[dict]:
+    return context_from_history(History(git), ed, today)
+
+
+def context_from_history(history: History, ed: EditionSpec, today: dt.date) -> list[dict]:
     """Projection Git en lecture seule, sans SQLite ni extrait, même pour un brouillon."""
-    commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
     cutoff = today.isoformat()
     before = (ed.published.isoformat(), KINDS.index(ed.kind))
     start, end = ed.start.isoformat(), ed.end.isoformat()
     recent = (ed.start.replace(day=1) - dt.timedelta(days=1)).replace(day=1).isoformat()
     periods, previous, leads = defaultdict(list), [], {}
-    for eid, day, kind, category, detail in publications(git, commit, cutoff, before=before):
+    editions = manifest(history, cutoff, before=before)
+    for eid, day, kind, category, detail in publications(history, editions):
+        if "corrections" in detail:
+            detail["corrections"] = [date for date in detail["corrections"] if date <= cutoff]
         prior_year = ed.kind == kind == "yearly" and day == start
         if prior_year and category == "lead" and not detail["audited"] and not detail["corrections"]:
             if not claims.contains_private(detail):
@@ -283,19 +331,58 @@ def version(db, origin, cutoff, proof):
     return None
 
 
+# À incrémenter si les règles de rejeu, de filtrage privé ou le contenu des entrées
+# changent (claims, event_memory, publication_audit, rendering, weekly, retrospective).
+INDEX_FORMAT = 1
+
+
+def signature(editions: list[Edition]) -> str:
+    return claims.digest(json.dumps(editions, sort_keys=True))
+
+
+def entries(history: History, editions: list[Edition], skip: int = 0):
+    for eid, day, kind, category, payload in publications(history, editions, skip=skip):
+        if not claims.contains_private(payload):
+            yield eid, day, kind, category, json.dumps(payload, sort_keys=True)
+
+
 def refresh(runs: Path, git, today: dt.date, *, query=None):
-    """Remplacement atomique. Aucune valeur issue de SQLite dans les entrées Git."""
-    commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
-    rows = [(eid, day, kind, category, json.dumps(payload, sort_keys=True))
-            for eid, day, kind, category, payload in publications(git, commit, today.isoformat())
-            if not claims.contains_private(payload)]
-    with source_archive._database(runs, write=True) as db:
-        if commit != git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}"):
+    """Préparer le rejeu hors verrou, puis valider repère et lignes ensemble."""
+    history = History(git)
+    commit, cutoff = history.commit, today.isoformat()
+
+    def checkpoint(db):
+        return db.execute("SELECT * FROM fact_index WHERE id=1 AND format=?", (INDEX_FORMAT,)).fetchone()
+
+    def finish(db):
+        result = query(db, commit) if query else None
+        if commit != history.origin():
             raise ValueError("origine modifiée")
-        db.execute("DELETE FROM entries")
+        return result
+
+    # L'initialisation doit survivre à une première lecture Git interrompue.
+    with private_store.database(runs, write=True) as db:
+        state = checkpoint(db)
+        if state and (state["revision"], state["cutoff"]) == (commit, cutoff):
+            return finish(db)
+
+    editions = manifest(history, cutoff)
+    # Une insertion rétroactive, une correction ou une suppression peut modifier
+    # toutes les occurrences suivantes. Ne conserver qu'un préfixe intégralement identique.
+    skip = state["editions"] if state else 0
+    if not 0 < skip <= len(editions) or signature(editions[:skip]) != state["digest"]:
+        skip = 0
+    rows = list(entries(history, editions, skip)) if skip < len(editions) else []
+    digest = signature(editions)
+    with private_store.database(runs, write=True) as db:
+        if checkpoint(db) != state:
+            raise private_store.InvalidArchive("index modifié pendant le rejeu")
+        if not skip:
+            db.execute("DELETE FROM entries")
         db.executemany("INSERT INTO entries VALUES (?,?,?,?,?)", rows)
-        if query:
-            return query(db, commit)
+        db.execute("INSERT OR REPLACE INTO fact_index VALUES (1,?,?,?,?,?)",
+                   (commit, cutoff, INDEX_FORMAT, len(editions), digest))
+        return finish(db)
 
 
 def today_paris() -> dt.date:
@@ -307,26 +394,47 @@ def timeline(runs: Path, git, event_id: str | None = None, *, through: dt.date |
     today = today_paris()
     cutoff = min(through or today, today).isoformat()
 
-    def select(db, commit):
+    def render(rows, commit, db=None):
         result = []
-        sql = "SELECT * FROM entries WHERE published<=?"
+        for eid, day, kind, category, payload in rows:
+            detail = json.loads(payload)
+            if claims.contains_private(detail):
+                continue
+            if "corrections" in detail:
+                detail["corrections"] = [date for date in detail["corrections"] if date <= cutoff]
+            for proof in detail.get("proofs", []):
+                proof["version"] = version(db, f"{kind}/{day}", cutoff, proof) if db is not None else None
+            result.append(dict(event_id=eid, published=day, edition=kind, commit=commit,
+                               path=f"{kind}/{day}_ai-{kind}.md", raw=f"raw/{kind}/{day}/",
+                               category=category, **detail))
+        return result
+
+    def select(db, commit):
+        sql = "SELECT event_id, published, edition, category, payload FROM entries WHERE published<=?"
         args = [cutoff]
         if event_id is not None:
             sql += " AND event_id=?"
             args.append(event_id)
-        for row in db.execute(sql + " ORDER BY published, rowid", args):
-            day, kind = row["published"], row["edition"]
-            detail = json.loads(row["payload"])
-            if "corrections" in detail:
-                detail["corrections"] = [date for date in detail["corrections"] if date <= cutoff]
-            for proof in detail.get("proofs", []):
-                proof["version"] = version(db, f"{kind}/{day}", cutoff, proof)
-            result.append(dict(event_id=row["event_id"], published=day, edition=kind, commit=commit,
-                               path=f"{kind}/{day}_ai-{kind}.md", raw=f"raw/{kind}/{day}/",
-                               category=row["category"], **detail))
-        return result
+        return render(db.execute(sql + " ORDER BY published, rowid", args), commit, db)
 
-    return refresh(runs, git, today, query=select)
+    try:
+        import sqlite3
+    except ImportError as exc:
+        reason = type(exc).__name__
+    else:
+        try:
+            return refresh(runs, git, today, query=select)
+        except (sqlite3.Error, OSError, private_store.InvalidArchive) as exc:
+            reason = type(exc).__name__
+    print(f"Archive indisponible ({reason}), lecture Git sans versions privées.", file=sys.stderr)
+    # Base indisponible : ne jamais rendre une chronologie périmée ni deviner les versions.
+    history = History(git)
+    rows = entries(history, manifest(history, today.isoformat()))
+    result = render((row for row in rows if row[1] <= cutoff and (event_id is None or row[0] == event_id)),
+                    history.commit)
+    if history.commit != history.origin():
+        raise ValueError("origine modifiée")
+    return result
 
 
 def main() -> int:

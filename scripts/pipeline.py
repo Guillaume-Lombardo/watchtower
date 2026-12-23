@@ -9,7 +9,7 @@ import tempfile
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from functools import partial
+from functools import cached_property, partial
 from itertools import islice
 from pathlib import Path
 from typing import Protocol
@@ -22,7 +22,7 @@ if __package__:
     from .edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, parse_day, period,
                                    uncovered_ranges)
     from .git_publication import Publisher, ensure_runs, write_atomic, write_generated
-    from .git_repository import Repository
+    from .git_repository import History, Repository
     from .providers import PipelineError
     from .run_budget import Budget
     from .transports import Clients
@@ -46,7 +46,7 @@ else:
     from edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, parse_day, period,
                                    uncovered_ranges)
     from git_publication import Publisher, ensure_runs, write_atomic, write_generated
-    from git_repository import Repository
+    from git_repository import History, Repository
     from providers import PipelineError
     from run_budget import Budget
     from transports import Clients
@@ -65,7 +65,7 @@ class CollectFeeds(Protocol):
 
 
 def edition(repo: Repository, kind: str, published: dt.date) -> EditionSpec:
-    start, end = period(kind, published, partial(previous_year, repo))
+    start, end = period(kind, published, lambda cutoff: previous_year(repo.history(), cutoff))
     return EditionSpec(kind, published, start, end, repo.root)
 
 
@@ -135,9 +135,11 @@ class Pipeline:
             researchers, roles, self.clients.levels(budget), self.clients.available)
         workdir = Path(tempfile.mkdtemp(prefix=f"{ed.kind}-{ed.published}-", dir=runs))
         publication.log(f"début {ed} avec {', '.join(providers)} (travail : runs/{workdir.name})")
-        draft = replace(publication.edition(ed.kind, ed.published), root=workdir)
+        draft = replace(ed, root=workdir)
         run = RunContext(draft, self, budget=budget, roles=roles, archive=push,
                          snapshot=snapshot if snapshot is not None else feeds.Snapshot())
+        start, end = period(ed.kind, ed.published, lambda cutoff: previous_year(run.history, cutoff))
+        run.edition = replace(draft, start=start, end=end)
         if receipt := publication.resume_receipt(ed, push=push):
             context = dict(today=self.today().isoformat(), published=str(ed), force=force,
                            requested=requested, researchers=researchers, providers=providers, roles=roles,
@@ -247,6 +249,10 @@ class RunContext:
     facts: list[dict] = field(default_factory=list)
     weekly_context: dict[str, dict] = field(default_factory=dict)
     files: dict[str, str] = field(default_factory=dict)
+
+    @cached_property
+    def history(self) -> History:
+        return self.pipeline.publication.repo.history()
 
     def finish(self, text: str, audit: dict) -> BuildResult:
         self.save_raw("claims.json", publication_audit.seal(audit, text))
@@ -395,7 +401,7 @@ def published_by(path: Path, cutoff: dt.date) -> bool:
     return bool(day and day <= cutoff)
 
 
-def previous_year(repo: Repository, cutoff: dt.date) -> tuple[str, dict] | None:
+def previous_year(repo: History, cutoff: dt.date) -> tuple[str, dict] | None:
     previous = max((path for path in repo.archive_paths("yearly/*_ai-yearly.md")
                     if published_by(path, cutoff)), default=None)
     if previous is None:
@@ -404,7 +410,7 @@ def previous_year(repo: Repository, cutoff: dt.date) -> tuple[str, dict] | None:
     return previous.name[:10], meta
 
 
-def published_raw(repo: Repository, cutoff: dt.date, pattern: str):
+def published_raw(repo: History, cutoff: dt.date, pattern: str):
     """Le fichier d'édition publié doit exister lui aussi, même pour les anciens raw."""
     published = {(kind, path.name[:10]) for kind in ("weekly", "monthly")
                  for path in repo.archive_paths(f"{kind}/*_ai-{kind}.md") if published_by(path, cutoff)}
@@ -415,16 +421,16 @@ def published_raw(repo: Repository, cutoff: dt.date, pattern: str):
 
 def rebuild(run: RunContext) -> memory.Registry:
     ed = run.edition
-    repo = run.pipeline.publication.repo
+    repo = run.history
     try:
         if ed.kind != "weekly":
-            run.facts = fact_memory.context(repo.git, ed, run.pipeline.today())
+            run.facts = fact_memory.context_from_history(repo, ed, run.pipeline.today())
         return load_registry(repo, ed)
     except (ValueError, KeyError, TypeError) as exc:
         raise PipelineError(f"registre d’événements illisible : {exc}") from exc
 
 
-def load_registry(repo: Repository, ed: EditionSpec) -> memory.Registry:
+def load_registry(repo: History, ed: EditionSpec) -> memory.Registry:
     # Les bilans peuvent utiliser l’hebdo déjà publié le même jour. Jamais l’inverse.
     registry = memory.Registry()
     folders = {}
@@ -440,7 +446,7 @@ def load_registry(repo: Repository, ed: EditionSpec) -> memory.Registry:
     return registry
 
 
-def editions_overlapping(repo: Repository, kind: str, start: dt.date, end: dt.date) -> list[tuple[Path, dict, str]]:
+def editions_overlapping(repo: History, kind: str, start: dt.date, end: dt.date) -> list[tuple[Path, dict, str]]:
     found = []
     for path in repo.archive_paths(f"{kind}/*.md"):
         if not published_by(path, end + dt.timedelta(days=1)):
@@ -507,7 +513,7 @@ def period_events(registry: memory.Registry, ed: EditionSpec) -> list[Event]:
 def build_monthly(run: RunContext, providers: list[str], missing: list[str]) -> BuildResult:
     ed = run.edition
     registry = rebuild(run)
-    weeklies = editions_overlapping(run.pipeline.publication.repo, "weekly", ed.start, ed.end)
+    weeklies = editions_overlapping(run.history, "weekly", ed.start, ed.end)
     covered = []
     for _, meta, _ in weeklies:
         start, end = parse_day(meta["period_start"]), parse_day(meta["period_end"])
@@ -548,7 +554,7 @@ def build_monthly(run: RunContext, providers: list[str], missing: list[str]) -> 
     return run.finish(text, audit)
 
 
-def archived_trends(repo: Repository, start: dt.date, end: dt.date) -> list[dict]:
+def archived_trends(repo: History, start: dt.date, end: dt.date) -> list[dict]:
     """Tendances X vérifiées lors des passages précédents (raw/), datées de [start, end], sans doublon."""
     found: dict[str, dict] = {}
     for path in published_raw(repo, end + dt.timedelta(days=1), "*trends.validated.json"):
@@ -576,7 +582,7 @@ def build_yearly(run: RunContext, providers: list[str], missing: list[str]) -> B
     report["timeline"] = registry.timeline(ed.start, ed.end)
     run.save_raw("events.json", report)
     timeline = json.dumps(impact_timeline(report["timeline"]), ensure_ascii=False)
-    repo = run.pipeline.publication.repo
+    repo = run.history
     monthlies = editions_overlapping(repo, "monthly", ed.start, ed.end)
     weeklies = editions_overlapping(repo, "weekly", ed.start, ed.end)
     previous = any(r["edition"] == "yearly" for r in run.facts)

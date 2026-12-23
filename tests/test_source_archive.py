@@ -131,7 +131,7 @@ class ArchiveTests(unittest.TestCase):
     def test_interrupted_transaction_does_not_replace_data(self):
         self.collect()
         with self.assertRaises(RuntimeError):
-            with archive._database(self.runs, write=True) as db:
+            with archive.private_store.database(self.runs, write=True) as db:
                 db.execute("DELETE FROM observations")
                 raise RuntimeError
         self.assertEqual(len(archive.history(self.runs, DIGEST)), 1)

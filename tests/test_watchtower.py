@@ -84,7 +84,7 @@ class EditionTests(unittest.TestCase):
         with mock.patch.object(wt.pipeline, "previous_year", return_value=None) as previous:
             ed = wt.default_edition("yearly", D(2028, 12, 19))
             self.assertEqual((ed.published, ed.start), (D(2027, 12, 20), D(2026, 12, 20)))
-            previous.assert_called_once_with(wt.publisher().repo, D(2027, 12, 19))
+            previous.assert_called_once_with(mock.ANY, D(2027, 12, 19))
             previous.return_value = ("2027-12-20", dict(type="yearly", published="2027-12-20", period_end="2027-12-20"))
             with self.assertRaisesRegex(wt.PipelineError, "précédente invalide"):
                 wt.default_edition("yearly", D(2028, 12, 20))

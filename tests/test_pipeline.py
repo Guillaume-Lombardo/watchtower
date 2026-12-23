@@ -97,8 +97,10 @@ def draft_pipeline(root: Path, runners: dict[str, wt.transports.Runner], log: Ca
     repo = mock.create_autospec(wt.Repository, instance=True, root=root)
     repo.git.return_value = repo.git_path.return_value = ""
     repo.revision.return_value = "inconnue"
-    repo.archive_paths.side_effect = lambda pattern: sorted(root.glob(pattern))
-    repo.archive_text.side_effect = Path.read_text
+    history = repo.history.return_value
+    history.archive_paths.side_effect = lambda pattern: sorted(root.glob(pattern))
+    history.archive_text.side_effect = Path.read_text
+    history.blobs = {}
     publication = wt.Publisher(repo, root / "runs", wt.REPO_URL, partial(wt.pipeline.edition, repo), log)
     clients = wt.transports.Clients(root / "schemas", runners, lambda budget: {}, runners.__contains__)
     return wt.Pipeline(publication=publication, clients=clients, prompts=root / "prompts", read_pages=fake_pages,
