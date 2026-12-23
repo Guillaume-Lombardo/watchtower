@@ -192,8 +192,12 @@ class PipelineTests(PipelineCase):
                 self.assertIn("[news.example](https://news.example/", text)
                 self.assertIn("8/8 affirmation(s)", text)
                 trace = next((edition.parents[1] / "raw").glob("*/*/claims.json")).read_text()
-                self.assertNotIn("Le projet de recherche", trace)
-                self.assertEqual(len(json.loads(trace)["decisions"]), 8)
+                audit = json.loads(trace)
+                self.assertEqual(audit["version"], 2)
+                self.assertEqual(len(audit["decisions"]), 8)
+                for decision in audit["decisions"]:
+                    self.assertIn(decision.pop("text"), text)
+                self.assertNotIn("Le projet de recherche", json.dumps(audit))
                 self.assertEqual(text.count("[^generation-ia]"), 2)
                 self.assertRegex(text, r"\*\[\^generation-ia\]\n\n\[\^generation-ia\]: \*\*Texte généré")
                 self.assertEqual(text.count(f"{wt.REPO_URL}/issues"), 1)
@@ -319,6 +323,7 @@ class PipelineTests(PipelineCase):
                     positions = [7, 1, 2, 3, 4, 5, 6] if kind == "monthly" else list(range(1, 8))
                     self.assertEqual([d.get("position") for d in audit], [*positions, None])
                     self.assertIsNone(audit[-1]["published_section"])
+                    self.assertNotIn("text", audit[-1])
 
     def test_each_gap_and_yearly_search_get_their_own_feeds(self):
         self.archive(self.produce("weekly", D(2026, 11, 23)))

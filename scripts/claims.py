@@ -1,4 +1,4 @@
-"""Contrat de rédaction, rapprochement avec les pages et rendu des seules affirmations étayées."""
+"""Contrat de rédaction, rapprochement avec les pages et sélection des affirmations étayées."""
 from __future__ import annotations
 
 import datetime as dt
@@ -12,15 +12,16 @@ from typing import cast
 
 if __package__:
     from .domain import (Catalogue, Claim, Decision, DraftClaim, EditionSpec, Event, Page, PageInfo,
-                         Source, Topic, citation_date)
-    from . import event_memory as memory, sources, weekly, retrospective
+                         Source, Topic)
+    from . import event_memory as memory, sources, weekly, retrospective, rendering
 else:
     from domain import (Catalogue, Claim, Decision, DraftClaim, EditionSpec, Event, Page, PageInfo,
-                         Source, Topic, citation_date)
+                         Source, Topic)
     import event_memory as memory
     import sources
     import weekly
     import retrospective
+    import rendering
 
 SECTIONS = {
     "weekly": weekly.SECTIONS,
@@ -30,7 +31,7 @@ SECTIONS = {
     "yearly": [retrospective.PAIRS, retrospective.IMPACT, retrospective.YEAR,
                "Les grands sujets de l'année", retrospective.PERCEPTION, "À surveiller"],
 }
-KINDS = {"fait": "Fait", "annonce": "Annonce", "perception": "Perception", "impact": "Impact"}
+KINDS = rendering.KINDS
 MAX_CLAIMS = 32
 MAX_PAGES = 160
 MAX_BATCH_PAGES = 60
@@ -313,39 +314,21 @@ def decisions(batch: list[DraftClaim], response: object, pool: Catalogue) -> lis
     return audit
 
 
-def render_line(claim: Claim, pool: Catalogue) -> str:
-    links = []
-    for ref in claim["refs"]:
-        page = pool[ref]
-        day = "/".join(reversed(citation_date(page).split("-")))
-        links.append(f'[{page["host"]}]({page["url"]}), {day}')
-    return f'- **{KINDS[claim["kind"]]}** : {claim["text"]} ({" · ".join(links)})'
-
-
 def render_verified(edition: str, draft: list[DraftClaim], audit: list[Decision], pool: Catalogue) -> tuple[str, str]:
     decisions = {d["id"]: d for d in audit}
     selected = [c for c in draft if decisions[c["id"]]["verdict"] == "appuyé"]
-    rendered = {c["id"]: render_line(c, pool) for c in selected}
+    rendered = {c["id"]: rendering.render_line(c, pool) for c in selected}
     if edition == "weekly":
         selected = weekly.select(draft, audit, pool, rendered)
     else:
         selected = sorted(retrospective.select(draft, audit, pool),
                           key=lambda c: SECTIONS[edition].index(c["section"]))
-    sections = {s: [] for s in SECTIONS[edition]}
+    entries = []
     groups, urls, impacts = set(), set(), set()
     for position, claim in enumerate(selected, 1):
         name = claim["section"]
-        lines = sections[name]
-        line = rendered[claim["id"]]
+        entries.append(rendering.Entry(name, rendered[claim["id"]], claim["group"], claim.get("continued", False)))
         decisions[claim["id"]].update(published_section=name, position=position)
-        if edition == "weekly" and name == weekly.DOSSIERS and claim["group"] in groups:
-            line = "  " + line
-        if name in (retrospective.CHANGES, retrospective.PAIRS):
-            if claim["continued"]:
-                line = "  " + line
-            elif lines:
-                lines.append("")
-        lines.append(line)
         groups.add(claim["group"])
         urls.update(memory.article(pool[r]["url"]) for r in claim["refs"])
         if claim["kind"] == "impact":
@@ -356,5 +339,9 @@ def render_verified(edition: str, draft: list[DraftClaim], audit: list[Decision]
                + ", ".join(f"{key} ({n})" for key, n in sorted(counts.items())) + ".")
     if len(groups) < 5 or len(urls) < 5 or (edition == "yearly" and not impacts):
         raise ValueError("appui insuffisant : " + summary)
-    return "\n\n".join(f"## {name}\n\n" + "\n".join(lines)
-                       for name, lines in sections.items() if lines), summary
+    for claim in selected:
+        decision = decisions[claim["id"]]
+        decision["text"] = claim["text"]
+        if claim.get("continued"):
+            decision["continued"] = True
+    return rendering.body(entries), summary

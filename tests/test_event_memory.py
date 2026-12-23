@@ -82,7 +82,7 @@ class ArchiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work, mock.patch.object(wt, "rebuild", return_value=history(day)), \
                 mock.patch.object(wt.research.Research, "step", return_value=step), \
                 mock.patch.object(wt.Repository, "git", return_value=""), \
-                mock.patch.object(wt, "synthesize", return_value=("texte", "claude")) as synth:
+                mock.patch.object(wt, "synthesize", return_value=("texte", "claude", {})) as synth:
             ed = wt.edition("weekly", D(day), Path(work))
             wt.build_weekly(wt.RunContext(ed), ["claude"], [])
             _, events, topics = synth.call_args.args

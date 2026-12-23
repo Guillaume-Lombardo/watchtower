@@ -57,8 +57,7 @@ class EditionTests(unittest.TestCase):
                 setattr(ed, "published", D(2026, 11, 30))
             first, retry = wt.RunContext(ed), wt.RunContext(ed)
             first.pages["url"] = {"verdict": "dead", "page_date": None}
-            first.save_raw("claims.json", {})
-            result = first.finish("Texte")
+            result = first.finish("Texte", {})
             first.files.clear()
             self.assertEqual(result.edition, ed)
             self.assertEqual(result.files, wt.publisher().inventory(ed))

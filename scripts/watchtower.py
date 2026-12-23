@@ -43,6 +43,7 @@ from pathlib import Path
 if __package__:
     from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
     from . import providers as routing, fact_memory, retrospective, transports, research, verification
+    from . import rendering, publication_audit
     from .domain import BuildResult, Decision, DraftClaim, EditionSpec, Event, Item, Page, Topic
     from .edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, now_paris,
                                   parse_day, period, today_paris, uncovered_ranges)
@@ -51,7 +52,7 @@ if __package__:
     from .run_budget import Budget
     from .watchtower_config import (
         BLOCKED_CODES, BUZZ_LEVELS, CATEGORIES, CLAUDE_EFFORT, CLAUDE_MODEL, CODEX_EFFORT, CODEX_MODEL,
-        GIT_TIMEOUT, LINKS_TIMEOUT, MODEL_NAMES, PROMPTS, REPO_URL,
+        GIT_TIMEOUT, LINKS_TIMEOUT, MODEL_NAMES, PROMPTS, REPO_URL, TREND_REASONS,
         ROOT, RUNS, SCHEMAS, TZ, USER_AGENT,
     )
 else:
@@ -66,6 +67,8 @@ else:
     import transports
     import research
     import verification
+    import rendering
+    import publication_audit
     import fact_memory
     import retrospective
     from domain import BuildResult, Decision, DraftClaim, EditionSpec, Event, Item, Page, Topic
@@ -76,7 +79,7 @@ else:
     from run_budget import Budget
     from watchtower_config import (
         BLOCKED_CODES, BUZZ_LEVELS, CATEGORIES, CLAUDE_EFFORT, CLAUDE_MODEL, CODEX_EFFORT, CODEX_MODEL,
-        GIT_TIMEOUT, LINKS_TIMEOUT, MODEL_NAMES, PROMPTS, REPO_URL,
+        GIT_TIMEOUT, LINKS_TIMEOUT, MODEL_NAMES, PROMPTS, REPO_URL, TREND_REASONS,
         ROOT, RUNS, SCHEMAS, TZ, USER_AGENT,
     )
 
@@ -138,7 +141,8 @@ class RunContext:
     weekly_context: dict[str, dict] = field(default_factory=dict)
     files: dict[str, str] = field(default_factory=dict)
 
-    def finish(self, text: str) -> BuildResult:
+    def finish(self, text: str, audit: dict) -> BuildResult:
+        self.save_raw("claims.json", publication_audit.seal(audit, text))
         write_generated(self.edition, self.files, RUNS, self.edition.path, text)
         return BuildResult(self.edition, self.files.copy())
 
@@ -236,7 +240,7 @@ def structured(prompt: str, workdir: Path, label: str, schema: str, provider: st
     return clients().structured(prompt, workdir, label, schema, provider, budget=budget)
 
 
-def synthesize(run: RunContext, events: list[Event], topics: list[Topic]) -> tuple[str, str]:
+def synthesize(run: RunContext, events: list[Event], topics: list[Topic]) -> tuple[str, str, dict]:
     ed = run.edition
     workdir = ed.root
     excluded = Counter()
@@ -301,16 +305,15 @@ def synthesize(run: RunContext, events: list[Event], topics: list[Topic]) -> tup
                 ed, batch, pool, workdir, label, run.roles.verifier, render=render,
                 structured=partial(structured, budget=run.budget), steps=run.steps))
         audit.sort(key=lambda d: int(d["id"][1:]))
+        trace = dict(sources=claims.audit_sources(pool), excluded=dict(sorted(excluded.items())),
+                     decisions=audit, rejected=rejected)
         try:
             body, summary = claims.render_verified(ed.kind, draft, audit, pool)
         except ValueError:
             # Une rédaction insuffisante doit pouvoir être remplacée à la relance.
             run.steps.forget("synthesis")
+            run.save_raw("claims.json", {"version": 1, **trace})
             raise
-        finally:
-            run.save_raw("claims.json", {"version": 1, "sources": claims.audit_sources(pool),
-                                        "excluded": dict(sorted(excluded.items())), "decisions": audit,
-                                        "rejected": rejected})
         if ed.kind == "weekly":
             selected: list[DraftClaim] = [{**c, "section": section} for c, d in zip(draft, audit)
                                           if (section := d["published_section"])]
@@ -322,7 +325,7 @@ def synthesize(run: RunContext, events: list[Event], topics: list[Topic]) -> tup
         summary += f" Propositions écartées avant vérification : {len(rejected)}."
     log(summary)
     return body, (f"Références examinées : {stats}. Vérification séparée sans outils sur extraits datés "
-                  f"({run.roles.verifier}, {MODEL_NAMES[run.roles.verifier]}). {summary}")
+                  f"({run.roles.verifier}, {MODEL_NAMES[run.roles.verifier]}). {summary}"), trace
 
 
 # --------------------------------------------------------------------------- liens
@@ -490,13 +493,6 @@ def date_check(check: Page, start: dt.date, end: dt.date) -> str:
     if not day:
         return "undated"
     return "in_period" if start <= day <= end else "margin"
-
-
-TREND_REASONS = {
-    "unavailable": "page tendance X indisponible",
-    "no_metadata": "page tendance X sans métadonnées",
-    "off_topic": "page tendance X sans rapport avec l'IA",
-}
 
 
 def trend_failures(checks: dict[str, Page]) -> dict[str, str]:
@@ -783,97 +779,6 @@ def editions_overlapping(kind: str, start: dt.date, end: dt.date) -> list[tuple[
     return found
 
 
-# --------------------------------------------------------------------------- écriture
-
-
-def header(ed: EditionSpec, title: str, subtitle: str, steps: dict[str, dict]) -> str:
-    providers = sorted({p for st in steps.values() for p in st["per_provider"]})
-    research = ("Recherche effectuée par " + " et ".join(providers) + "." if providers else
-                "Synthèse des hebdos sans recherche complémentaire.")
-    return (
-        "<!--\n"
-        f"type: {ed.kind}\n"
-        f"newsletter: {ed.name}\n"
-        f"published: {ed.published.isoformat()}\n"
-        f"period_start: {ed.start.isoformat()}\n"
-        f"period_end: {ed.end.isoformat()}\n"
-        "language: fr\n"
-        "generated_by_ai: true\n"
-        "-->\n\n"
-        f"# {title}\n\n"
-        f"*{subtitle}*[^generation-ia]\n\n"
-        "[^generation-ia]: **Texte généré automatiquement par IA**, sans relecture humaine systématique. "
-        f"{research} Un script a contrôlé les liens et les dates disponibles. "
-        "Vérifiez les sources avant de les reprendre. "
-        f"Une erreur ? [Ouvrez une issue]({REPO_URL}/issues).\n\n"
-    )
-
-
-def method_section(run: RunContext, stats_by_step: dict[str, dict], missing: list[str], extra: str = "") -> str:
-    version = repository().revision()
-    ed = run.edition
-    raw_rel = f"../raw/{ed.kind}/{ed.published.isoformat()}/"
-    lines = ["", "---", "", "## Méthode", ""]
-    lines.append(f"- Période couverte : {fr_range(ed.start, ed.end)} (heure de Paris).")
-    if not stats_by_step:
-        lines.append("- Mois entièrement couvert par les hebdos, sans recherche complémentaire.")
-
-    def counts(values: dict) -> str:
-        return ", ".join(f"{key} ({n})" for key, n in sorted(values.items()))
-
-    for step, st in stats_by_step.items():
-        per = ", ".join(f"{p} ({MODEL_NAMES[p]}) : {n}" for p, n in sorted(st["per_provider"].items()))
-        lines.append(
-            f"- {step} : {per}. Sujets présélectionnés : {st['kept']}."
-            + (f" Les deux recherches ont proposé la même URL principale normalisée pour {st['both']} sujet(s)."
-               if st.get("both") else "")
-            + f" Propositions écartées : {st['rejected']}"
-            + (f" pour les motifs suivants : {counts(st['reasons'])}." if st.get("reasons") else "."))
-        dates = st["date_checks"]
-        lines.append(
-            f"- Liens présélectionnés, {step.lower()} : {dates.get('in_period', 0)} réponse(s) HTTP 200 datée(s) dans la période,"
-            f" {dates.get('margin', 0)} dans la marge admise, {dates.get('undated', 0)} réponse(s) sans date,"
-            f" {dates.get('unread', 0)} non lue(s)"
-            + (f", {dates['archived']} tendance(s) archivée(s)" if dates.get("archived") else "") + ".")
-        if (rss := st.get("feeds")) is not None:
-            lines.append(f"- Flux RSS, {step.lower()} : {rss['sent']} piste(s) transmises"
-                         + (f" ({counts(rss['sources'])})" if rss["sources"] else "")
-                         + ". Un flux ne suffit pas à étayer une affirmation.")
-        if (tr := st.get("trends")) is not None:
-            lines.append(
-                f"- Relevé des tendances X, {step.lower()} : "
-                + ("en échec, recherche faite sans tendances." if tr.get("error") else
-                   f"{tr['kept']} tendance(s) IA vérifiée(s) ({tr['rejected']} écartée(s)), données comme pistes aux"
-                   f" recherches ; {tr.get('covered', 0)} rattachée(s) à un sujet sourcé,"
-                   f" {tr.get('uncovered', 0)} non rattachée(s)."))
-            if tr["per_provider"]:
-                lines.append(f"  Propositions par fournisseur : {counts(tr['per_provider'])}.")
-            if tr.get("reasons"):
-                lines.append(f"  Motifs des rejets : {counts(tr['reasons'])}.")
-            if tr.get("alert"):
-                lines.append(f"- **{tr['alert']}**")
-        if st.get("x_buzz") or st.get("x_posts"):
-            lines.append(
-                f"- Signal X (Twitter), {step.lower()} : {st.get('x_buzz', 0)} sujet(s) jugé(s) très discuté(s)"
-                f" par les recherches (estimation, pas une mesure), {st.get('x_posts', 0)} citant un lien X."
-                f" Pages tendances X retenues : {st.get('x_trends', 0)}.")
-        if st.get("x_trend_failures"):
-            lines.append(f"- Tendances X écartées, {step.lower()} : "
-                         + counts({reason: st[f"x_trends_{code}"] for code, reason in TREND_REASONS.items()
-                                   if st[f"x_trends_{code}"]}) + ".")
-    if run.snapshot.alerts:
-        lines.append("- **Alerte flux RSS : " + ", ".join(run.snapshot.alerts) + ".**")
-    if missing:
-        lines.append(f"- Indisponibilité pendant le passage : {', '.join(missing)}.")
-    if extra:
-        lines.append(f"- {extra}")
-    writer = run.roles.writer
-    lines.append(f"- Rédaction : {writer} ({MODEL_NAMES[writer]}).")
-    lines.append(f"- Données brutes et liens écartés : [{raw_rel.strip('./')}]({raw_rel}) ; "
-                 f"prompts : [prompts/](../prompts/) (version `{version}`).")
-    return "\n".join(lines) + "\n"
-
-
 # --------------------------------------------------------------------------- éditions
 
 
@@ -929,6 +834,11 @@ def research_for(run: RunContext, providers: list[str]) -> research.Research:
     )
 
 
+def method_section(run: RunContext, stats_by_step: dict[str, dict], missing: list[str], extra: str = "") -> str:
+    return rendering.method_section(run.edition, stats_by_step, missing, extra, version=repository().revision(),
+                                    alerts=run.snapshot.alerts, writer=run.roles.writer)
+
+
 def build_weekly(run: RunContext, providers: list[str], missing: list[str]) -> BuildResult:
     ed = run.edition
     registry = rebuild(run)
@@ -943,7 +853,7 @@ def build_weekly(run: RunContext, providers: list[str], missing: list[str]) -> B
         raise PipelineError(f"seulement {len(events)} événements distincts : trop peu pour publier")
     run.weekly_context = {e["event_id"]: weekly.context(e, registry.history[e["event_id"]], ed.end.isoformat())
                           for e in events}
-    body, verification = synthesize(run, events, [])
+    body, verification, audit = synthesize(run, events, [])
     run.save_raw("events.json", report)
     steps = {"Recherches": stats}
     counts = Counter(e["status"] for e in report["events"])
@@ -951,10 +861,10 @@ def build_weekly(run: RunContext, providers: list[str], missing: list[str]) -> B
              f"{counts['repeat']} reprise(s) et {len(echoes)} tendance(s) déjà connue(s) écartées. "
              f"Relances déclarées : {len(stats.get('rechecks', []))}. "
              "Le nombre de recherches ou de liens ne garantit pas une confirmation indépendante.")
-    text = (header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
+    text = (rendering.header(ed, f"ai-weekly du {fr_date(ed.published)}", f"Semaine {fr_range(ed.start, ed.end)}", steps)
             + body.strip() + "\n" + method_section(run, steps, missing + failed,
                                                   extra + " " + verification))
-    return run.finish(text)
+    return run.finish(text, audit)
 
 
 def period_events(registry: memory.Registry, ed: EditionSpec) -> list[Event]:
@@ -993,17 +903,17 @@ def build_monthly(run: RunContext, providers: list[str], missing: list[str]) -> 
     report["timeline"] = registry.timeline(ed.start, ed.end)
     run.save_raw("events.json", report)
     month = f"{MOIS[ed.start.month - 1]} {ed.start.year}"
-    body, verification = synthesize(run, period_events(registry, ed), [])
+    body, verification, audit = synthesize(run, period_events(registry, ed), [])
     extra = (f"Éditions hebdomadaires utilisées : {', '.join(p.name for p, _, _ in weeklies)}."
              if weeklies else "Aucune édition hebdomadaire sur ce mois.")
     run.save_raw("inputs.json", {
         "weeklies": [p.name for p, _, _ in weeklies],
         "gaps": [[s.isoformat(), e.isoformat()] for s, e in gaps]})
-    text = (header(ed, f"ai-monthly de {month}", f"Synthèse du mois, publiée le {fr_date(ed.published)}",
-                   stats_by_step)
+    text = (rendering.header(ed, f"ai-monthly de {month}", f"Synthèse du mois, publiée le {fr_date(ed.published)}",
+                             stats_by_step)
             + body.strip() + "\n" + method_section(run, stats_by_step, missing + failed,
                                                   extra + " " + verification))
-    return run.finish(text)
+    return run.finish(text, audit)
 
 
 def archived_trends(start: dt.date, end: dt.date) -> list[dict]:
@@ -1040,16 +950,16 @@ def build_yearly(run: RunContext, providers: list[str], missing: list[str]) -> B
     previous = any(r["edition"] == "yearly" for r in run.facts)
     trends = archived_trends(ed.start, ed.end)
     topics, stats, failed = research_for(run, providers).impact(timeline, trends)
-    body, verification = synthesize(run, period_events(registry, ed), topics)
+    body, verification, audit = synthesize(run, period_events(registry, ed), topics)
     extra = (f"Périodes archivées recensées : {len(monthlies)} édition(s) mensuelle(s), {len(weeklies)} hebdomadaire(s)"
              + f", {len(trends)} tendance(s) X archivée(s)"
              + ("" if previous else " ; aucune piste de la rétrospective précédente transmise") + ".")
     steps = {"Recherche d'impact": stats}
-    text = (header(ed, f"ai-yearly, rétrospective {ed.published.year}",
-                   f"Bilan {fr_range(ed.start, ed.end)}, publié le {fr_date(ed.published)}", steps)
+    text = (rendering.header(ed, f"ai-yearly, rétrospective {ed.published.year}",
+                             f"Bilan {fr_range(ed.start, ed.end)}, publié le {fr_date(ed.published)}", steps)
             + body.strip() + "\n" + method_section(run, steps, missing + failed,
                                                   extra + " " + verification))
-    return run.finish(text)
+    return run.finish(text, audit)
 
 
 BUILDERS = {"weekly": build_weekly, "monthly": build_monthly, "yearly": build_yearly}

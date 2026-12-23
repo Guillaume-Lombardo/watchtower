@@ -110,7 +110,7 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    pas. Une enveloppe de rédaction invalide, un contrôle invalide ou incomplet, une panne ou un
    résultat insuffisant bloque la publication.
    Les recherches et leurs rejets restent dans [`raw/`](raw/). Le manifeste de publication inclut
-   `claims.json` (version 1), avec les identifiants, rôles, dates, états et décisions. Les empreintes
+   [`claims.json` (version 2)](docs/publication.md), avec les identifiants, rôles, dates, états et décisions. Les empreintes
    SHA-256 permettent de retrouver les URL dans les données de recherche et de comparer les textes
    et extraits, sans publier les extraits, les passages de contrôle ou le texte rejeté. Les identifiants
    E renvoient à une occurrence de `events.json` ou du registre reconstruit, I au rang du sujet
@@ -120,7 +120,8 @@ Leurs titres et liens datés orientent les recherches. Une piste doit être vér
    et les références des groupes écartés pour dépassement des plafonds, sans publier leurs URL.
    Le mensuel et la rétrospective ne retiennent que la première proposition étayée de chaque
    phrase, toutes rubriques confondues. L’audit garde tous les verdicts. Seules les phrases
-   retenues ont une `published_section` non nulle et une `position` dans l’ordre de lecture.
+   retenues ont une `published_section` non nulle, une `position` dans l’ordre de lecture et,
+   depuis la version 2, leur texte publié dans `text`.
 
 Le mensuel complète les jours sans hebdo par une recherche. Les engagements déjà publiés au
 début de ces jours orientent les relances. La recherche d’impact annuelle utilise la chronologie
@@ -256,7 +257,9 @@ statements = [row for row in rows if row["category"] == "published" and not row[
   des propositions écartées, sans texte. Les rejets sans groupe restent sans événement.
 - `published` exige une décision appuyée et sélectionnée, le texte et les liens exacts au
   rang publié, les empreintes des preuves datées et, pour l’hebdo, la même mention dans
-  `coverage`. Une incohérence donne `unconfirmed`, sans texte ni preuve utilisable.
+  `coverage`. La mémoire lit le texte dans l’audit v2 et vérifie le bloc Markdown régénéré.
+  Une incohérence donne `unconfirmed`, sans texte ni preuve utilisable, pour tout le bloc en v2.
+  Seules les archives v1 nécessitent encore de retrouver les phrases dans le Markdown.
   `kind` sépare fait, annonce, perception et impact. Seul un engagement publié et relié
   à sa source primaire porte `watch`. Son échéance et une suite rejetée ne prouvent aucun effet.
 - `corrections` donne les dates des rectifications ajoutées à l’édition jusqu’au jour demandé.
@@ -443,7 +446,8 @@ Prérequis : Python 3.11 ou plus récent (bibliothèque standard seulement), les
 
 La suite utilise Python 3.11 ou plus récent et Git. Elle fonctionne hors ligne. Le scénario
 de publication sur une origine Git temporaire compare les trois éditions, leurs preuves,
-leurs événements et la mémoire reconstruite aux [références](tests/fixtures/reference/).
+leurs événements et la mémoire reconstruite aux [références v1](tests/fixtures/reference/).
+Elle rejoue aussi les audits v1 et v2 ensemble.
 Vérifier chaque différence avant de mettre à jour ces exemples.
 
 ```sh

@@ -40,3 +40,9 @@ USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/1
 # Codes HTTP qui signalent un site qui bloque les robots plutôt qu'une page absente.
 BLOCKED_CODES = {401, 402, 403, 405, 406, 408, 425, 429, 451, 999}
 BUZZ_LEVELS = ["inconnu", "faible", "moyen", "fort"]
+
+TREND_REASONS = {
+    "unavailable": "page tendance X indisponible",
+    "no_metadata": "page tendance X sans métadonnées",
+    "off_topic": "page tendance X sans rapport avec l'IA",
+}
