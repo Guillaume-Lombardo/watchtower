@@ -195,3 +195,5 @@ class Decision(TypedDict):
     passages_sha256: dict[str, str]
     published_section: NotRequired[str | None]
     position: NotRequired[int]
+    text: NotRequired[str]
+    continued: NotRequired[bool]

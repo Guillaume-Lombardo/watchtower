@@ -16,7 +16,7 @@ if __package__:
     from .git_publication import ensure_runs
     from .git_repository import Repository
     from .watchtower_config import GIT_TIMEOUT, ROOT, RUNS
-    from . import claims, event_memory as memory, source_archive, weekly, retrospective
+    from . import claims, event_memory as memory, source_archive, weekly, retrospective, publication_audit, rendering
 else:
     from domain import EditionSpec
     from git_publication import ensure_runs
@@ -27,6 +27,8 @@ else:
     import source_archive
     import weekly
     import retrospective
+    import publication_audit
+    import rendering
 
 KINDS = ("weekly", "monthly", "yearly")
 EDITION = re.compile(r"(weekly|monthly|yearly)/(\d{4}-\d\d-\d\d)_ai-\1\.md")
@@ -59,7 +61,8 @@ def publications(git, commit: str, today: str, *, before=None):
         kind = KINDS[rank]
         if before and (day, rank) >= before:
             continue
-        meta, body = memory.read_front_matter(read(blob))
+        markdown = git("cat-file", "blob", blob, binary=True).decode("utf-8")
+        meta, body = memory.read_front_matter(markdown.strip().replace("\r\n", "\n"))
         if (meta.get("type"), meta.get("published")) != (kind, day):
             continue
         start, end = meta["period_start"], meta["period_end"]
@@ -83,7 +86,7 @@ def publications(git, commit: str, today: str, *, before=None):
                         url_sha256=claims.digest(item["url"]), legacy="events.json" not in files)
         # Une correction libre ne désigne pas nécessairement une phrase précise.
         corrections = sorted(dt.datetime.strptime(value, "%d/%m/%Y").date().isoformat()
-                             for value in re.findall(r"^## Correction du (\d{2}/\d{2}/\d{4})\b", body, re.M))
+                             for value in publication_audit.CORRECTION.findall(body))
         corrections = [date for date in corrections if day <= date <= today]
         topics = {}
         if kind == "yearly" and "impact.validated.json" in files:
@@ -98,31 +101,46 @@ def publications(git, commit: str, today: str, *, before=None):
         if "claims.json" not in files:
             continue
         audit = json.loads(read(files["claims.json"]))
-        if audit["version"] != 1:
-            raise ValueError("audit incompatible")
-        lines = published_lines(body)
+        records = publication_audit.records(audit, body)
         ids = Counter(d["id"] for d in audit["decisions"] + audit.get("rejected", []))
-        positions = Counter(d.get("position") for d in audit["decisions"])
-        for d in sorted(audit["decisions"], key=lambda d: d.get("position") or sys.maxsize):
+        positions = Counter(d.get("position") for d in audit["decisions"]) if records else Counter()
+        results = []
+        entries = []
+
+        def order(decision):
+            position = decision.get("position")
+            return position if type(position) is int and position > 0 else sys.maxsize
+
+        for d in sorted(audit["decisions"], key=order):
             group = d["group"]
             event = groups.get(group)
             topic = topics.get(group)
             eid = event["event_id"] if event else f"{origin}/{group}" if topic else None
             detail = {k: d[k] for k in ("id", "kind", "group", "verdict", "text_sha256", "refs")}
             if not d.get("published_section"):
-                yield eid, day, kind, "rejected", detail
+                results.append((eid, "rejected", detail, None))
                 continue
             detail["corrections"] = corrections
             position = d.get("position")
             confirmed = None
-            if (eid and ids[d["id"]] == positions[position] == 1
-                    and type(position) is int and 1 <= position <= len(lines)):
-                confirmed = publication(d, lines[position - 1], audit.get("sources", {}), kind,
-                                        start, end, event, topic, origin)
-            if confirmed:
+            if (eid and type(position) is int and 1 <= position <= len(records)
+                    and ids[d["id"]] == positions[position] == 1):
+                checked = publication(d, records[position - 1], audit.get("sources", {}), kind,
+                                      start, end, event, topic, origin)
+                if checked:
+                    confirmed, entry = checked
+                    entries.append(entry)
+            results.append((eid, "unconfirmed", detail, confirmed))
+        # Un bloc incomplet ne permet plus de garantir l'ordre et les rubriques de la v2.
+        valid = True
+        if audit["version"] == publication_audit.VERSION:
+            original = publication_audit.original(audit, markdown)
+            valid = original is not None and len(entries) == len(records) and rendering.matches(original, entries)
+        for eid, category, detail, confirmed in results:
+            if valid and confirmed:
                 yield eid, day, kind, "published", {**detail, **confirmed}
             else:
-                yield eid, day, kind, "unconfirmed", detail
+                yield eid, day, kind, category, detail
         for rejected in audit.get("rejected", []):
             yield None, day, kind, "rejected", dict(id=rejected["id"], reason=rejected["reason"])
 
@@ -160,31 +178,16 @@ def context(git, ed: EditionSpec, today: dt.date) -> list[dict]:
     return items[:64] + previous[:32]
 
 
-def published_lines(body: str) -> list:
-    """Le texte des bilans n'est conservé que dans le rendu, jamais déduit des pistes."""
-    section = None
-    lines = []
-    for line in body.splitlines():
-        if line == "---" or line.startswith("## Méthode"):
-            break
-        if line.startswith("## "):
-            section = line[3:]
-        if section and line.lstrip().startswith("- **"):
-            lines.append((section, line.lstrip()))
-    return lines
-
-
 def fingerprint(value) -> bool:
     return isinstance(value, str) and bool(HASH.fullmatch(value)) and value != claims.digest("")
 
 
-def publication(d, rendered, sources, kind, start, end, event, topic, origin):
+def publication(d, record: publication_audit.Record, sources, kind, start, end, event, topic, origin):
     """Exiger la même phrase, les mêmes preuves et le même rendu que dans Git."""
-    section, line = rendered
+    section, text = record.section, record.text
     if (section != d["published_section"] or section not in claims.SECTIONS[kind]
             or d["verdict"] != "appuyé" or not d["refs"] or d["kind"] not in claims.KINDS):
         return None
-    text = line.partition("** : ")[2].partition(" ([")[0]
     if claims.digest(text) != d["text_sha256"]:
         return None
     if event:
@@ -245,8 +248,6 @@ def publication(d, rendered, sources, kind, start, end, event, topic, origin):
                                         kind=d["kind"], refs=d["refs"]), kind, pool, re.compile("(?!)"), None)
     except ValueError:
         return None
-    if claims.render_line(claim, pool) != line:
-        return None
     if d.get("sensitive") or d["kind"] == "impact":
         if not any(pool[a]["host"] != pool[b]["host"] and pool[a]["excerpt_sha256"] != pool[b]["excerpt_sha256"]
                    for a in pool if d["roles"][a] == "primaire"
@@ -263,7 +264,10 @@ def publication(d, rendered, sources, kind, start, end, event, topic, origin):
         pending = weekly.context(event, [event], end)["pending"].get(memory.article(proofs[0]["url"]))
         if pending and event.get("watch") == pending and proofs[0]["attribution"] == "primaire":
             result["watch"] = pending
-    return result
+    line = rendering.render_line(claim, pool)
+    if record.legacy_line is not None and line != record.legacy_line:
+        return None
+    return result, rendering.Entry(section, line, d["group"], d.get("continued", False))
 
 
 def version(db, origin, cutoff, proof):

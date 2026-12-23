@@ -167,11 +167,20 @@ class GitTests(test_publish.PublishCase):
                 self.assertEqual(ed.path.read_text(encoding="utf-8"), expected.replace("{revision}", revision))
             for name in ("claims.json", "events.json"):
                 with self.subTest(edition=ed.kind, file=name):
-                    self.assertEqual(json.loads((ed.raw_dir / name).read_bytes()),
-                                     json.loads((folder / name).read_bytes()))
+                    actual = json.loads((ed.raw_dir / name).read_bytes())
+                    if name == "claims.json":
+                        self.assertEqual(actual["version"], 2)
+                        actual["version"] = 1
+                        del actual["publication_sha256"]
+                        for decision in actual["decisions"]:
+                            if decision["published_section"]:
+                                self.assertEqual(wt.claims.digest(decision.pop("text")), decision["text_sha256"])
+                                decision.pop("continued", None)
+                    self.assertEqual(actual, json.loads((folder / name).read_bytes()))
             expected_memory.extend(json.loads((folder / "memory.json").read_bytes()))
 
-        rows = wt.fact_memory.timeline(wt.RUNS, self.git)
+        with mock.patch.object(wt.publication_audit, "legacy_lines", side_effect=AssertionError):
+            rows = wt.fact_memory.timeline(wt.RUNS, self.git)
         commit = self.git("rev-parse", "origin/main")
         self.assertEqual(rows, [dict(row, commit=commit) for row in expected_memory])
         self.assertNotIn("unconfirmed", {r["category"] for r in rows})
@@ -181,6 +190,17 @@ class GitTests(test_publish.PublishCase):
             self.assertTrue(all(p["version"] for r in pair for p in r["proofs"]))
         self.assertFalse(any(r["edition"] == "yearly" for r in
                              wt.fact_memory.context(self.git, self.year, self.year.published)))
+
+        # Remplacer successivement chaque audit par sa référence v1, sans changer les autres blobs.
+        for ed in editions:
+            with self.subTest(legacy=ed.kind):
+                path = ed.raw_dir / "claims.json"
+                path.write_bytes((reference / ed.kind / "claims.json").read_bytes())
+                self.git("commit", "-qam", "archive v1")
+                self.git("push", "-q", "origin", "HEAD:main")
+                commit = self.git("rev-parse", "origin/main")
+                self.assertEqual(wt.fact_memory.timeline(wt.RUNS, self.git),
+                                 [dict(row, commit=commit) for row in expected_memory])
 
     def test_previous_year_without_audit_provides_only_uncorrected_leads(self):
         self.publish(self.year)

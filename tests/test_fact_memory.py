@@ -84,6 +84,105 @@ class MemoryTests(test_publish.PublishCase):
                 self.assertEqual(row["corrections"], ["2026-11-30"])
         self.assertFalse(any(r.get("corrections") for r in self.rows(through=self.ed.published)))
 
+    def test_publication_v2_checks_both_files_and_rebuilds_the_block(self):
+        month = wt.edition("monthly", D("2026-12-01"))
+        self.publish(month)
+        path = month.raw_dir / "claims.json"
+        original, markdown = path.read_text(), month.path.read_text()
+        self.assertTrue(any(r["category"] == "published" for r in self.rows()))
+
+        def reject(audit, text=markdown, *, reseal=False):
+            if reseal:
+                del audit["publication_sha256"]
+                audit = wt.publication_audit.seal(audit, text)
+            path.write_text(json.dumps(audit))
+            month.path.write_text(text)
+            self.update()
+            rows = [r for r in self.rows() if r["category"] != "lead"]
+            self.assertTrue(any(r["category"] == "unconfirmed" for r in rows))
+            self.assertFalse(any("text" in r or "proofs" in r for r in rows))
+            self.assertFalse(wt.fact_memory.context(self.git, wt.edition("yearly", D("2026-12-20")),
+                                                    D("2026-12-20")))
+
+        reject(json.loads(original), markdown.replace("## Méthode", "## Méthode modifiée"))
+        reject(json.loads(original), markdown.rstrip())
+        audit = json.loads(original)
+        audit["excluded"]["signal_X"] = 99
+        reject(audit)
+        # Une empreinte recalculée ne dispense ni du contrôle des preuves ni de celui du rendu.
+        for change in ("texte", "rang", "rubrique", "date", "lien", "passage", "doublon", "type", "absent"):
+            with self.subTest(change=change):
+                audit = json.loads(original)
+                first, second = audit["decisions"][:2]
+                ref = first["refs"][0]
+                text = markdown
+                if change == "texte":
+                    first["text"] = "La formulation a changé."
+                    first["text_sha256"] = wt.claims.digest(first["text"])
+                elif change == "rang":
+                    first["position"], second["position"] = second["position"], first["position"]
+                elif change == "rubrique":
+                    first["published_section"] = "Par thème"
+                elif change == "date":
+                    audit["sources"][ref]["date"] = "2026-12-21"
+                elif change == "lien":
+                    text = markdown.replace("https://news.example/", "https://autre.example/", 1)
+                elif change == "passage":
+                    first["passages_sha256"][ref] = wt.claims.digest("")
+                elif change == "doublon":
+                    first["position"] = second["position"]
+                elif change == "type":
+                    first["position"] = "1"
+                else:
+                    del first["text"]
+                reject(audit, text, reseal=True)
+
+    def test_no_downgrade_or_guessing_unknown_audits(self):
+        self.publish()
+        audit = json.loads(self.audit.read_text())
+        for version in (3, "2", 2.0, True, None, 1):
+            with self.subTest(version=version):
+                self.audit.write_text(json.dumps(dict(audit, version=version)))
+                self.update()
+                with self.assertRaisesRegex(ValueError, "audit (incompatible|hybride)"):
+                    self.rows()
+
+    def test_correction_is_not_part_of_the_original_or_a_source_of_claims(self):
+        self.publish()
+        original = self.ed.path.read_text()
+        correction = "\n## Correction du 30/11/2026\n\n- **Fait** : Ajout libre. ([ex](https://ex.example/))\n"
+        self.ed.path.write_text(original + correction)
+        self.update()
+        published = [r for r in self.rows() if r["category"] == "published"]
+        self.assertEqual(len(published), 8)
+        self.assertTrue(all(r["corrections"] == ["2026-11-30"] for r in published))
+        self.assertNotIn("Ajout libre", json.dumps(published))
+        self.ed.path.write_text(original.replace("## En bref", "## Autre") + correction)
+        self.update()
+        self.assertFalse(any(r["category"] == "published" for r in self.rows()))
+
+    def test_only_selected_text_is_public(self):
+        def runner(prompt, workdir, label, schema, search, *, timeout=None):
+            data = json.loads(fake_runner("claude")(prompt, workdir, label, schema, search))
+            if label == "synthesis":
+                for i, claim in enumerate(data["claims"]):
+                    claim.update(text=f"Le projet présente sa nouvelle version {chr(65 + i)}.")
+                data["claims"][-1]["text"] = "Proposition refusée par le contrôle."
+                data["claims"].append({"text": "Donnée mal formée."})
+            if label == "verification-1":
+                data["decisions"][-1].update(verdict="contredit", proofs=[])
+            return json.dumps(data)
+
+        with mock.patch.dict(wt.RUNNERS, {"claude": runner}):
+            self.publish()
+        trace = self.audit.read_text()
+        for private in ("Proposition refusée", "Donnée mal formée", "Le projet de recherche", '"quote"', '"excerpt"'):
+            self.assertNotIn(private, trace)
+        audit = json.loads(trace)
+        self.assertEqual(sum("text" in d for d in audit["decisions"]), 7)
+        self.assertEqual(len(audit["rejected"]), 1)
+        self.assertEqual(sum(r["category"] == "published" for r in self.rows()), 7)
+
     def test_version_needs_exact_origin_hash_date_and_content(self):
         self.publish()
         fact = next(r for r in self.rows() if r["category"] == "published")

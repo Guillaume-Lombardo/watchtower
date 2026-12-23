@@ -298,10 +298,26 @@ class PublishTests(PublishCase):
         self.assertEqual(wt.main(self.due), 0)
         self.assertTrue(self.on_origin(self.rel))
 
+    def test_resume_v1_receipt_without_regeneration(self):
+        folder = REAL_ROOT / "tests/fixtures/reference/weekly"
+        self.ed.path.parent.mkdir()
+        self.ed.raw_dir.mkdir(parents=True)
+        shutil.copyfile(folder / "edition.md", self.ed.path)
+        for name in ("claims.json", "events.json"):
+            shutil.copyfile(folder / name, self.ed.raw_dir / name)
+        files = self.publisher.inventory(self.ed)
+        manifest, receipt = self.publisher.manifest_paths(self.ed)
+        manifest.write_bytes(json.dumps({"edition": str(self.ed), "files": files}, sort_keys=True).encode())
+        receipt.write_text(hashlib.sha256(manifest.read_bytes()).hexdigest())
+        with mock.patch.object(wt.routing, "choose", side_effect=AssertionError):
+            wt.produce(self.ed, ["claude"], push=True, force=False)
+        self.assertEqual(self.publisher.inventory(self.ed), files)
+        self.assertTrue(self.on_origin(self.rel))
+
     def test_interrupted_generation_has_no_manifest(self):
         def interrupted(run, *args):
             run.save_raw("research.validated.json", {})
-            run.finish("incomplet")
+            run.finish("incomplet", {})
             raise wt.PipelineError("panne")
         with mock.patch.dict(wt.BUILDERS, {"weekly": interrupted}):
             self.assertEqual(wt.main(self.due), 1)
