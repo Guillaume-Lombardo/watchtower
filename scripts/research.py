@@ -14,7 +14,7 @@ from typing import Protocol, TypeVar
 
 if __package__:
     from . import checkpoints, feeds
-    from .domain import EditionSpec, Item, Topic
+    from .domain import EditionSpec, Item, Render, Topic
     from .edition_calendar import fr_date, fr_range
     from .event_memory import Registry, normalize_url
     from .providers import PipelineError
@@ -24,7 +24,7 @@ if __package__:
 else:
     import checkpoints
     import feeds
-    from domain import EditionSpec, Item, Topic
+    from domain import EditionSpec, Item, Render, Topic
     from edition_calendar import fr_date, fr_range
     from event_memory import Registry, normalize_url
     from providers import PipelineError
@@ -41,10 +41,6 @@ class ResearchContext(Protocol):
     snapshot: feeds.Snapshot
 
     def save_raw(self, name: str, data: dict) -> None: ...
-
-
-class Render(Protocol):
-    def __call__(self, template_name: str, **values: str) -> str: ...
 
 
 Results = dict[str, dict]

@@ -42,7 +42,7 @@ from pathlib import Path
 
 if __package__:
     from . import event_memory as memory, sources, claims, feeds, weekly, checkpoints, source_archive
-    from . import providers as routing, fact_memory, retrospective, transports, research
+    from . import providers as routing, fact_memory, retrospective, transports, research, verification
     from .domain import BuildResult, Decision, DraftClaim, EditionSpec, Event, Item, Page, Topic
     from .edition_calendar import (MOIS, default_publication, due_dates, fr_date, fr_range, now_paris,
                                   parse_day, period, today_paris, uncovered_ranges)
@@ -65,6 +65,7 @@ else:
     import providers as routing
     import transports
     import research
+    import verification
     import fact_memory
     import retrospective
     from domain import BuildResult, Decision, DraftClaim, EditionSpec, Event, Item, Page, Topic
@@ -249,7 +250,7 @@ def synthesize(run: RunContext, events: list[Event], topics: list[Topic]) -> tup
     if excluded:
         stats += ". Écartées avant le catalogue : " + ", ".join(f"{k} ({n})" for k, n in sorted(excluded.items()))
     log(f"références examinées : {stats}")
-    usable = {ref: page for ref, page in pool.items() if page["state"] == "lisible"}
+    usable = verification.readable(pool)
     groups = {p["group"] for p in usable.values()}
     if len(groups) < 5:
         # Une panne de connexion peut masquer des preuves. Ne pas perdre les
@@ -294,23 +295,11 @@ def synthesize(run: RunContext, events: list[Event], topics: list[Topic]) -> tup
         except RecursionError:
             log("rédaction non mémorisée : proposition trop imbriquée")
         for index, batch in enumerate(batches, 1):
-            groups = {c["group"] for c in batch}
-            # Inclure aussi les autres pages des groupes pour rechercher des contradictions.
-            pages = {ref: {k: p[k] for k in ("group", "date", "url", "excerpt")}
-                     for ref, p in usable.items() if p["group"] in groups}
-            rules = render("verify-weekly.md" if ed.kind == "weekly" else "verify-reports.md")
-            if ed.kind == "weekly":
-                for ref, page in pages.items():
-                    page.update({k: usable[ref].get(k) for k in ("previous", "fresh", "pending")})
-            prompt = rules + render("verify.md", period=period, data=json.dumps(
-                {"claims": batch, "pages": pages}, ensure_ascii=False))
             label = f"verification-{index}"
             log(f"{label} : {len(batch)} affirmation(s)")
-            response = run.steps.get(label, prompt) or structured(
-                prompt, workdir, label, "verification", run.roles.verifier, budget=run.budget)
-            audit.extend(claims.decisions(batch, response, pool))
-            if not claims.contains_private(response):
-                run.steps.save(label, prompt, response)
+            audit.extend(verification.verify(
+                ed, batch, pool, workdir, label, run.roles.verifier, render=render,
+                structured=partial(structured, budget=run.budget), steps=run.steps))
         audit.sort(key=lambda d: int(d["id"][1:]))
         try:
             body, summary = claims.render_verified(ed.kind, draft, audit, pool)
