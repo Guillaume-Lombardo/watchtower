@@ -301,7 +301,8 @@ avec la collecte, lancer la commande entre deux passages.
   sur le même hôte, hors X et ses raccourcis. Chaque saut vérifie l’URL, résout le nom
   et se connecte directement à une IPv4 publique vérifiée. Seule exception au même hôte,
   les articles de `deepmind.google/blog/` peuvent rejoindre `blog.google/innovation-and-ai/`.
-  Les paramètres de suivi UTM seuls sont retirés sur ce trajet. Ces deux hôtes ne peuvent
+  Les sauts suivants restent dans cette rubrique. Les paramètres de suivi UTM seuls
+  sont retirés sur ce trajet. Une redirection d’un article vers la racine est refusée. Ces deux hôtes ne peuvent
   pas se corroborer. La date est extraite avec l’URL finale, le lien cité reste celui
   de la recherche. Les boucles et les destinations refusées ne fournissent aucune preuve.
   Le lecteur lit les premiers

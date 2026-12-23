@@ -65,20 +65,26 @@ def redirect_target(current: str, location: str) -> str | None:
             or "\\" in location or location.startswith("///")):
         return None
     try:
+        raw = urllib.parse.urlsplit(location)
+        if (raw.scheme or location.startswith("//")) and not raw.hostname:
+            return None
         target = urllib.parse.urljoin(current, location).partition("#")[0]
         before = urllib.parse.urlsplit(current)
         after = urllib.parse.urlsplit(target)
     except ValueError:
         return None
-    if after.scheme != "https":
+    if after.scheme != "https" or (before.path.strip("/") and not after.path.strip("/")):
         return None
     # Une redirection ne doit pas changer le post dont l'identifiant donne la date.
     if re.search(r"(?:^|\.)(?:x\.com|twitter\.com|t\.co)$", before.hostname or ""):
         return None
-    if before.hostname != after.hostname:
-        if not (before.hostname == "deepmind.google" and re.fullmatch(r"/blog/[A-Za-z0-9_-]+/?", before.path)
-                and after.hostname == "blog.google"
-                and re.fullmatch(r"/innovation-and-ai/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+/?", after.path)):
+    crossing = before.hostname != after.hostname
+    if crossing and not (before.hostname == "deepmind.google" and after.hostname == "blog.google"
+                         and re.fullmatch(r"/blog/[A-Za-z0-9_-]+/?", before.path)):
+        return None
+    # Après le saut depuis DeepMind, rester dans la rubrique du blog.
+    if crossing or (before.hostname == "blog.google" and before.path.startswith("/innovation-and-ai/")):
+        if not re.fullmatch(r"/innovation-and-ai/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+/?", after.path):
             return None
         # Le flux DeepMind ajoute parfois uniquement des paramètres de suivi.
         if after.query and all(re.fullmatch(r"utm_(source|medium|campaign|content)=[^&]*", field)

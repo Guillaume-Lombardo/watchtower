@@ -76,6 +76,8 @@ class RedirectTests(unittest.TestCase):
             (URL, "http://openai.com/index/"), (URL, "//other.example/a"), (URL, "https://user@openai.com/"),
             (URL, "/a?token=secret"), (URL, "/a\nb"), (URL, "https://[::1]/"), (URL, "/a\\b"),
             (URL, "https://openai.com:443/a"), (URL, "///other.example/"),
+            (URL, "https:/article"), (URL, "https:///article"), (URL, "https:article"),
+            (URL, "/"), (URL, "https://openai.com"), (BLOG, "/other/"), (BLOG, BLOG + "../other"),
             (URL, BLOG), (DEEP, BLOG + "../other"), (DEEP, BLOG + "%2e%2e/other"),
             (DEEP, "https://blog.google/innovation-and-ai/../other"), (DEEP, BLOG + "?utm_content=x&id=3"), (DEEP, "https://blog.google/other/"),
             (DEEP, "https://blog.google.example/innovation-and-ai/"), ("https://x.com/i/trending/1", "/other"),
