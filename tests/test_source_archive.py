@@ -170,7 +170,7 @@ class PublicationTests(test_publish.PublishCase):
         self.assertFalse(self.git("grep", "-F", "texte témoin privé", "origin/main", check=False))
 
     def test_archive_never_rescues_missing_evidence(self):
-        with mock.patch.object(wt, "structured", side_effect=wt.PipelineError("panne")):
+        with mock.patch.object(wt.transports.Clients, "structured", side_effect=wt.PipelineError("panne")):
             with self.assertRaisesRegex(wt.PipelineError, "panne"):
                 wt.produce(self.ed, ["claude"], push=True, force=False)
         url = wt.claims.digest("https://news.example/2026-11-16/codex0")

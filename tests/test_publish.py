@@ -239,7 +239,7 @@ class PublishTests(PublishCase):
             self.assertNotIn("BROUILLON", out.getvalue())
 
         # L'édition apparaît entre la sélection des éditions dues et leur production.
-        with mock.patch.object(wt, "due_editions", return_value=[self.ed]), \
+        with mock.patch.object(wt.Pipeline, "due_editions", return_value=[self.ed]), \
                 mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(wt.main(self.due + ["--no-push"]), 0)
         self.assertIn("RIEN À FAIRE", out.getvalue())
@@ -355,13 +355,13 @@ class PublishTests(PublishCase):
     def test_registry_ignores_local_edits_and_drafts(self):
         later = wt.edition("weekly", dt.date(2026, 11, 30))
         self.assertEqual(wt.main(self.due + ["--no-push"]), 0)
-        self.assertFalse(wt.rebuild(wt.RunContext(later)).history)
+        self.assertFalse(wt.rebuild(wt.RunContext(later, wt.compose())).history)
         self.assertEqual(wt.main(self.due), 0)
-        published = wt.rebuild(wt.RunContext(later)).history
+        published = wt.rebuild(wt.RunContext(later, wt.compose())).history
         self.assertEqual(len(published), 10)
         (self.ed.raw_dir / "events.json").write_text("contenu local")
-        self.assertEqual(wt.rebuild(wt.RunContext(later)).history, published)
-        self.assertFalse(wt.rebuild(wt.RunContext(self.ed)).history)
+        self.assertEqual(wt.rebuild(wt.RunContext(later, wt.compose())).history, published)
+        self.assertFalse(wt.rebuild(wt.RunContext(self.ed, wt.compose())).history)
 
     def test_commit_bytes_are_checked_even_with_restored_worktree(self):
         with mock.patch.object(wt.Publisher, "publish", side_effect=wt.PipelineError("panne")):

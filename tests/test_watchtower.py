@@ -55,7 +55,7 @@ class EditionTests(unittest.TestCase):
             ed = wt.edition("weekly", D(2026, 11, 23), Path(work))
             with self.assertRaises(FrozenInstanceError):
                 setattr(ed, "published", D(2026, 11, 30))
-            first, retry = wt.RunContext(ed), wt.RunContext(ed)
+            first, retry = wt.RunContext(ed, wt.compose()), wt.RunContext(ed, wt.compose())
             first.pages["url"] = {"verdict": "dead", "page_date": None}
             result = first.finish("Texte", {})
             first.files.clear()
@@ -81,10 +81,10 @@ class EditionTests(unittest.TestCase):
         self.assertTrue(str(ed.path).endswith("yearly/2026-12-20_ai-yearly.md"))
 
     def test_default_year_without_an_archive_and_invalid_previous_end(self):
-        with mock.patch.object(wt, "previous_year", return_value=None) as previous:
+        with mock.patch.object(wt.pipeline, "previous_year", return_value=None) as previous:
             ed = wt.default_edition("yearly", D(2028, 12, 19))
             self.assertEqual((ed.published, ed.start), (D(2027, 12, 20), D(2026, 12, 20)))
-            previous.assert_called_once_with(D(2027, 12, 19))
+            previous.assert_called_once_with(wt.publisher().repo, D(2027, 12, 19))
             previous.return_value = ("2027-12-20", dict(type="yearly", published="2027-12-20", period_end="2027-12-20"))
             with self.assertRaisesRegex(wt.PipelineError, "précédente invalide"):
                 wt.default_edition("yearly", D(2028, 12, 20))
@@ -108,7 +108,7 @@ class DueTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def kinds(self, day):
-        return [(e.kind, e.published) for e in wt.due_editions(day)]
+        return [(e.kind, e.published) for e in wt.compose().due_editions(day)]
 
     def test_nothing_before_first_edition(self):
         self.assertEqual(self.kinds(D(2026, 11, 17)), [])
@@ -136,6 +136,10 @@ class DueTests(unittest.TestCase):
         self.assertNotIn("yearly", [k for k, _ in self.kinds(D(2026, 12, 19))])
         self.assertIn(("yearly", D(2026, 12, 20)), self.kinds(D(2026, 12, 20)))
         self.assertIn(("yearly", D(2026, 12, 20)), self.kinds(D(2026, 12, 31)))
+
+
+def reader(checks):
+    return lambda urls: {url: checks[url] for url in urls}
 
 
 def trend_url(day, n=0):
@@ -184,8 +188,8 @@ class HelperTests(unittest.TestCase):
                 "other_urls": ["https://www.tc.example/a"], "importance": 4}
         checks = {"https://reuters.example/dead": {"verdict": "dead", "reason": "HTTP 404", "page_date": None},
                   "https://www.tc.example/a": {"verdict": "ok", "page_date": "2026-11-10"}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, _, _ = wt.validate_items({"codex": {"items": [item]}}, D(2026, 11, 9), D(2026, 11, 15))
+        kept, _, _ = wt.links.validate_items({"codex": {"items": [item]}},
+                                             D(2026, 11, 9), D(2026, 11, 15), read=reader(checks))
         self.assertEqual((kept[0]["url"], kept[0]["source"]), ("https://www.tc.example/a", "tc.example"))
 
     def test_impact_topic_needs_valid_impact_evidence(self):
@@ -193,14 +197,12 @@ class HelperTests(unittest.TestCase):
         topic = {"topic": "T", "evidence": [ev, {**ev, "url": "https://i.example/dead", "role": "impact"}]}
         checks = {"https://p.example/1": {"verdict": "ok", "page_date": "2026-03-01"},
                   "https://i.example/dead": {"verdict": "dead", "page_date": None}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, rejected, _ = wt.validate_impact({"codex": {"topics": [topic, None]}},
-                                                   D(2026, 1, 1), D(2026, 12, 19))
+        kept, rejected, _ = wt.links.validate_impact({"codex": {"topics": [topic, None]}},
+                                                     D(2026, 1, 1), D(2026, 12, 19), read=reader(checks))
         self.assertEqual((len(kept), len(rejected)), (0, 1))
         undated = {**ev, "role": "impact", "date": ""}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, _, _ = wt.validate_impact({"codex": {"topics": [{"topic": "T", "evidence": [undated]}]}},
-                                            D(2026, 1, 1), D(2026, 12, 19))
+        kept, _, _ = wt.links.validate_impact({"codex": {"topics": [{"topic": "T", "evidence": [undated]}]}},
+                                              D(2026, 1, 1), D(2026, 12, 19), read=reader(checks))
         self.assertEqual(kept, [])
 
     def test_validate_items_merges_and_rejects(self):
@@ -219,12 +221,16 @@ class HelperTests(unittest.TestCase):
             "https://dead.example/b": {"verdict": "dead", "reason": "HTTP 404", "page_date": None},
             "https://ok.example/old": {"verdict": "ok", "page_date": "2026-10-01"},
         }
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, rejected, stats = wt.validate_items(results, start, end)
+        kept, rejected, stats = wt.links.validate_items(results, start, end, read=reader(checks))
         self.assertEqual(len(kept), 1)
         self.assertEqual(sorted(kept[0]["found_by"]), ["claude", "codex"])
         self.assertEqual(stats["both"], 1)
         self.assertEqual(len(rejected), 3)
+
+    def test_page_reader_subprocess_rejects_invalid_url_without_network(self):
+        pages = wt.check_urls({"sans-url"})
+        self.assertEqual(pages["sans-url"]["verdict"], "dead")
+        self.assertEqual(pages["sans-url"]["reason"], "URL invalide")
 
     def test_x_post_date_comes_from_the_post_id(self):
         self.assertEqual(wt.x_post_date("https://x.com/elonmusk/status/1585341984679469056"), D(2022, 10, 26))
@@ -258,8 +264,7 @@ class HelperTests(unittest.TestCase):
         checks = {"https://ok.example/a": {"verdict": "ok", "page_date": "2026-11-10"},
                   "https://ok.example/b": {"verdict": "ok", "page_date": "2026-11-10"},
                   "https://x.com/lab/status/1": {"verdict": "ok", "page_date": "2026-11-10"}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, _, stats = wt.validate_items(results, start, end)
+        kept, _, stats = wt.links.validate_items(results, start, end, read=reader(checks))
         by_url = {e["url"]: e for e in kept}
         self.assertEqual((by_url["https://ok.example/a"]["x_buzz"], by_url["https://ok.example/a"]["x_buzz_notes"]),
                          ("fort", "Plus long, avec détail."))
@@ -276,8 +281,7 @@ class HelperTests(unittest.TestCase):
                   "https://ok.example/a": {"verdict": "ok", "page_date": "2026-11-17"},
                   "https://dead.example/b": {"verdict": "dead", "reason": "HTTP 404", "page_date": None}}
         results = {"codex": {"items": [item, {**item, "url": "https://dead.example/b", "other_urls": [trend]}]}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, rejected, _ = wt.validate_items(results, start, end)
+        kept, rejected, _ = wt.links.validate_items(results, start, end, read=reader(checks))
         self.assertEqual([(e["url"], e["other_urls"], e["source"]) for e in kept],
                          [("https://ok.example/a", [trend], "ok.example")])
         self.assertEqual([r["reason"] for r in rejected], ["seule source : une page tendance X"])
@@ -298,8 +302,7 @@ class HelperTests(unittest.TestCase):
                         "x_trend": {"title": "Real Madrid wins", "description": "Mbappé scores twice."}},
                   blocked: {"verdict": "unverifiable", "page_date": "2026-11-17", "reason": "HTTP 429"}}
         results = {"codex": {"items": [item, {**item, "url": off, "other_urls": []}]}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, rejected, stats = wt.validate_items(results, start, end)
+        kept, rejected, stats = wt.links.validate_items(results, start, end, read=reader(checks))
         self.assertEqual(kept[0]["other_urls"], [ai])
         self.assertEqual([t["title"] for t in kept[0]["x_trends"]], ["Nvidia beats estimates"])
         self.assertEqual([r["reason"] for r in rejected], ["page tendance X sans rapport avec l'IA"])
@@ -342,8 +345,7 @@ class HelperTests(unittest.TestCase):
         text = {"title": "OpenAI lance GPT-6.2", "description": "Retours mitigés."}
         checks = {ai: {"verdict": "ok", "x_trend": text}, off: {"verdict": "ok", "x_trend": {"title": "Le PSG gagne"}},
                   old: {"verdict": "ok", "x_trend": text}, dead: {"verdict": "dead", "reason": "HTTP 404"}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, rejected, stats = wt.validate_trends(results, start, end)
+        kept, rejected, stats = wt.links.validate_trends(results, start, end, read=reader(checks))
         self.assertEqual([(t["id"], t["url"], t["date"], t["title"], t["found_by"]) for t in kept],
                          [("T1", ai, "2026-11-17", "OpenAI lance GPT-6.2", ["codex", "claude"])])
         self.assertEqual(sorted(r["reason"] for r in rejected),
@@ -357,8 +359,7 @@ class HelperTests(unittest.TestCase):
         results = {"codex": {"trends": [{"url": "https://[x.com/i/trending/1", "subject": "?"},
                                         {"url": monday, "subject": "IA"}]}}
         checks = {monday: {"verdict": "ok", "x_trend": {"title": "OpenAI", "description": ""}}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, rejected, _ = wt.validate_trends(results, start, end)
+        kept, rejected, _ = wt.links.validate_trends(results, start, end, read=reader(checks))
         self.assertEqual(kept, [])
         self.assertEqual(sorted(r["reason"] for r in rejected),
                          ["pas une page tendance X", "tendance hors période ou non datée"])
@@ -389,23 +390,21 @@ class HelperTests(unittest.TestCase):
                   "https://ok.example/b": {"verdict": "ok", "page_date": "2026-11-10"},
                   "https://t.co/abc": {"verdict": "dead", "reason": "lien raccourci", "page_date": None},
                   "https://x.com/a/status/1": {"verdict": "dead", "reason": "HTTP 404", "page_date": None}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, _, _ = wt.validate_items({"codex": {"items": [item, tco]}}, start, end)
+        kept, _, _ = wt.links.validate_items({"codex": {"items": [item, tco]}}, start, end, read=reader(checks))
         self.assertEqual([(e["x_buzz"], e["x_buzz_notes"]) for e in kept], [("inconnu", "")] * 2)
 
     def test_trend_page_is_never_impact_evidence(self):
         trend = trend_url(D(2026, 3, 2))
         ev = {"claim": "c", "url": trend, "source": "X", "date": "2026-03-02", "role": "impact"}
         checks = {trend: {"verdict": "ok", "page_date": "2026-03-02"}}
-        with mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-            kept, _, _ = wt.validate_impact({"codex": {"topics": [{"topic": "T", "evidence": [ev]}]}},
-                                            D(2026, 1, 1), D(2026, 12, 19))
-            self.assertEqual(kept, [])
-            kept, _, _ = wt.validate_impact(
-                {"codex": {"topics": [{"topic": "T", "evidence": [{**ev, "role": "perception"},
-                                                                  {**ev, "url": trend, "role": "impact"}]}]}},
-                D(2026, 1, 1), D(2026, 12, 19))
-            self.assertEqual(kept, [])
+        kept, _, _ = wt.links.validate_impact({"codex": {"topics": [{"topic": "T", "evidence": [ev]}]}},
+                                              D(2026, 1, 1), D(2026, 12, 19), read=reader(checks))
+        self.assertEqual(kept, [])
+        kept, _, _ = wt.links.validate_impact(
+            {"codex": {"topics": [{"topic": "T", "evidence": [{**ev, "role": "perception"},
+                                                              {**ev, "url": trend, "role": "impact"}]}]}},
+            D(2026, 1, 1), D(2026, 12, 19), read=reader(checks))
+        self.assertEqual(kept, [])
 
     def test_yearly_perception_trend_must_be_about_ai(self):
         trend = trend_url(D(2026, 3, 2))
@@ -419,9 +418,9 @@ class HelperTests(unittest.TestCase):
             checks = {trend: {"verdict": "ok" if x_trend else "unverifiable", "page_date": "2026-03-02",
                               "x_trend": x_trend},
                       "https://i.example/1": {"verdict": "ok", "page_date": "2026-11-01"}}
-            with self.subTest(x_trend=x_trend), \
-                    mock.patch.object(wt, "check_urls", lambda urls, *, budget: {u: checks[u] for u in urls}):
-                kept, _, _ = wt.validate_impact(topics, D(2026, 1, 1), D(2026, 12, 19), archived or None)
+            with self.subTest(x_trend=x_trend):
+                kept, _, _ = wt.links.validate_impact(
+                    topics, D(2026, 1, 1), D(2026, 12, 19), archived or None, read=reader(checks))
                 self.assertEqual(len(kept[0]["evidence"]), expected)
 
     def test_render_refuses_missing_variable(self):
@@ -451,18 +450,18 @@ class HelperTests(unittest.TestCase):
                   unavailable: {"verdict": "dead", "reason": "HTTP 404"}}
         checks = {u: {**v, "page_date": day.isoformat()} for u, v in checks.items()}
         entries = [{"url": u, "date": day.isoformat(), "role": "perception"} for u in checks]
-        with mock.patch.object(wt, "check_urls", return_value=checks):
-            for validator, data in ((wt.validate_trends, {"trends": entries}), (wt.validate_items, {"items": entries}),
-                                    (wt.validate_impact, {"topics": [{"evidence": entries}]})):
-                with self.subTest(validator=validator):
-                    kept, rejected, stats = validator({"codex": data}, day, day)
-                    self.assertFalse(kept)
-                    for key in ("no_metadata", "off_topic", "unavailable"):
-                        self.assertEqual(stats["x_trends_" + key], 1)
-                    if validator == wt.validate_impact:
-                        self.assertEqual(stats["x_trend_failures"][empty], "no_metadata")
-                    else:
-                        self.assertEqual(len({r["reason"] for r in rejected}), 3)
+        for validator, data in ((wt.links.validate_trends, {"trends": entries}),
+                                (wt.links.validate_items, {"items": entries}),
+                                (wt.links.validate_impact, {"topics": [{"evidence": entries}]})):
+            with self.subTest(validator=validator):
+                kept, rejected, stats = validator({"codex": data}, day, day, read=reader(checks))
+                self.assertFalse(kept)
+                for key in ("no_metadata", "off_topic", "unavailable"):
+                    self.assertEqual(stats["x_trends_" + key], 1)
+                if validator == wt.links.validate_impact:
+                    self.assertEqual(stats["x_trend_failures"][empty], "no_metadata")
+                else:
+                    self.assertEqual(len({r["reason"] for r in rejected}), 3)
 
     def test_link_date_states_and_real_rejection_reasons(self):
         day = D(2026, 11, 17)
@@ -470,16 +469,16 @@ class HelperTests(unittest.TestCase):
                   for i, (verdict, date) in enumerate([("ok", "2026-11-17"), ("ok", None),
                                                       ("unverifiable", None), ("ok", "2026-11-16")])}
         entries = [{"url": u, "date": day.isoformat(), "role": "impact"} for u in checks]
-        with mock.patch.object(wt, "check_urls", return_value=checks):
-            items = entries + [{**entries[0], "date": "hier"}]
-            kept, _, stats = wt.validate_items({"codex": {"items": items}}, day, day)
-            topics, _, impact = wt.validate_impact({"codex": {"topics": [{"evidence": entries}]}}, day, day)
+        items = entries + [{**entries[0], "date": "hier"}]
+        kept, _, stats = wt.links.validate_items({"codex": {"items": items}}, day, day, read=reader(checks))
+        topics, _, impact = wt.links.validate_impact(
+            {"codex": {"topics": [{"evidence": entries}]}}, day, day, read=reader(checks))
         states = ["in_period", "undated", "unread", "margin"]
         self.assertEqual([e["date_check"] for e in kept], states)
         self.assertEqual([e["date_check"] for e in topics[0]["evidence"]], states)
         for data in (stats, impact):
             self.assertEqual(data["date_checks"], dict.fromkeys(states, 1))
-        run = wt.RunContext(wt.edition("weekly", D(2026, 11, 23)), roles=wt.routing.Roles("codex", "codex"))
+        run = wt.RunContext(wt.edition("weekly", D(2026, 11, 23)), wt.compose(), roles=wt.routing.Roles("codex", "codex"))
         method = wt.method_section(run, {"Recherche": stats}, [])
         for text in ("HTTP 200 datée(s) dans la période", "réponse(s) sans date", "non lue(s)", "date annoncée illisible"):
             self.assertIn(text, method)

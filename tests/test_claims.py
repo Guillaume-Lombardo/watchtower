@@ -132,8 +132,7 @@ class ClaimsTests(unittest.TestCase):
         ed = wt.edition("yearly", dt.date(2026, 12, 20))
         evidence = dict(url=f" {URL} ", date="15/12/2026", role="impact")
         data = {"a": {"topics": [{"topic": "Effet", "evidence": [evidence, evidence]}]}}
-        with mock.patch.object(wt, "check_urls", return_value=self.pages):
-            topics, _, _ = wt.validate_impact(data, ed.start, ed.end)
+        topics, _, _ = wt.links.validate_impact(data, ed.start, ed.end, read=lambda urls: self.pages)
         row, = claims.candidates(ed, [], topics)
         self.assertEqual((row["url"], row["role"]), (URL, "impact"))
 
@@ -157,8 +156,7 @@ class ClaimsTests(unittest.TestCase):
         archive["items"][0].update(title="Archive", url=URL)
 
         def select(data):
-            with mock.patch.object(wt, "check_urls", return_value=pages):
-                topics, _, _ = wt.validate_impact(data, ed.start, ed.end)
+            topics, _, _ = wt.links.validate_impact(data, ed.start, ed.end, read=lambda urls: pages)
             rows = claims.candidates(ed, [archive], topics)
             for row in rows:
                 if row["origin"] == "impact":
@@ -208,7 +206,7 @@ class ClaimsTests(unittest.TestCase):
             self.assertTrue(claims.PRIVATE.search(prefix + "z" * 24))
         with tempfile.TemporaryDirectory() as work:
             ed = wt.edition("weekly", dt.date(2026, 12, 21), Path(work))
-            run = wt.RunContext(ed)
+            run = wt.RunContext(ed, wt.compose())
             for data in ({"access_token": "x"}, {"notes": '{"token": "x"}'}, {"url": URL + "?token=x"}):
                 with self.assertRaises(wt.PipelineError):
                     run.save_raw("sample.json", data)
@@ -220,7 +218,7 @@ class ClaimsTests(unittest.TestCase):
     def test_multiline_raw_values_are_checked_before_serialization(self):
         with tempfile.TemporaryDirectory() as work:
             ed = wt.edition("weekly", dt.date(2026, 12, 21), Path(work))
-            run = wt.RunContext(ed)
+            run = wt.RunContext(ed, wt.compose())
             for value in ("glpat-" + "z" * 24, "sk-ant-oat01-" + "z" * 24, "/home/test/fichier", "Bearer exemple-fictif"):
                 for sep in ("\n", "\t"):
                     with self.assertRaises(wt.PipelineError):
@@ -332,7 +330,6 @@ class ClaimsTests(unittest.TestCase):
     def test_check_sees_other_pages_and_never_uses_research_summary_as_evidence(self):
         with tempfile.TemporaryDirectory() as work:
             ed = wt.edition("weekly", dt.date(2026, 12, 21), Path(work))
-            run = wt.RunContext(ed)
             rows = self.rows[:2] + [source(str(i), URL + str(i)) for i in range(4)]
             pages = {r["url"]: page() for r in rows}
             pages[self.rows[1]["url"]] = page("Démenti publié après vérification.")
@@ -348,7 +345,7 @@ class ClaimsTests(unittest.TestCase):
             with mock.patch.object(claims, "candidates", return_value=rows), \
                     mock.patch.object(wt, "check_urls", return_value=pages), \
                     mock.patch.dict(wt.RUNNERS, {"claude": runner}), self.assertRaisesRegex(wt.PipelineError, "contredit"):
-                wt.synthesize(run, [], [])
+                wt.synthesize(wt.RunContext(ed, wt.compose()), [], [])
             trace = (ed.raw_dir / "claims.json").read_text()
             self.assertNotIn(TEXT, trace)
             self.assertNotIn("Démenti publié", trace)
