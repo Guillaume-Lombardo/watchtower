@@ -12,11 +12,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 if __package__:
+    from .domain import EditionSpec
     from .git_publication import ensure_runs
     from .git_repository import Repository
     from .watchtower_config import GIT_TIMEOUT, ROOT, RUNS
     from . import claims, event_memory as memory, source_archive, weekly, retrospective
 else:
+    from domain import EditionSpec
     from git_publication import ensure_runs
     from git_repository import Repository
     from watchtower_config import GIT_TIMEOUT, ROOT, RUNS
@@ -125,7 +127,7 @@ def publications(git, commit: str, today: str, *, before=None):
             yield None, day, kind, "rejected", dict(id=rejected["id"], reason=rejected["reason"])
 
 
-def context(git, ed, today: dt.date) -> list[dict]:
+def context(git, ed: EditionSpec, today: dt.date) -> list[dict]:
     """Projection Git en lecture seule, sans SQLite ni extrait, même pour un brouillon."""
     commit = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
     cutoff = today.isoformat()

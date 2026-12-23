@@ -82,8 +82,8 @@ class GitTests(test_publish.PublishCase):
         super().setUp()
         self.enterContext(mock.patch.object(wt, "log"))
         self.enterContext(mock.patch.object(wt, "today_paris", return_value=D("2026-12-22")))
-        self.month = wt.Edition("monthly", D("2026-12-01"))
-        self.year = wt.Edition("yearly", D("2026-12-20"))
+        self.month = wt.edition("monthly", D("2026-12-01"))
+        self.year = wt.edition("yearly", D("2026-12-20"))
 
     def publish(self, ed):
         wt.produce(ed, ["claude"], push=True, force=False)
@@ -192,7 +192,7 @@ class GitTests(test_publish.PublishCase):
             self.git("push", "-q", "origin", "HEAD:main")
 
         update()
-        following = wt.Edition("yearly", D("2027-12-20"))
+        following = wt.edition("yearly", D("2027-12-20"))
         rows = wt.fact_memory.context(self.git, following, following.published)
         self.assertEqual(len(rows), 8)
         self.assertTrue(all(set(r) == {"lead", "edition", "published"} for r in rows))
@@ -216,7 +216,7 @@ class GitTests(test_publish.PublishCase):
         with mock.patch.dict(wt.RUNNERS, {"claude": run}):
             self.publish(self.ed)
             self.publish(self.month)
-        following = wt.Edition("monthly", D("2027-01-01"))
+        following = wt.edition("monthly", D("2027-01-01"))
         rows = wt.fact_memory.context(self.git, following, following.published)
         self.assertEqual({r["edition"] for r in rows if r["watch"]}, {"weekly", "monthly"})
 
@@ -232,7 +232,7 @@ class GitTests(test_publish.PublishCase):
 
         with mock.patch.dict(wt.RUNNERS, {"claude": run}):
             self.publish(self.month)
-        following = wt.Edition("monthly", D("2027-04-01"))
+        following = wt.edition("monthly", D("2027-04-01"))
         row, = wt.fact_memory.context(self.git, following, following.published)
         self.assertEqual(row["watch"]["due_date"], "2027-03-15")
 
@@ -247,7 +247,7 @@ class GitTests(test_publish.PublishCase):
         self.publish(self.year)
         self.year.path.write_text("brouillon local")
         for year in (2027, 2028):
-            ed = wt.Edition("yearly", dt.date(year, 12, 20))
+            ed = wt.edition("yearly", dt.date(year, 12, 20))
             self.assertEqual((ed.start, ed.end), (D("2026-12-20"), dt.date(year, 12, 19)))
         self.assertEqual(wt.due_editions(D("2027-12-20"))[-1].start, D("2026-12-20"))
-        self.assertEqual(wt.Edition("monthly", D("2028-03-01")).end, D("2028-02-29"))
+        self.assertEqual(wt.edition("monthly", D("2028-03-01")).end, D("2028-02-29"))

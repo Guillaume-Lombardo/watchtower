@@ -17,7 +17,7 @@ claims = wt.claims
 CORPUS = wt.ROOT / "tests/fixtures/editorial.json"
 
 
-def check_anchor(ed, page):
+def check_anchor(ed: wt.EditionSpec, page: dict) -> None:
     lines = ed.path.read_text(encoding="utf-8").splitlines()
     line = page["line"]
     url = page["url"]
@@ -26,7 +26,7 @@ def check_anchor(ed, page):
         raise ValueError(f"ancre invalide dans {ed.path.name}")
 
 
-def prepare(ed, pairs):
+def prepare(ed: wt.EditionSpec, pairs: dict):
     """Construire le catalogue et séparer les deux variantes de chaque paire."""
     rows, pages, roles = [], {}, {}
     batches = [[], []]
@@ -36,7 +36,7 @@ def prepare(ed, pairs):
             raise ValueError(f"paire incomplète : {axis}")
         previous = None
         if prior := pair.get("previous"):
-            old = wt.Edition("weekly", dt.date.fromisoformat(prior["published"]))
+            old = wt.edition("weekly", dt.date.fromisoformat(prior["published"]))
             check_anchor(old, prior)
             if ed.kind != "weekly" or old.published >= ed.published:
                 raise ValueError("antécédent invalide")
@@ -69,7 +69,7 @@ def prepare(ed, pairs):
     return pool, roles, batches
 
 
-def lexical(batch, pool, roles):
+def lexical(batch: list[wt.DraftClaim], pool: claims.Catalogue, roles):
     """Référence naïve : au moins un mot significatif commun avec chaque page citée."""
     decisions = []
     for claim in batch:
@@ -82,21 +82,21 @@ def lexical(batch, pool, roles):
     return {"decisions": decisions}
 
 
-def verify(ed, batch, pool, workdir):
+def verify(ed: wt.EditionSpec, batch: list[wt.DraftClaim], pool: claims.Catalogue, workdir: Path, verifier: str):
     """Même projection, consignes et appel sans outils que dans watchtower.synthesize."""
     groups = {c["group"] for c in batch}
-    fields = ["group", "date", "url", "excerpt"]
+    fields = ("group", "date", "url", "excerpt")
     rules = wt.render("verify-weekly.md" if ed.kind == "weekly" else "verify-reports.md")
     if ed.kind == "weekly":
-        fields.extend(("previous", "fresh", "pending"))
+        fields += ("previous", "fresh", "pending")
     pages = {ref: {k: page[k] for k in fields} for ref, page in pool.items()
              if page["state"] == "lisible" and page["group"] in groups}
     prompt = rules + wt.render("verify.md", period=wt.fr_range(ed.start, ed.end),
                                data=json.dumps({"claims": batch, "pages": pages}, ensure_ascii=False))
-    return wt.structured(prompt, workdir, "evaluation", "verification", ed.roles.verifier)
+    return wt.structured(prompt, workdir, "evaluation", "verification", verifier)
 
 
-def evaluate(ed, pool, roles, batches, workdir):
+def evaluate(ed: wt.EditionSpec, pool: claims.Catalogue, roles, batches, workdir: Path | None, verifier: str):
     results = []
     for cases in batches:
         rows, labels = [], []
@@ -112,7 +112,7 @@ def evaluate(ed, pool, roles, batches, workdir):
         offset = 0
         usable = {r: p for r, p in pool.items() if p["state"] == "lisible"}
         for batch in claims.batches(draft, usable):
-            response = verify(ed, batch, pool, workdir) if workdir else lexical(batch, pool, roles)
+            response = verify(ed, batch, pool, workdir, verifier) if workdir else lexical(batch, pool, roles)
             audit = claims.decisions(batch, response, pool)
             for claim, decision in zip(batch, audit, strict=True):
                 verdict = decision["verdict"]
@@ -140,8 +140,7 @@ def run(corpus, semantic, verifier="claude"):
         raise ValueError("corpus privé ou horizons incomplets")
     editions = []
     for horizon, data in corpus.items():
-        ed = wt.Edition(horizon, dt.date.fromisoformat(data["published"]))
-        ed.roles = wt.routing.Roles(verifier=verifier)
+        ed = wt.edition(horizon, dt.date.fromisoformat(data["published"]))
         if not data["pairs"]:
             raise ValueError("horizon vide")
         editions.append((ed, *prepare(ed, data["pairs"])))
@@ -152,7 +151,7 @@ def run(corpus, semantic, verifier="claude"):
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         for ed, pool, roles, batches in editions:
-            rows = evaluate(ed, pool, roles, batches, Path(tmp) if semantic else None)
+            rows = evaluate(ed, pool, roles, batches, Path(tmp) if semantic else None, verifier)
             report["horizons"][ed.kind] = dict(counts=counts(rows), cases=rows)
             results.extend(rows)
     report["total"] = counts(results)

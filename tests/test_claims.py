@@ -22,16 +22,18 @@ def source(group="G", url=URL, role="source"):
     return dict(group=group, role=role, origin="new", url=url, hint="étude")
 
 
-def page(text=TEXT):
-    return dict(excerpt=text, verdict="ok", page_date=DAY)
+def page(text=TEXT) -> wt.Page:
+    return {"excerpt": text, "verdict": "ok", "page_date": DAY}
 
 
-def event(index, day=DAY, size=1, importance=3):
+def event(index, day=DAY, size=1, importance=3) -> wt.Event:
     urls = [f"{URL}/{index}/{j}" for j in range(size)]
-    item = dict(date=day, kind="fait", title="Étude", url=urls[0], other_urls=urls[1:],
-                observations=[], importance=importance)
-    return dict(items=[item], event_id=f"E-{index:03}", edition="weekly", published=day,
-                conflicts={}, status="new")
+    item: wt.Item = {"date": day, "kind": "fait", "title": "Étude", "url": urls[0], "other_urls": urls[1:],
+                     "observations": [], "importance": importance, "source": "Labo", "found_by": ["test"],
+                     "link_check": "ok", "x_buzz": "inconnu", "x_buzz_notes": "", "summary": "", "category": "usages"}
+    return {"items": [item], "event_id": f"E-{index:03}", "edition": "weekly", "published": day,
+            "conflicts": {}, "status": "new", "previous": None, "providers": ["test"],
+            "primary_source_count": 1, "independence": "unknown"}
 
 
 class ClaimsTests(unittest.TestCase):
@@ -53,28 +55,30 @@ class ClaimsTests(unittest.TestCase):
         return claims.decisions(draft, {"decisions": [decision]}, self.pool)[0]["verdict"]
 
     def test_group_uses_most_cautious_role_and_unique_articles(self):
-        ed = wt.Edition("weekly", dt.date(2026, 12, 21))
-        item = dict(date=DAY, kind="fait", title="Étude", url=URL, other_urls=[], observations=[], importance=3)
-        observation = {"kind": "rumeur"}
-        second = dict(item, url=URL + "/details", other_urls=[URL + "#suite"], observations=[observation])
-        event = dict(items=[item, second], event_id="E-test", edition="weekly", published="2026-12-21",
-                     conflicts={}, status="new")
-        self.assertEqual(claims.candidates(ed, [event], []), [])
+        ed = wt.edition("weekly", dt.date(2026, 12, 21))
+        group = event(1)
+        item = group["items"][0]
+        item["url"] = URL
+        observation = wt.memory.observation({"kind": "rumeur"}, "test", URL + "/details", [])
+        group["items"].append({**item, "url": URL + "/details", "other_urls": [URL + "#suite"],
+                               "observations": [observation]})
+        self.assertEqual(claims.candidates(ed, [group], []), [])
         observation["kind"] = "annonce"
-        self.assertEqual([r["role"] for r in claims.candidates(ed, [event], [])], ["annonce", "annonce"])
+        self.assertEqual([r["role"] for r in claims.candidates(ed, [group], [])], ["annonce", "annonce"])
 
     def test_exclude_before_deduplication_and_cap(self):
-        ed = wt.Edition("monthly", dt.date(2027, 1, 1))
+        ed = wt.edition("monthly", dt.date(2027, 1, 1))
         first = event(1, importance=5)
         first["items"][0].update(url=URL + "?utm_source=test", other_urls=[
             "https://mobile.twitter.com/test", "https://x.com/test", "https://t.co/test",
             URL + "/empty", URL + "/undated", URL + "/old", URL + "/dead", URL, URL + "#suite"])
-        ed.pages = {URL + "/empty": page(""), URL + "/undated": dict(page(), page_date=None),
-                    URL + "/old": dict(page(), page_date="2026-11-30"),
-                    URL + "/dead": dict(page(), verdict="unverifiable")}
+        pages: dict[str, wt.Page] = {
+            URL + "/empty": page(""), URL + "/undated": {**page(), "page_date": None},
+            URL + "/old": {**page(), "page_date": "2026-11-30"},
+            URL + "/dead": {**page(), "verdict": "unverifiable"}}
         excluded = Counter()
         with mock.patch.object(claims, "MAX_PAGES", 2):
-            rows = claims.candidates(ed, [first, event(2)], [], excluded)
+            rows = claims.candidates(ed, [first, event(2)], [], excluded, pages=pages)
         self.assertEqual(excluded, {"signal_X": 3, "adresse_refusée": 1, "vide": 1, "sans_date": 1,
                                     "hors_période": 1, "indisponible": 1})
         self.assertEqual([r["url"] for r in rows], [URL, URL + "/2/0"])
@@ -82,7 +86,7 @@ class ClaimsTests(unittest.TestCase):
         self.assertEqual([r["state"] for r in pool.values()], ["lisible", "indisponible"])
 
     def test_skip_whole_groups_and_fill_remaining_places(self):
-        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        ed = wt.edition("yearly", dt.date(2026, 12, 20))
 
         def topic(rank, size):
             return dict(group=f"I{rank}", topic="Sujet", evidence=[
@@ -105,7 +109,7 @@ class ClaimsTests(unittest.TestCase):
     def test_rotate_periods_only_between_equal_priorities(self):
         for kind, published, late in (("monthly", dt.date(2027, 1, 1), DAY),
                                       ("yearly", dt.date(2026, 12, 20), "2026-01-02")):
-            ed = wt.Edition(kind, published)
+            ed = wt.edition(kind, published)
             events = [event(i, "2026-12-01") for i in range(5)] + [event(5, late), event(6, late, importance=4)]
             events[3]["items"].append(event(7, "2025-12-01", importance=5)["items"][0])
             with self.subTest(kind=kind), mock.patch.object(claims, "MAX_PAGES", 3):
@@ -125,7 +129,7 @@ class ClaimsTests(unittest.TestCase):
         self.assertFalse(any(r["status"] == "repeat" for r in selected))
 
     def test_impact_canonical_date_and_duplicate_url(self):
-        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        ed = wt.edition("yearly", dt.date(2026, 12, 20))
         evidence = dict(url=f" {URL} ", date="15/12/2026", role="impact")
         data = {"a": {"topics": [{"topic": "Effet", "evidence": [evidence, evidence]}]}}
         with mock.patch.object(wt, "check_urls", return_value=self.pages):
@@ -134,7 +138,7 @@ class ClaimsTests(unittest.TestCase):
         self.assertEqual((row["url"], row["role"]), (URL, "impact"))
 
     def test_yearly_cap_is_independent_of_provider_order(self):
-        ed = wt.Edition("yearly", dt.date(2026, 12, 20))
+        ed = wt.edition("yearly", dt.date(2026, 12, 20))
         pages = {}
 
         def topic(provider, index, hosts):
@@ -149,14 +153,13 @@ class ClaimsTests(unittest.TestCase):
         results = {"a": {"topics": [topic("a", i, ["labo", "presse"]) for i in range(30)]},
                    "b": {"topics": [topic("b", i, ["institut", "journal"]) for i in range(31)]}}
         pages["https://presse.example/a/29"]["verdict"] = "unverifiable"
-        item = dict(date=DAY, kind="fait", title="Archive", url=URL, other_urls=[], observations=[], importance=3)
-        event = dict(items=[item], event_id="E-test", edition="weekly", published=DAY,
-                     conflicts={}, status="new")
+        archive = event(1)
+        archive["items"][0].update(title="Archive", url=URL)
 
         def select(data):
             with mock.patch.object(wt, "check_urls", return_value=pages):
                 topics, _, _ = wt.validate_impact(data, ed.start, ed.end)
-            rows = claims.candidates(ed, [event], topics)
+            rows = claims.candidates(ed, [archive], topics)
             for row in rows:
                 if row["origin"] == "impact":
                     topic = topics[int(row["group"][1:]) - 1]
@@ -204,10 +207,11 @@ class ClaimsTests(unittest.TestCase):
         for prefix in ("sk-ant-api03-", "sk-ant-oat01-", "sk-proj-", "github_pat_", "glpat-"):
             self.assertTrue(claims.PRIVATE.search(prefix + "z" * 24))
         with tempfile.TemporaryDirectory() as work:
-            ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
+            ed = wt.edition("weekly", dt.date(2026, 12, 21), Path(work))
+            run = wt.RunContext(ed)
             for data in ({"access_token": "x"}, {"notes": '{"token": "x"}'}, {"url": URL + "?token=x"}):
                 with self.assertRaises(wt.PipelineError):
-                    ed.save_raw("sample.json", data)
+                    run.save_raw("sample.json", data)
             self.assertFalse(ed.raw_dir.exists())
         for text in ("prix par token : 0,5 $", "projet tenu secret : suite", "score pass@1.", "transformers@4.50",
                      "Dockerfile: stage", "standard-bearer of", "https://site.example/users/sk-hynix-new-chip"):
@@ -215,22 +219,30 @@ class ClaimsTests(unittest.TestCase):
 
     def test_multiline_raw_values_are_checked_before_serialization(self):
         with tempfile.TemporaryDirectory() as work:
-            ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
+            ed = wt.edition("weekly", dt.date(2026, 12, 21), Path(work))
+            run = wt.RunContext(ed)
             for value in ("glpat-" + "z" * 24, "sk-ant-oat01-" + "z" * 24, "/home/test/fichier", "Bearer exemple-fictif"):
                 for sep in ("\n", "\t"):
                     with self.assertRaises(wt.PipelineError):
-                        ed.save_raw("sample.json", {"items": [{"notes": "ligne" + sep + value}]})
+                        run.save_raw("sample.json", {"items": [{"notes": "ligne" + sep + value}]})
             self.assertFalse(ed.raw_dir.exists())
             valid = {"notes": "une ligne\nune autre\tavec tabulation"}
-            ed.save_raw("sample.json", valid)
+            run.save_raw("sample.json", valid)
             self.assertEqual(json.loads((ed.raw_dir / "sample.json").read_text()), valid)
 
     def test_batch_keeps_groups_intact(self):
-        pages = {i: {"group": i // 8} for i in range(64)}
-        draft = [{"group": i} for i in range(8)]
+        pages: claims.Catalogue = {str(i): {**self.pool["P1"], "group": str(i // 8)} for i in range(64)}
+        draft: list[wt.DraftClaim] = [{**self.parse()[0], "group": str(i)} for i in range(8)]
         self.assertEqual(list(claims.batches(draft, pages)), [draft[:7], draft[7:]])
         with self.assertRaises(ValueError):
-            list(claims.batches(draft, dict.fromkeys(pages, {"group": 0})))
+            list(claims.batches(draft, dict.fromkeys(pages, pages["0"])))
+
+    def test_verification_preserves_claim_key_order_after_normalization(self):
+        row = dict(refs=["P1"], group="G", text=TEXT, section="En bref", kind="fait")
+        claim, = claims.parse_draft({"claims": [row]}, "weekly", self.pool, wt.EMOJI, normalize=str.upper)
+        self.assertEqual(list(claim), [*row, "id"])
+        self.assertEqual(claim["text"], TEXT.upper())
+        self.assertEqual(row["text"], TEXT)
 
     def test_strict_reference_and_plain_text(self):
         for refs in ([], ["P3"], ["P999"], ["P1", "P1"]):
@@ -286,12 +298,14 @@ class ClaimsTests(unittest.TestCase):
         self.assertEqual(self.verify(sensitive=True, second=True), "corroboration_absente")
 
     def test_repeated_single_link_or_year_without_impact_is_insufficient(self):
-        draft: list[dict] = [dict(self.parse()[0], id=str(i), group=str(i)) for i in range(5)]
-        audit = [dict(id=str(i), verdict="appuyé") for i in range(5)]
+        draft: list[wt.DraftClaim] = [{**self.parse()[0], "id": str(i), "group": str(i)} for i in range(5)]
+        proof = dict(ref="P1", role="primaire", quote=TEXT)
+        results = [dict(id=str(i), verdict="appuyé", sensitive=False, proofs=[proof]) for i in range(5)]
+        audit = claims.decisions(draft, {"decisions": results}, self.pool)
         with self.assertRaisesRegex(ValueError, "insuffisant"):
             claims.render_verified("weekly", draft, audit, self.pool)
         for i, row in enumerate(draft):
-            self.pool[str(i)] = dict(self.pool["P1"], url=URL + str(i))
+            self.pool[str(i)] = {**self.pool["P1"], "url": URL + str(i)}
             row.update(section="L'année en bref", refs=[str(i)])
         with self.assertRaisesRegex(ValueError, "insuffisant"):
             claims.render_verified("yearly", draft, audit, self.pool)
@@ -300,7 +314,7 @@ class ClaimsTests(unittest.TestCase):
         draft, audit = [], []
         for i in range(6):
             ref = str(i)
-            self.pool[ref] = dict(self.pool["P1"], url=URL + ref)
+            self.pool[ref] = {**self.pool["P1"], "url": URL + ref}
             draft.append(dict(id=ref, group=ref, text=f"Résultat {i}.", refs=[ref],
                               kind="fait", section="Le mois en bref"))
             audit.append(dict(id=ref, verdict="appuyé"))
@@ -317,7 +331,8 @@ class ClaimsTests(unittest.TestCase):
     @mock.patch.object(wt, "provider_levels", lambda budget: {})
     def test_check_sees_other_pages_and_never_uses_research_summary_as_evidence(self):
         with tempfile.TemporaryDirectory() as work:
-            ed = wt.Edition("weekly", dt.date(2026, 12, 21), Path(work))
+            ed = wt.edition("weekly", dt.date(2026, 12, 21), Path(work))
+            run = wt.RunContext(ed)
             rows = self.rows[:2] + [source(str(i), URL + str(i)) for i in range(4)]
             pages = {r["url"]: page() for r in rows}
             pages[self.rows[1]["url"]] = page("Démenti publié après vérification.")
@@ -333,7 +348,7 @@ class ClaimsTests(unittest.TestCase):
             with mock.patch.object(claims, "candidates", return_value=rows), \
                     mock.patch.object(wt, "check_urls", return_value=pages), \
                     mock.patch.dict(wt.RUNNERS, {"claude": runner}), self.assertRaisesRegex(wt.PipelineError, "contredit"):
-                wt.synthesize(ed, Path(work), [], [])
+                wt.synthesize(run, [], [])
             trace = (ed.raw_dir / "claims.json").read_text()
             self.assertNotIn(TEXT, trace)
             self.assertNotIn("Démenti publié", trace)

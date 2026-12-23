@@ -11,34 +11,18 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, TextIO
+from typing import TextIO
 
 if __package__:
+    from .domain import BuildResult, EditionSpec
     from .edition_calendar import parse_day
     from .git_repository import Repository
     from .providers import PipelineError
 else:
+    from domain import BuildResult, EditionSpec
     from edition_calendar import parse_day
     from git_repository import Repository
     from providers import PipelineError
-
-
-class Edition(Protocol):
-    """Seules les informations nécessaires à la publication, sans dépendance au pipeline."""
-
-    root: Path
-    kind: str
-    published: dt.date
-    files: dict[str, str]
-
-    @property
-    def name(self) -> str: ...
-
-    @property
-    def path(self) -> Path: ...
-
-    @property
-    def raw_dir(self) -> Path: ...
 
 
 def ensure_runs(runs: Path) -> None:
@@ -71,12 +55,12 @@ def write_atomic(path: Path, text: str) -> None:
         Path(tmp.name).unlink(missing_ok=True)
 
 
-def write_generated(ed: Edition, runs: Path, path: Path, text: str) -> None:
+def write_generated(ed: EditionSpec, files: dict[str, str], runs: Path, path: Path, text: str) -> None:
     # L'inventaire vient des écritures du générateur, jamais du contenu trouvé sur disque.
     if any(parent.is_symlink() for parent in path.parents if parent.is_relative_to(runs)):
         raise PipelineError("lien symbolique dans le dossier de travail")
     write_atomic(path, text)
-    ed.files[path.relative_to(ed.root).as_posix()] = hashlib.sha256(text.encode()).hexdigest()
+    files[path.relative_to(ed.root).as_posix()] = hashlib.sha256(text.encode()).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -84,31 +68,31 @@ class Publisher:
     repo: Repository
     runs: Path
     repo_url: str
-    edition: Callable[[str, dt.date], Edition]
+    edition: Callable[[str, dt.date], EditionSpec]
     log: Callable[[str], None]
 
-    def on_remote(self, ed: Edition) -> bool:
+    def on_remote(self, ed: EditionSpec) -> bool:
         rel = ed.path.relative_to(self.repo.root).as_posix()
         return self.repo.git("ls-tree", "origin/main", "--", rel).startswith("100644 blob ")
 
-    def resume_receipt(self, ed: Edition, *, push: bool) -> Path | None:
+    def resume_receipt(self, ed: EditionSpec, *, push: bool) -> Path | None:
         name = f"resume-{'publish' if push else 'draft'}-{ed.kind}-{ed.published}"
         receipt = self.repo.git_path(name)
         return self.repo.root / receipt if receipt else None
 
-    def manifest_paths(self, ed: Edition) -> tuple[Path, Path]:
+    def manifest_paths(self, ed: EditionSpec) -> tuple[Path, Path]:
         ensure_runs(self.runs)
         name = f"publish-{ed.kind}-{ed.published}"
         # Le témoin privé du checkout reste hors de l'arbre de travail. Modifier runs/ seul
         # (même en recalculant tous les SHA-256 du manifeste) ne permet pas de publier.
         return self.runs / f"{name}.json", self.repo.root / self.repo.git_path(name)
 
-    def _check_parents(self, ed: Edition) -> None:
+    def _check_parents(self, ed: EditionSpec) -> None:
         for directory in (ed.path.parent, ed.raw_dir.parent.parent, ed.raw_dir.parent):
             if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
                 raise PipelineError(f"répertoire de publication invalide : {directory.relative_to(self.repo.root)}")
 
-    def inventory(self, ed: Edition) -> dict[str, str] | None:
+    def inventory(self, ed: EditionSpec) -> dict[str, str] | None:
         self._check_parents(ed)
         if ed.raw_dir.is_symlink() or not ed.raw_dir.is_dir():
             return None
@@ -119,7 +103,7 @@ class Publisher:
             files[path.relative_to(ed.root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
         return files if len(files) > 1 else None
 
-    def attested(self, ed: Edition) -> dict[str, str] | None:
+    def attested(self, ed: EditionSpec) -> dict[str, str] | None:
         manifest, receipt = self.manifest_paths(ed)
         if any(p.is_symlink() or not p.is_file() for p in (manifest, receipt)):
             return None
@@ -135,7 +119,7 @@ class Publisher:
             pass
         return None
 
-    def quarantine(self, ed: Edition) -> None:
+    def quarantine(self, ed: EditionSpec) -> None:
         """Ne déplace jamais un fichier de l'index ou de HEAD, même supprimé localement."""
         self._check_parents(ed)
         manifest, _ = self.manifest_paths(ed)
@@ -150,12 +134,12 @@ class Publisher:
                 path.rename(dest / path.name)
                 self.log(f"mis de côté : {path.relative_to(self.repo.root)} dans runs/{dest.name}")
 
-    def install(self, ed: Edition, built: Edition) -> None:
+    def install(self, ed: EditionSpec, built: BuildResult) -> None:
         if (f"raw/{ed.kind}/{ed.published}/claims.json" not in built.files
-                or self.inventory(built) != built.files):
+                or self.inventory(built.edition) != built.files):
             raise PipelineError("fichiers produits incomplets ou altérés")
         self.quarantine(ed)
-        for src, dst in ((built.raw_dir, ed.raw_dir), (built.path, ed.path)):
+        for src, dst in ((built.edition.raw_dir, ed.raw_dir), (built.edition.path, ed.path)):
             dst.parent.mkdir(parents=True, exist_ok=True)
             src.rename(dst)
         manifest, receipt = self.manifest_paths(ed)
@@ -191,7 +175,7 @@ class Publisher:
         if parent != head:
             raise PipelineError("branche locale en retard")
 
-    def resume(self, ed: Edition) -> bool:
+    def resume(self, ed: EditionSpec) -> bool:
         """Reprendre avant toute recherche, ou mettre les résidus non suivis de côté."""
         if not self.attested(ed):
             self.quarantine(ed)
@@ -200,7 +184,7 @@ class Publisher:
         self.publish(ed)
         return True
 
-    def publish(self, ed: Edition) -> None:
+    def publish(self, ed: EditionSpec) -> None:
         files = self.attested(ed)
         if not files:
             raise PipelineError(f"{ed} : attestation invalide")
