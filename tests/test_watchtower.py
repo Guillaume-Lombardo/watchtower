@@ -249,7 +249,7 @@ class HelperTests(unittest.TestCase):
 
     def test_x_post_keeps_the_date_of_its_id(self):
         body = '<meta property="article:published_time" content="2026-11-20">'
-        with mock.patch.object(wt.sources, "read_page", return_value=(200, body)):
+        with mock.patch.object(wt.sources, "read_page", return_value=(200, body, "https://x.com/")):
             res = wt.check_url("https://x.com/elonmusk/status/1585341984679469056")
         self.assertEqual((res["verdict"], res["page_date"]), ("ok", "2022-10-26"))
 
@@ -328,7 +328,7 @@ class HelperTests(unittest.TestCase):
                 '<meta name="description" content="Short."/>'
                 '<meta property="og:description" content="Critics like developer Theo call it verbose; OpenAI&#x27;s team replies."/>')
 
-        with mock.patch.object(wt.sources, "read_page", return_value=(200, body)):
+        with mock.patch.object(wt.sources, "read_page", return_value=(200, body, "https://x.com/")):
             res = wt.check_url("https://x.com/i/trending/2122753845734547691")
         self.assertEqual(res["x_trend"], {"title": "OpenAI Launches GPT-6.2 & Sol",
                                           "description": "Critics like developer Theo call it verbose; OpenAI's team replies."})

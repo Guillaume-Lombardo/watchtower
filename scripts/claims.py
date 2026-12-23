@@ -264,6 +264,11 @@ def batches(draft: list[DraftClaim], usable: Catalogue) -> Iterator[list[DraftCl
         yield batch
 
 
+def distinct_hosts(first: str, second: str) -> bool:
+    """Les deux noms reliés par notre exception ne se corroborent pas."""
+    return first != second and {first, second} != {"deepmind.google", "blog.google"}
+
+
 def decisions(batch: list[DraftClaim], response: object, pool: Catalogue) -> list[Decision]:
     """Une décision complète par affirmation. Aucune citation libre du vérificateur n'est publiée."""
     if not isinstance(response, dict) or set(response) != {"decisions"}:
@@ -300,7 +305,8 @@ def decisions(batch: list[DraftClaim], response: object, pool: Catalogue) -> lis
                         verdict = "chiffre_absent"
             if verdict == "appuyé" and (result["sensitive"] or claim["kind"] == "impact"):
                 # L'indépendance éditoriale est évaluée sur le contenu, jamais inférée du nombre de liens.
-                if not any(pool[a]["host"] != pool[b]["host"] and pool[a]["excerpt"] != pool[b]["excerpt"]
+                if not any(distinct_hosts(pool[a]["host"], pool[b]["host"])
+                           and pool[a]["excerpt"] != pool[b]["excerpt"]
                            for a in roles if roles[a] == "primaire"
                            for b in roles if roles[b] == "indépendante"):
                     verdict = "corroboration_absente"

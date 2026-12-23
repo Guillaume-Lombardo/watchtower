@@ -15,7 +15,7 @@ URL = "https://openai.com/index/exemple/"
 
 
 def check(html, url=URL):
-    with patch.object(sources, "read_page", return_value=(200, html)) as read:
+    with patch.object(sources, "read_page", return_value=(200, html, url)) as read:
         result = wt.check_url(url)
         read.assert_called_once_with(url, wt.USER_AGENT)
         return result
