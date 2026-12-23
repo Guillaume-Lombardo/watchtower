@@ -32,6 +32,9 @@ rôles et la corroboration requise. L’hebdo doit aussi avoir la même mention 
 `events.json`. [Le module de rendu](../scripts/rendering.py) reçoit des lignes avec
 leurs liens, ordonnées et affectées à leur rubrique finale. Il recompose le bloc entier
 pour le comparer à l’édition, y compris les retraits et les séparations entre groupes.
+Le lien « Ouvrez une issue » en fin d’en-tête et le titre « Méthode » délimitent ce
+bloc en v2. Avant de changer leur libellé ou l’URL du dépôt, conserver la lecture des
+anciens repères pour que les faits déjà publiés restent confirmés.
 
 Le champ `publication_sha256` lie l’audit au Markdown original complet, méthode comprise.
 Pour le reproduire, retirer ce seul champ, sérialiser l’objet avec

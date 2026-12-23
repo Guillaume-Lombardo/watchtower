@@ -15,6 +15,7 @@ else:
     from edition_calendar import fr_range
     from watchtower_config import MODEL_NAMES, REPO_URL, TREND_REASONS
 
+# Repère du format v2. Préserver sa lecture avant de modifier ce libellé ou REPO_URL.
 ISSUE = f"Une erreur ? [Ouvrez une issue]({REPO_URL}/issues)."
 KINDS = {"fait": "Fait", "annonce": "Annonce", "perception": "Perception", "impact": "Impact"}
 
