@@ -122,7 +122,7 @@ def check_url(url: str) -> Page:
         trending = False
     for attempt in (1, 2):
         try:
-            status, body = sources.read_page(url, USER_AGENT)
+            status, body, effective_url = sources.read_page(url, USER_AGENT)
             res["status"] = status
             if status != 200:
                 if status in BLOCKED_CODES or status >= 500 or 300 <= status < 400:
@@ -130,7 +130,7 @@ def check_url(url: str) -> Page:
                 res["reason"] = f"HTTP {status}"
                 return res
             res["verdict"], res["reason"] = "ok", ""
-            res["excerpt"], published = sources.extract(body, url)
+            res["excerpt"], published = sources.extract(body, effective_url)
             if trending:
                 res["x_trend"] = x_trend_text(body)
             if not res["page_date"] and published:

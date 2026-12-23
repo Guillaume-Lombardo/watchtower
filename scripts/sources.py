@@ -55,12 +55,57 @@ def public_response(url: str, headers: dict[str, str]):
         connection.close()
 
 
-def read_page(url: str, user_agent: str) -> tuple[int, str]:
+MAX_REDIRECTS = 3
+REDIRECTS = {301, 302, 303, 307, 308}
+
+
+def redirect_target(current: str, location: str) -> str | None:
+    """Ne jamais publier ni journaliser la cible fournie par le serveur."""
+    if (not location or len(location) > 1024 or not re.fullmatch(r"[!-~]+", location)
+            or "\\" in location or location.startswith("///")):
+        return None
+    try:
+        target = urllib.parse.urljoin(current, location).partition("#")[0]
+        before = urllib.parse.urlsplit(current)
+        after = urllib.parse.urlsplit(target)
+    except ValueError:
+        return None
+    if after.scheme != "https":
+        return None
+    # Une redirection ne doit pas changer le post dont l'identifiant donne la date.
+    if re.search(r"(?:^|\.)(?:x\.com|twitter\.com|t\.co)$", before.hostname or ""):
+        return None
+    if before.hostname != after.hostname:
+        if not (before.hostname == "deepmind.google" and re.fullmatch(r"/blog/[A-Za-z0-9_-]+/?", before.path)
+                and after.hostname == "blog.google"
+                and re.fullmatch(r"/innovation-and-ai/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+/?", after.path)):
+            return None
+        # Le flux DeepMind ajoute parfois uniquement des paramètres de suivi.
+        if after.query and all(re.fullmatch(r"utm_(source|medium|campaign|content)=[^&]*", field)
+                               for field in after.query.split("&")):
+            target = target.partition("?")[0]
+    return target if public_url(target) else None
+
+
+def read_page(url: str, user_agent: str) -> tuple[int, str, str]:
+    """Lire le HTML et rendre l'adresse effective pour les métadonnées de l'article."""
     headers = {"User-Agent": user_agent, "Accept": "text/html", "Accept-Language": "fr,en;q=0.8"}
-    with public_response(url, headers) as response:
-        if response.status != 200 or "html" not in response.headers.get("Content-Type", "").lower():
-            return response.status, ""
-        return response.status, response.read(600_000).decode("utf-8", errors="replace")
+    seen = set()
+    while True:
+        seen.add(url.partition("#")[0])
+        with public_response(url, headers) as response:
+            status = response.status
+            if status not in REDIRECTS:
+                if status != 200 or "html" not in response.headers.get("Content-Type", "").lower():
+                    return status, "", url
+                return status, response.read(600_000).decode("utf-8", errors="replace"), url
+            locations = response.headers.get_all("Location", [])
+            if len(locations) != 1 or len(seen) > MAX_REDIRECTS:
+                return status, "", url
+            target = redirect_target(url, locations[0])
+            if not target or target in seen:
+                return status, "", url
+            url = target
 
 
 @dataclass

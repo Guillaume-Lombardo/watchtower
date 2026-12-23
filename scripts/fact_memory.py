@@ -297,7 +297,8 @@ def publication(d, record: publication_audit.Record, sources, kind, start, end, 
     except ValueError:
         return None
     if d.get("sensitive") or d["kind"] == "impact":
-        if not any(pool[a]["host"] != pool[b]["host"] and pool[a]["excerpt_sha256"] != pool[b]["excerpt_sha256"]
+        if not any(claims.distinct_hosts(pool[a]["host"], pool[b]["host"])
+                   and pool[a]["excerpt_sha256"] != pool[b]["excerpt_sha256"]
                    for a in pool if d["roles"][a] == "primaire"
                    for b in pool if d["roles"][b] == "indépendante"):
             return None
@@ -333,7 +334,7 @@ def version(db, origin, cutoff, proof):
 
 # À incrémenter si les règles de rejeu, de filtrage privé ou le contenu des entrées
 # changent (claims, event_memory, publication_audit, rendering, weekly, retrospective).
-INDEX_FORMAT = 1
+INDEX_FORMAT = 2
 
 
 def signature(editions: list[Edition]) -> str:

@@ -147,7 +147,7 @@ de [DeepMind](https://deepmind.google/blog/rss.xml), de [Microsoft Research](htt
 de [PyTorch](https://pytorch.org/blog/feed/), du [journal GitHub](https://blog.github.com/changelog/feed/),
 de la [CNIL](https://www.cnil.fr/fr/rss.xml) et du [NIST](https://www.nist.gov/news-events/news/rss.xml).
 Pour les trois derniers, le titre doit évoquer l'IA. Ce filtre peut manquer une annonce.
-Chaque lecture directe utilise une IPv4 publique vérifiée, sans redirection, avec une limite de
+La lecture des flux utilise une IPv4 publique vérifiée, sans redirection, avec une limite de
 2 Mo et 15 secondes par flux. Les DTD sont refusées. Seuls les liens HTTPS vers la rubrique
 prévue chez l'éditeur sont admis. La liste est dans [feeds.py](scripts/feeds.py).
 
@@ -297,7 +297,14 @@ avec la collecte, lancer la commande entre deux passages.
 ### Coûts et limites
 
 - Le lecteur réutilise les pages de la recherche courante. Il traite au plus 360 URL par lot en cinq
-  minutes, par connexion directe à une IPv4 publique vérifiée, sans redirection. Il lit les premiers
+  minutes. Il suit au plus trois redirections HTTP (301, 302, 303, 307 ou 308) vers HTTPS
+  sur le même hôte, hors X et ses raccourcis. Chaque saut vérifie l’URL, résout le nom
+  et se connecte directement à une IPv4 publique vérifiée. Seule exception au même hôte,
+  les articles de `deepmind.google/blog/` peuvent rejoindre `blog.google/innovation-and-ai/`.
+  Les paramètres de suivi UTM seuls sont retirés sur ce trajet. Ces deux hôtes ne peuvent
+  pas se corroborer. La date est extraite avec l’URL finale, le lien cité reste celui
+  de la recherche. Les boucles et les destinations refusées ne fournissent aucune preuve.
+  Le lecteur lit les premiers
   600 000 octets HTML. Les PDF, contenus dynamiques, liens complexes et sites bloquant les robots
   peuvent être perdus. Les dates proviennent des métadonnées et peuvent être erronées.
 - Avant de compter les références, le script écarte les liens X, les rumeurs, les adresses

@@ -292,6 +292,9 @@ class ClaimsTests(unittest.TestCase):
     def test_sensitive_requires_different_sources_and_independent_confirmation(self):
         self.assertEqual(self.verify(sensitive=True), "corroboration_absente")
         self.assertEqual(self.verify(sensitive=True, second=True), "appuyé")
+        self.pool["P1"]["host"] = "deepmind.google"
+        self.pool["P2"]["host"] = "blog.google"
+        self.assertEqual(self.verify(sensitive=True, second=True), "corroboration_absente")
         self.pool["P2"]["host"] = self.pool["P1"]["host"]
         self.assertEqual(self.verify(sensitive=True, second=True), "corroboration_absente")
 
@@ -371,13 +374,13 @@ class FetchTests(unittest.TestCase):
             with self.assertRaises(wt.PipelineError):
                 wt.check_urls(urls | {URL})
 
-    def test_private_addresses_and_redirects_do_not_connect(self):
+    def test_private_addresses_and_unfollowed_redirects(self):
         for url in ("http://127.0.0.1/a", "file:///etc/hosts", "https://user@site.example/path",
                     "https://site.example/path?token=test", "https://site.example/)[x](fake"):
             self.assertFalse(sources.public_url(url))
         with mock.patch.object(sources.socket, "getaddrinfo", return_value=[(0, 0, 0, "", ("10.0.0.1", 443))]), \
                 mock.patch.object(sources.socket, "create_connection", side_effect=AssertionError):
             self.assertEqual(wt.check_url(URL)["verdict"], "dead")
-        with mock.patch.object(sources, "read_page", return_value=(302, "")) as read:
+        with mock.patch.object(sources, "read_page", return_value=(302, "", URL)) as read:
             self.assertEqual(wt.check_url(URL)["verdict"], "unverifiable")
             read.assert_called_once()
