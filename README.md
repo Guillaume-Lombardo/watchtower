@@ -289,7 +289,8 @@ dans `fact_memory.py`.
 Les entrées et leur repère `fact_index` sont mis à jour en une transaction. Une modification
 directe des entrées invalide ce repère. Les liens aux versions privées sont recalculés à
 chaque consultation. Si la base est indisponible, la publication continue avec une alerte
-et la consultation relit Git seul, avec `proofs[].version` à `null`. Une erreur de lecture
+et la consultation signale le repli sur la sortie d’erreur avant de relire Git seul,
+avec `proofs[].version` à `null`. Une erreur de lecture
 Git ou un audit incompatible reste bloquant pour la consultation. Pour éviter une contention
 avec la collecte, lancer la commande entre deux passages.
 

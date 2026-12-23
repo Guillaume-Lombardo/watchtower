@@ -331,7 +331,8 @@ def version(db, origin, cutoff, proof):
     return None
 
 
-# À incrémenter à chaque changement des règles de rejeu ou du contenu des entrées.
+# À incrémenter si les règles de rejeu, de filtrage privé ou le contenu des entrées
+# changent (claims, event_memory, publication_audit, rendering, weekly, retrospective).
 INDEX_FORMAT = 1
 
 
@@ -345,33 +346,43 @@ def entries(history: History, editions: list[Edition], skip: int = 0):
             yield eid, day, kind, category, json.dumps(payload, sort_keys=True)
 
 
-def synchronize(db, history: History, cutoff: str) -> None:
-    state = db.execute("SELECT * FROM fact_index WHERE id=1 AND format=?", (INDEX_FORMAT,)).fetchone()
-    if state and (state["revision"], state["cutoff"]) == (history.commit, cutoff):
-        return
-    editions = manifest(history, cutoff)
-    # Une insertion rétroactive, une correction ou une suppression peut modifier
-    # toutes les occurrences suivantes. Ne conserver qu'un préfixe intégralement identique.
-    skip = state["editions"] if state else 0
-    if not state or not 0 <= skip <= len(editions) or signature(editions[:skip]) != state["digest"]:
-        db.execute("DELETE FROM entries")
-        skip = 0
-    if skip < len(editions):
-        db.executemany("INSERT INTO entries VALUES (?,?,?,?,?)", entries(history, editions, skip))
-    db.execute("INSERT OR REPLACE INTO fact_index VALUES (1,?,?,?,?,?)",
-               (history.commit, cutoff, INDEX_FORMAT, len(editions), signature(editions)))
-
-
 def refresh(runs: Path, git, today: dt.date, *, query=None):
-    """Repère, lignes et éventuelle lecture dans la même transaction."""
+    """Préparer le rejeu hors verrou, puis valider repère et lignes ensemble."""
     history = History(git)
-    commit = history.commit
-    with private_store.database(runs, write=True) as db:
-        synchronize(db, history, today.isoformat())
+    commit, cutoff = history.commit, today.isoformat()
+
+    def checkpoint(db):
+        return db.execute("SELECT * FROM fact_index WHERE id=1 AND format=?", (INDEX_FORMAT,)).fetchone()
+
+    def finish(db):
         result = query(db, commit) if query else None
         if commit != history.origin():
             raise ValueError("origine modifiée")
         return result
+
+    # L'initialisation doit survivre à une première lecture Git interrompue.
+    with private_store.database(runs, write=True) as db:
+        state = checkpoint(db)
+        if state and (state["revision"], state["cutoff"]) == (commit, cutoff):
+            return finish(db)
+
+    editions = manifest(history, cutoff)
+    # Une insertion rétroactive, une correction ou une suppression peut modifier
+    # toutes les occurrences suivantes. Ne conserver qu'un préfixe intégralement identique.
+    skip = state["editions"] if state else 0
+    if not 0 < skip <= len(editions) or signature(editions[:skip]) != state["digest"]:
+        skip = 0
+    rows = list(entries(history, editions, skip)) if skip < len(editions) else []
+    digest = signature(editions)
+    with private_store.database(runs, write=True) as db:
+        if checkpoint(db) != state:
+            raise private_store.InvalidArchive("index modifié pendant le rejeu")
+        if not skip:
+            db.execute("DELETE FROM entries")
+        db.executemany("INSERT INTO entries VALUES (?,?,?,?,?)", rows)
+        db.execute("INSERT OR REPLACE INTO fact_index VALUES (1,?,?,?,?,?)",
+                   (commit, cutoff, INDEX_FORMAT, len(editions), digest))
+        return finish(db)
 
 
 def today_paris() -> dt.date:
@@ -387,6 +398,8 @@ def timeline(runs: Path, git, event_id: str | None = None, *, through: dt.date |
         result = []
         for eid, day, kind, category, payload in rows:
             detail = json.loads(payload)
+            if claims.contains_private(detail):
+                continue
             if "corrections" in detail:
                 detail["corrections"] = [date for date in detail["corrections"] if date <= cutoff]
             for proof in detail.get("proofs", []):
@@ -406,13 +419,14 @@ def timeline(runs: Path, git, event_id: str | None = None, *, through: dt.date |
 
     try:
         import sqlite3
-    except ImportError:
-        pass
+    except ImportError as exc:
+        reason = type(exc).__name__
     else:
         try:
             return refresh(runs, git, today, query=select)
-        except (sqlite3.Error, OSError, private_store.InvalidArchive):
-            pass
+        except (sqlite3.Error, OSError, private_store.InvalidArchive) as exc:
+            reason = type(exc).__name__
+    print(f"Archive indisponible ({reason}), lecture Git sans versions privées.", file=sys.stderr)
     # Base indisponible : ne jamais rendre une chronologie périmée ni deviner les versions.
     history = History(git)
     rows = entries(history, manifest(history, today.isoformat()))

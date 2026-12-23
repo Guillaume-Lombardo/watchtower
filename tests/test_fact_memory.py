@@ -363,8 +363,11 @@ class MemoryTests(test_publish.PublishCase):
         with facts.private_store.database(wt.RUNS) as db:
             self.assertEqual(db.execute("SELECT revision FROM fact_index").fetchone()[0], first[0]["commit"])
             self.assertEqual(db.execute("SELECT COUNT(*) FROM entries").fetchone()[0], len(first))
-        with mock.patch.object(facts.private_store, "database", side_effect=PermissionError):
+        with mock.patch.object(facts.private_store, "database", side_effect=PermissionError("information sensible")), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
             direct = self.rows()
+            self.assertIn("PermissionError", err.getvalue())
+            self.assertNotIn("information sensible", err.getvalue())
             eid = next(r["event_id"] for r in first if r["category"] == "published")
             self.assertEqual(self.rows(eid, self.ed.published),
                              [r for r in direct if r["event_id"] == eid and r["edition"] == "weekly"])
@@ -373,6 +376,33 @@ class MemoryTests(test_publish.PublishCase):
             for proof in row.get("proofs", []):
                 proof["version"] = None
         self.assertEqual(direct, expected)
+
+    def test_first_invalid_audit_does_not_break_later_collection(self):
+        self.publish()
+        self.audit.write_text("invalide")
+        self.update()
+        fresh = wt.RUNS / "fresh"
+        fresh.mkdir()
+        with self.assertRaises(json.JSONDecodeError):
+            facts.timeline(fresh, self.git)
+        wt.source_archive.daily(fresh, facts.today_paris(), wt.feeds.Snapshot(), None, None)
+
+    def test_concurrent_invalidation_during_replay_cannot_install_partial_index(self):
+        self.publish()
+        self.rows()
+        self.publish(wt.edition("monthly", D("2026-12-01")))
+
+        def invalidate(*args, **kwargs):
+            if args[0] == "ls-tree":
+                with facts.private_store.database(wt.RUNS, write=True) as db:
+                    db.execute("DELETE FROM entries")
+            return self.git(*args, **kwargs)
+
+        with self.assertRaisesRegex(facts.private_store.InvalidArchive, "index modifié"):
+            facts.refresh(wt.RUNS, invalidate, facts.today_paris())
+        rows = self.rows()
+        self.assertEqual({row["edition"] for row in rows}, {"weekly", "monthly"})
+        self.assertEqual(rows, self.rebuild())
 
     def test_one_git_snapshot_per_draft_without_private_store(self):
         self.publish()
