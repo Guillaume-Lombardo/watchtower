@@ -82,20 +82,6 @@ def lexical(batch: list[wt.DraftClaim], pool: claims.Catalogue, roles):
     return {"decisions": decisions}
 
 
-def verify(ed: wt.EditionSpec, batch: list[wt.DraftClaim], pool: claims.Catalogue, workdir: Path, verifier: str):
-    """Même projection, consignes et appel sans outils que dans watchtower.synthesize."""
-    groups = {c["group"] for c in batch}
-    fields = ("group", "date", "url", "excerpt")
-    rules = wt.render("verify-weekly.md" if ed.kind == "weekly" else "verify-reports.md")
-    if ed.kind == "weekly":
-        fields += ("previous", "fresh", "pending")
-    pages = {ref: {k: page[k] for k in fields} for ref, page in pool.items()
-             if page["state"] == "lisible" and page["group"] in groups}
-    prompt = rules + wt.render("verify.md", period=wt.fr_range(ed.start, ed.end),
-                               data=json.dumps({"claims": batch, "pages": pages}, ensure_ascii=False))
-    return wt.structured(prompt, workdir, "evaluation", "verification", verifier)
-
-
 def evaluate(ed: wt.EditionSpec, pool: claims.Catalogue, roles, batches, workdir: Path | None, verifier: str):
     results = []
     for cases in batches:
@@ -110,10 +96,12 @@ def evaluate(ed: wt.EditionSpec, pool: claims.Catalogue, roles, batches, workdir
             continue
         draft = claims.parse_draft({"claims": rows}, ed.kind, pool, wt.EMOJI)
         offset = 0
-        usable = {r: p for r, p in pool.items() if p["state"] == "lisible"}
-        for batch in claims.batches(draft, usable):
-            response = verify(ed, batch, pool, workdir, verifier) if workdir else lexical(batch, pool, roles)
-            audit = claims.decisions(batch, response, pool)
+        for batch in claims.batches(draft, wt.verification.readable(pool)):
+            if workdir:
+                audit = wt.verification.verify(ed, batch, pool, workdir, "evaluation", verifier,
+                                               render=wt.render, structured=wt.structured)
+            else:
+                audit = claims.decisions(batch, lexical(batch, pool, roles), pool)
             for claim, decision in zip(batch, audit, strict=True):
                 verdict = decision["verdict"]
                 if (verdict == "appuyé" and ed.kind == "weekly"

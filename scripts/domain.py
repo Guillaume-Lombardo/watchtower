@@ -8,7 +8,11 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal, NotRequired, Protocol, TypedDict
+
+
+class Render(Protocol):
+    def __call__(self, template_name: str, **values: str) -> str: ...
 
 
 @dataclass(frozen=True)

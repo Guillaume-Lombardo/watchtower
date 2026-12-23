@@ -1,7 +1,9 @@
 """Rejeu éditorial, contrôles de production et contrat de sortie."""
+import datetime as dt
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -124,6 +126,49 @@ class EvaluationTests(unittest.TestCase):
         claim, = [c for c in data["claims"] if "définitif" in c["text"]]
         self.assertTrue(any("rétabli" in p["excerpt"] and r not in claim["refs"]
                             for r, p in data["pages"].items() if p["group"] == claim["group"]))
+
+    def test_identical_verification_prompts_in_production_and_evaluation(self):
+        wt = ev.wt
+        for kind, section in (("weekly", "En bref"), ("monthly", "Le mois en bref"), ("yearly", "L'année en bref")):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as work:
+                ed = wt.edition(kind, dt.date.fromisoformat(self.data[kind]["published"]), Path(work))
+                day = ed.start.isoformat()
+                row = dict(refs=["P1"], text="Le service est fermé.", group="G", kind="fait", section=section)
+                previous = {"coverage": ["Annonce initiale."]}
+                pages: dict[str, dict] = {
+                    "P1": dict(group="G", date=day, url="https://example.org/a", excerpt="Fermeture du service."),
+                    "P2": dict(group="G", date=day, url="https://example.org/b", excerpt="Service rétabli.")}
+                pool: ev.claims.Catalogue = {
+                    ref: {"group": "G", "date": day, "url": page["url"], "excerpt": page["excerpt"],
+                          "state": "lisible", "role": "source", "origin": "new", "host": "example.org",
+                          "previous": previous, "fresh": False, "pending": None, "hint": "annotation privée"}
+                    for ref, page in pages.items()}
+                pool["P3"] = {**pool["P1"], "state": "indisponible"}
+                # Quatre autres groupes lisibles pour atteindre le seuil de rédaction, hors du lot.
+                for i in range(4, 8):
+                    pool[f"P{i}"] = {**pool["P1"], "group": f"G{i}"}
+                calls = []
+
+                def runner(prompt, directory, label, schema, search, *, timeout=None):
+                    if label == "synthesis":
+                        return json.dumps({"claims": [row]})
+                    calls.append((label, prompt, schema, search))
+                    return json.dumps({"decisions": [dict(id="A1", verdict="contredit", sensitive=False, proofs=[])]})
+
+                with mock.patch.object(ev.claims, "catalogue", return_value=pool), \
+                        mock.patch.dict(wt.RUNNERS, {"claude": runner}):
+                    with self.assertRaisesRegex(wt.PipelineError, "contredit"):
+                        wt.synthesize(wt.RunContext(ed), [], [])
+                    results = ev.evaluate(ed, pool, {"P1": "primaire"}, [[("oracle", False, row)]], ed.root, "claude")
+                self.assertEqual(results, [ev.score("oracle", False, "contredit")])
+                if kind == "weekly":
+                    for page in pages.values():
+                        page.update(previous=previous, fresh=False, pending=None)
+                rules = wt.render("verify-weekly.md" if kind == "weekly" else "verify-reports.md")
+                data = json.dumps({"claims": [dict(row, id="A1")], "pages": pages}, ensure_ascii=False)
+                expected = rules + wt.render("verify.md", period=wt.fr_range(ed.start, ed.end), data=data)
+                self.assertEqual(calls, [(label, expected, wt.SCHEMAS / "verification.schema.json", False)
+                                         for label in ("verification-1", "evaluation")])
 
     def test_exit_codes_and_no_silent_fallback(self):
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit) as invalid:
