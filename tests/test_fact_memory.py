@@ -34,7 +34,7 @@ class MemoryTests(test_publish.PublishCase):
     def test_auto_refresh_git_only_idempotent_and_cutoff(self):
         with mock.patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(wt.main(self.due), 0)
-        with wt.source_archive._database(wt.RUNS) as db:
+        with facts.private_store.database(wt.RUNS) as db:
             total, = db.execute("SELECT COUNT(*) FROM entries WHERE category='published'").fetchone()
             self.assertEqual(total, 8)
         before = facts.timeline(wt.RUNS, wt.repository().git, through=self.ed.published)
@@ -189,15 +189,15 @@ class MemoryTests(test_publish.PublishCase):
         proof, = fact["proofs"]
         self.assertTrue(proof["version"])
         self.assertNotIn("excerpt", proof)
-        with wt.source_archive._database(wt.RUNS, write=True) as db:
+        with facts.private_store.database(wt.RUNS, write=True) as db:
             db.execute("UPDATE observations SET origin='rss'")
         eid = fact["event_id"]
         self.assertIsNone(self.rows(eid)[1]["proofs"][0]["version"])
-        with wt.source_archive._database(wt.RUNS, write=True) as db:
+        with facts.private_store.database(wt.RUNS, write=True) as db:
             db.execute("UPDATE observations SET origin='weekly/2026-11-23', day='2026-11-24'")
         self.assertIsNone(self.rows(eid, self.ed.published)[1]["proofs"][0]["version"])
         self.assertTrue(self.rows(eid)[1]["proofs"][0]["version"])
-        with wt.source_archive._database(wt.RUNS, write=True) as db:
+        with facts.private_store.database(wt.RUNS, write=True) as db:
             db.execute("UPDATE versions SET excerpt='texte privé altéré'")
         self.assertIsNone(self.rows(eid)[1]["proofs"][0]["version"])
         wt.source_archive.daily(wt.RUNS, D("2028-01-01"), wt.feeds.Snapshot(), None, None)
@@ -284,18 +284,138 @@ class MemoryTests(test_publish.PublishCase):
         self.assertEqual(len(impact["proofs"]), 2)
         self.assertFalse(self.rows(impact["event_id"], D("2026-12-19")))
 
+    def test_incremental_reads_and_writes_only_the_new_week(self):
+        self.publish()
+        git = mock.Mock(wraps=self.git)
+        cold = facts.timeline(wt.RUNS, git)
+        self.assertEqual(len([c for c in git.call_args_list if c.args[0] == "cat-file"]), 3)
+        git.reset_mock()
+        self.assertEqual(facts.timeline(wt.RUNS, git), cold)
+        self.assertEqual([c.args[0] for c in git.call_args_list], ["rev-parse", "rev-parse"])
+
+        def changes():
+            return facts.refresh(wt.RUNS, git, facts.today_paris(), query=lambda db, commit: db.total_changes)
+
+        self.assertEqual(changes(), 0)
+        second = wt.edition("weekly", D("2026-11-30"))
+        self.publish(second)
+        git.reset_mock()
+        written = changes()
+        blobs = {self.git("rev-parse", f"origin/main:{path.relative_to(self.root)}")
+                 for path in (second.path, second.raw_dir / "claims.json", second.raw_dir / "events.json")}
+        self.assertCountEqual([c.args[2] for c in git.call_args_list if c.args[0] == "cat-file"], blobs)
+        appended = self.rows()
+        self.assertEqual(written, len(appended) - len(cold) + 2)  # invalidation et nouveau repère
+        self.assertEqual(self.rebuild(), appended)
+        with mock.patch.object(facts, "INDEX_FORMAT", 99):
+            self.assertGreater(changes(), len(appended))
+            self.assertEqual(self.rows(), appended)
+
+    def rebuild(self):
+        with facts.private_store.database(wt.RUNS, write=True) as db:
+            db.execute("DELETE FROM fact_index")
+        return self.rows()
+
+    def test_same_day_report_correction_and_divergence(self):
+        day = D("2027-03-01")
+        with mock.patch.object(facts, "today_paris", return_value=day):
+            week = wt.edition("weekly", day)
+            self.publish(week)
+            original = self.rows()
+            self.publish(wt.edition("monthly", day))
+            both = self.rows()
+            self.assertEqual(both, self.rebuild())
+            self.assertEqual([r["edition"] for r in both[:len(original)]], ["weekly"] * len(original))
+            self.assertTrue(any(r["edition"] == "monthly" and r["category"] == "published" for r in both))
+            with week.path.open("a") as out:
+                out.write("\n## Correction du 02/03/2027\n\nRectification.\n")
+            self.update()
+            self.assertFalse(any(r.get("corrections") for r in self.rows()))
+        with mock.patch.object(facts, "today_paris", return_value=D("2027-03-02")):
+            corrected = self.rows()
+            self.assertTrue(any(r.get("corrections") for r in corrected))
+            self.assertEqual(corrected, self.rebuild())
+            self.git("update-ref", "refs/remotes/origin/main", original[0]["commit"])
+            self.assertEqual(self.rows(), original)
+
+    def test_legacy_replay_and_modified_index(self):
+        self.publish()
+        self.events.unlink()
+        self.audit.unlink()
+        self.update()
+        legacy = self.rows()
+        self.assertTrue(all(r["legacy"] for r in legacy))
+        self.publish(wt.edition("monthly", D("2026-12-01")))
+        appended = self.rows()
+        self.assertEqual(appended, self.rebuild())
+        with facts.private_store.database(wt.RUNS, write=True) as db:
+            db.execute("UPDATE entries SET payload='{}'")
+        self.assertEqual(self.rows(), appended)
+
+    def test_revision_change_rolls_back_and_unavailable_store_uses_git(self):
+        self.publish()
+        first = self.rows()
+        self.publish(wt.edition("monthly", D("2026-12-01")))
+        commit = self.git("rev-parse", "origin/main")
+        with mock.patch.object(facts.History, "origin", side_effect=[commit, first[0]["commit"]]):
+            with self.assertRaisesRegex(ValueError, "origine modifiée"):
+                self.rows()
+        with facts.private_store.database(wt.RUNS) as db:
+            self.assertEqual(db.execute("SELECT revision FROM fact_index").fetchone()[0], first[0]["commit"])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM entries").fetchone()[0], len(first))
+        with mock.patch.object(facts.private_store, "database", side_effect=PermissionError):
+            direct = self.rows()
+            eid = next(r["event_id"] for r in first if r["category"] == "published")
+            self.assertEqual(self.rows(eid, self.ed.published),
+                             [r for r in direct if r["event_id"] == eid and r["edition"] == "weekly"])
+        expected = self.rows()
+        for row in expected:
+            for proof in row.get("proofs", []):
+                proof["version"] = None
+        self.assertEqual(direct, expected)
+
+    def test_one_git_snapshot_per_draft_without_private_store(self):
+        self.publish()
+        month = wt.edition("monthly", D("2026-12-01"))
+        git = mock.Mock(wraps=self.git)
+        with mock.patch.object(wt.Repository, "git", git), \
+                mock.patch.object(facts.private_store, "database", side_effect=AssertionError):
+            run = wt.RunContext(month, wt.compose())
+            registry = wt.rebuild(run)
+            self.git("update-ref", "refs/remotes/origin/main", "origin/main~1")
+            weeklies = wt.pipeline.editions_overlapping(run.history, "weekly", month.start, month.end)
+            self.assertTrue(registry.history and run.facts and weeklies)
+            self.assertEqual(sum(c.args[0] == "ls-tree" for c in git.call_args_list), 1)
+            self.assertEqual(sum(c.args[0] == "cat-file" for c in git.call_args_list), 3)
+            self.assertFalse(wt.rebuild(wt.RunContext(month, wt.compose())).history)
+
+    def test_migrate_v2_rebuilds_entries_and_keeps_observations(self):
+        self.publish()
+        expected = self.rows()
+        with facts.private_store.database(wt.RUNS, write=True) as db:
+            db.execute("DELETE FROM entries")
+            for action in ("INSERT", "UPDATE", "DELETE"):
+                db.execute(f"DROP TRIGGER invalidate_{action}")
+            db.execute("DROP TABLE fact_index")
+            db.execute("PRAGMA user_version=2")
+        self.assertEqual(self.rows(), expected)
+        with facts.private_store.database(wt.RUNS) as db:
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+
     def test_migration_and_rollback(self):
         self.publish()
-        with wt.source_archive._database(wt.RUNS, write=True) as db:
+        with facts.private_store.database(wt.RUNS, write=True) as db:
+            db.execute("DROP TABLE fact_index")
             db.execute("DROP TABLE entries")
             db.execute("PRAGMA user_version=1")
         rows = self.rows()
         self.assertTrue(any(r.get("proofs") and r["proofs"][0]["version"] for r in rows))
-        with wt.source_archive._database(wt.RUNS, write=True) as db:
+        with facts.private_store.database(wt.RUNS, write=True) as db:
+            db.execute("DELETE FROM fact_index")
             db.execute("""CREATE TRIGGER broken BEFORE INSERT ON entries
                           BEGIN SELECT RAISE(ABORT, 'erreur'); END""")
         with mock.patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(wt.main(self.due), 0)
         self.log.assert_any_call("Alerte archive des sources (IntegrityError).")
-        with wt.source_archive._database(wt.RUNS) as db:
+        with facts.private_store.database(wt.RUNS) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM entries").fetchone()[0], len(rows))

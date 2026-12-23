@@ -27,9 +27,8 @@ def validate(results, start="2026-12-07", end="2026-12-13"):
 
 
 def history(date, kind="weekly"):
-    with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
-            mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text), \
-            mock.patch.object(wt.fact_memory, "context", return_value=[]):
+    archives = mock.Mock(archive_paths=ROOT.glob, archive_text=Path.read_text, blobs={})
+    with mock.patch.object(wt.Repository, "history", return_value=archives):
         return wt.rebuild(wt.RunContext(wt.edition(kind, D(date)), wt.compose()))
 
 
@@ -111,10 +110,9 @@ class ArchiveTests(unittest.TestCase):
         self.assertFalse(any(e["published"] > "2026-12-19" for h in registry.history.values() for e in h))
         self.assertFalse(any(r["date"] > "2026-11-30"
                              for r in registry.timeline(D("2026-11-01"), D("2026-11-30"))))
-        with mock.patch.object(wt.Repository, "archive_paths", side_effect=ROOT.glob), \
-                mock.patch.object(wt.Repository, "archive_text", side_effect=Path.read_text):
-            self.assertFalse(wt.pipeline.editions_overlapping(wt.publisher().repo, "weekly", D("2026-12-14"), D("2026-12-19")))
-            self.assertFalse(wt.pipeline.archived_trends(wt.publisher().repo, D("2026-12-14"), D("2026-12-19")))
+        archives = mock.Mock(archive_paths=ROOT.glob, archive_text=Path.read_text)
+        self.assertFalse(wt.pipeline.editions_overlapping(archives, "weekly", D("2026-12-14"), D("2026-12-19")))
+        self.assertFalse(wt.pipeline.archived_trends(archives, D("2026-12-14"), D("2026-12-19")))
 
 
 class RegistryTests(unittest.TestCase):

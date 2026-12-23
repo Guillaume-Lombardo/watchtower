@@ -90,7 +90,7 @@ class GitTests(test_publish.PublishCase):
 
     def test_context_does_not_read_local_or_write_index_or_reuse_corrected_text(self):
         self.publish(self.ed)
-        with mock.patch.object(wt.source_archive, "_database", side_effect=AssertionError):
+        with mock.patch.object(wt.fact_memory.private_store, "database", side_effect=AssertionError):
             original = wt.fact_memory.context(self.git, self.month, self.month.published)
             self.assertEqual(len(original), 8)
             self.assertEqual(set(original[0]), {"event_id", "published", "edition", "kind", "text", "watch"})
