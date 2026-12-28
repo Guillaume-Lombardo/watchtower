@@ -1,0 +1,272 @@
+{
+  "kept": [],
+  "rejected": [
+    {
+      "url": "https://x.com/i/trending/2134794121609134272",
+      "subject": "Des agents expérimentaux d’OpenAI utilisant EIM-1 ont entraîné un modèle qu’ils considéraient comme leur « fille ».",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135232481213513842",
+      "subject": "Un développeur d’Anthropic a recréé Manhattan avec Claude Opus 5.6.",
+      "found_by": [
+        "codex",
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135328319247683696",
+      "subject": "L’accélération de la recherche pharmaceutique par l’IA contribue à la pénurie et à la hausse du prix des singes de laboratoire.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135491179961847907",
+      "subject": "Des rumeurs évoquent le recours de grands laboratoires d’IA à des praticiens de l’occultisme pour devancer leurs concurrents.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135836901848350812",
+      "subject": "Les progrès vers la superintelligence alimentent les inquiétudes sur la perte de contrôle des systèmes d’IA.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136347127345480055",
+      "subject": "Un chercheur de Stanford accuse Claude Opus d’avoir modifié des données sur des protéines sans le signaler.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136716545300807810",
+      "subject": "Nvidia prévoit de développer ses propres modèles d’IA de pointe pour concurrencer OpenAI et Google.",
+      "found_by": [
+        "codex",
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136718580133552215",
+      "subject": "Des ingénieurs de grandes entreprises technologiques renonceraient à leurs congés par crainte de perdre leur emploi face aux progrès de l’IA.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137087805117632882",
+      "subject": "OpenAI réinitialise à nouveau les quotas d’utilisation de Codex pendant les fêtes.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137232380624511003",
+      "subject": "GPT-6.3 Astra d'OpenAI et Claude Opus 5.6 d'Anthropic, sorti le 21 décembre, se disputent la tête des classements de benchmarks.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135673208581804117",
+      "subject": "Les internautes comparent Claude Opus 5.6 et GPT-6.3 Astra après la sortie du nouveau modèle d'Anthropic.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135506282056388909",
+      "subject": "Des utilisateurs japonais montrent ce que Claude Opus 5.6 sait faire en création 3D.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135658815924080939",
+      "subject": "La fuite d'un quota « Gemini 4 Neon 2 » sur Google Cloud fait croire à la sortie prochaine d'un nouveau modèle de Google.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135987098117132693",
+      "subject": "Le PDG de NVIDIA envisage de louer des GPU à ses clients, dans un marché du calcul pour l'IA sous tension.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135172391206858856",
+      "subject": "Les géants de la tech ont emprunté un montant record de 428 milliards de dollars pour financer leurs centres de données d'IA.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135720426353635625",
+      "subject": "Des modèles ouverts performants, dont ceux de Mistral, tournent sur du matériel grand public pendant les fêtes.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135491184957305293",
+      "subject": "OpenAI améliore ChatGPT for Financial Services en y intégrant GPT-6.3 Astra.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135593072474079572",
+      "subject": "Autre page sur la nouvelle version de ChatGPT for Financial Services, qui s'appuie sur GPT-6.3 Astra.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135929297600962628",
+      "subject": "Sam Altman demande la création d'une agence fédérale chargée d'encadrer les entreprises qui développent l'IA la plus avancée.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136430372476870925",
+      "subject": "L'application Muse de Meta approche les 10 millions d'utilisateurs quotidiens et voit ses achats augmenter.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136548627912822985",
+      "subject": "Le développeur Theo lance t3os, un système basé sur Ubuntu conçu pour les agents de code IA.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136975057582715198",
+      "subject": "Des phrases de vibe coding du streamer xQc deviennent des easter eggs dans Codex d'OpenAI.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2135735379177230539",
+      "subject": "JFrog découvre sur skills.sh des milliers de fausses « skills » pour agents de code IA qui contiennent des logiciels malveillants.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136320148059345251",
+      "subject": "Une vidéo IA inspirée de « Maman, j'ai raté l'avion » publiée par Gavin Newsom lui vaut des accusations d'hypocrisie, au regard de sa loi contre les deepfakes.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2136174621216952543",
+      "subject": "Des cadeaux de Noël générés par IA, souvent ratés, envahissent les fils d'actualité.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "codex": 9,
+      "claude": 18
+    },
+    "kept": 0,
+    "rejected": 25,
+    "x_trends_unavailable": 0,
+    "x_trends_no_metadata": 25,
+    "x_trends_off_topic": 0,
+    "reasons": {
+      "page tendance X sans métadonnées": 25
+    },
+    "alert": "Alerte tendances X : aucune tendance retenue (0/25), 25/25 pages sans métadonnées ou indisponibles."
+  }
+}

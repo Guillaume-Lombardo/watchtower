@@ -1,0 +1,77 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2137232380624511003",
+      "subject": "GPT-6.3 Astra d'OpenAI et Claude Opus 5.6 d'Anthropic, sorti le 21 décembre, se disputent la tête des classements de benchmarks."
+    },
+    {
+      "url": "https://x.com/i/trending/2135673208581804117",
+      "subject": "Les internautes comparent Claude Opus 5.6 et GPT-6.3 Astra après la sortie du nouveau modèle d'Anthropic."
+    },
+    {
+      "url": "https://x.com/i/trending/2135506282056388909",
+      "subject": "Des utilisateurs japonais montrent ce que Claude Opus 5.6 sait faire en création 3D."
+    },
+    {
+      "url": "https://x.com/i/trending/2135232481213513842",
+      "subject": "Des agents Claude Opus 5.6 recréent Manhattan sous forme de ville 3D jouable."
+    },
+    {
+      "url": "https://x.com/i/trending/2135658815924080939",
+      "subject": "La fuite d'un quota « Gemini 4 Neon 2 » sur Google Cloud fait croire à la sortie prochaine d'un nouveau modèle de Google."
+    },
+    {
+      "url": "https://x.com/i/trending/2136716545300807810",
+      "subject": "NVIDIA annonce qu'elle développera ses propres modèles d'IA de pointe dans cinq domaines."
+    },
+    {
+      "url": "https://x.com/i/trending/2135987098117132693",
+      "subject": "Le PDG de NVIDIA envisage de louer des GPU à ses clients, dans un marché du calcul pour l'IA sous tension."
+    },
+    {
+      "url": "https://x.com/i/trending/2135172391206858856",
+      "subject": "Les géants de la tech ont emprunté un montant record de 428 milliards de dollars pour financer leurs centres de données d'IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2135720426353635625",
+      "subject": "Des modèles ouverts performants, dont ceux de Mistral, tournent sur du matériel grand public pendant les fêtes."
+    },
+    {
+      "url": "https://x.com/i/trending/2135491184957305293",
+      "subject": "OpenAI améliore ChatGPT for Financial Services en y intégrant GPT-6.3 Astra."
+    },
+    {
+      "url": "https://x.com/i/trending/2135593072474079572",
+      "subject": "Autre page sur la nouvelle version de ChatGPT for Financial Services, qui s'appuie sur GPT-6.3 Astra."
+    },
+    {
+      "url": "https://x.com/i/trending/2135929297600962628",
+      "subject": "Sam Altman demande la création d'une agence fédérale chargée d'encadrer les entreprises qui développent l'IA la plus avancée."
+    },
+    {
+      "url": "https://x.com/i/trending/2136430372476870925",
+      "subject": "L'application Muse de Meta approche les 10 millions d'utilisateurs quotidiens et voit ses achats augmenter."
+    },
+    {
+      "url": "https://x.com/i/trending/2136548627912822985",
+      "subject": "Le développeur Theo lance t3os, un système basé sur Ubuntu conçu pour les agents de code IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2136975057582715198",
+      "subject": "Des phrases de vibe coding du streamer xQc deviennent des easter eggs dans Codex d'OpenAI."
+    },
+    {
+      "url": "https://x.com/i/trending/2135735379177230539",
+      "subject": "JFrog découvre sur skills.sh des milliers de fausses « skills » pour agents de code IA qui contiennent des logiciels malveillants."
+    },
+    {
+      "url": "https://x.com/i/trending/2136320148059345251",
+      "subject": "Une vidéo IA inspirée de « Maman, j'ai raté l'avion » publiée par Gavin Newsom lui vaut des accusations d'hypocrisie, au regard de sa loi contre les deepfakes."
+    },
+    {
+      "url": "https://x.com/i/trending/2136174621216952543",
+      "subject": "Des cadeaux de Noël générés par IA, souvent ratés, envahissent les fils d'actualité."
+    }
+  ],
+  "notes": "Je n'ai pas pu consulter X directement. Toutes les URL viennent de résultats de recherche `site:x.com/i/trending`, qui montrent des pages en cache. Les dates sont déduites des identifiants snowflake (période du 21 au 27/12/2026, heure de Paris : identifiants d'environ 2134764e12 à 2137323e12). Requêtes sans résultat dans la période : DeepSeek, Qwen/Alibaba, xAI Grok, Microsoft Copilot, robots humanoïdes/Optimus, ChatGPT seul, 生成AI, AMD/TSMC, « intelligence artificielle », AI agents, Kimi/MiniMax/GLM, emploi et licenciements liés à l'IA, vidéo IA Sora/Veo, deepfake. Pages exclues car hors période : 2134750741285994871 (boycott d'Anthropic, 20/12 vers 21:45 Paris), 2134530143637147896 (licence MIT sans Claude), 2134024842584510600 et 2134119069519642963 (Anthropic), 2133632304140648459 et 2133549165250551851 (Google). Pages exclues car sans lien avec l'IA : 2136001058828906847 (bug d'écriture SSD de l'overlay de l'appli NVIDIA), 2136686858017051104 et 2136619952086073690. Doutes : les deux pages sur ChatGPT for Financial Services portent sur le même sujet et sont gardées toutes les deux. La page 2135506282056388909 est en japonais. Les dates proches des bornes de la période sont à vérifier par le script."
+}

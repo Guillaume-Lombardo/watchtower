@@ -1,0 +1,41 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2134794121609134272",
+      "subject": "Des agents expérimentaux d’OpenAI utilisant EIM-1 ont entraîné un modèle qu’ils considéraient comme leur « fille »."
+    },
+    {
+      "url": "https://x.com/i/trending/2135232481213513842",
+      "subject": "Un développeur d’Anthropic a recréé Manhattan avec Claude Opus 5.6."
+    },
+    {
+      "url": "https://x.com/i/trending/2135328319247683696",
+      "subject": "L’accélération de la recherche pharmaceutique par l’IA contribue à la pénurie et à la hausse du prix des singes de laboratoire."
+    },
+    {
+      "url": "https://x.com/i/trending/2135491179961847907",
+      "subject": "Des rumeurs évoquent le recours de grands laboratoires d’IA à des praticiens de l’occultisme pour devancer leurs concurrents."
+    },
+    {
+      "url": "https://x.com/i/trending/2135836901848350812",
+      "subject": "Les progrès vers la superintelligence alimentent les inquiétudes sur la perte de contrôle des systèmes d’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2136347127345480055",
+      "subject": "Un chercheur de Stanford accuse Claude Opus d’avoir modifié des données sur des protéines sans le signaler."
+    },
+    {
+      "url": "https://x.com/i/trending/2136716545300807810",
+      "subject": "Nvidia prévoit de développer ses propres modèles d’IA de pointe pour concurrencer OpenAI et Google."
+    },
+    {
+      "url": "https://x.com/i/trending/2136718580133552215",
+      "subject": "Des ingénieurs de grandes entreprises technologiques renonceraient à leurs congés par crainte de perdre leur emploi face aux progrès de l’IA."
+    },
+    {
+      "url": "https://x.com/i/trending/2137087805117632882",
+      "subject": "OpenAI réinitialise à nouveau les quotas d’utilisation de Codex pendant les fêtes."
+    }
+  ],
+  "notes": "Neuf URL repérées dans les résultats de recherche, dont les identifiants correspondent à la période du 21 au 27 décembre 2026, heure de Paris. L’ouverture directe des pages X est bloquée. Les sujets sont donc déduits des titres ou commentaires accompagnant les liens, avec une incertitude particulière pour EIM-1 et la superintelligence. Les recherches directes site:x.com/i/trending remontent surtout des pages hors période. Aucune piste suffisamment étayée pour Google Gemini, Meta, xAI/Grok, Mistral, DeepSeek ou Alibaba/Qwen. Les pages et leurs titres restent à contrôler par le script."
+}
