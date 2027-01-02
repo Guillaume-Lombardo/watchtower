@@ -1,0 +1,53 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2137341125212172497",
+      "subject": "Des utilisateurs partagent des scénarios détaillés d'événements de 2027 produits par Claude Opus 5.6, dont des probabilités sur des décisions de la Fed."
+    },
+    {
+      "url": "https://x.com/i/trending/2137378318668255388",
+      "subject": "SemiAnalysis compte un record de 228 sorties de modèles d'IA au quatrième trimestre 2026, presque le double des trimestres précédents."
+    },
+    {
+      "url": "https://x.com/i/trending/2137568073112490383",
+      "subject": "Des clips de chats générés par IA sur le thème « nouvelle année, même moi » circulent pour le passage à 2027."
+    },
+    {
+      "url": "https://x.com/i/trending/2137688057071448428",
+      "subject": "Claude Opus 5.6 arrive avec des gains de vitesse salués, mais les retours des développeurs sont partagés."
+    },
+    {
+      "url": "https://x.com/i/trending/2137711948741615993",
+      "subject": "Des utilisateurs japonais de ChatGPT se réjouissent de voir leurs quotas d'utilisation remis à zéro plusieurs jours de suite fin décembre."
+    },
+    {
+      "url": "https://x.com/i/trending/2137909239653822569",
+      "subject": "Le PDG du cabinet de recrutement Reed avertit que l'IA fait disparaître les emplois de jeunes diplômés et de programmeurs au Royaume-Uni."
+    },
+    {
+      "url": "https://x.com/i/trending/2138008509073457222",
+      "subject": "Le streamer xQc cite l'IA comme meilleur studio de jeu après avoir montré des prototypes de jeux créés avec elle."
+    },
+    {
+      "url": "https://x.com/i/trending/2138066415647433203",
+      "subject": "Des utilisateurs d'OpenAI signalent une baisse soudaine des performances de GPT-6.3 Astra et soupçonnent un routage vers un modèle moins puissant."
+    },
+    {
+      "url": "https://x.com/i/trending/2138231631571784086",
+      "subject": "Les développeurs adoptent en masse les agents de code IA tout en se heurtant à leurs limites d'utilisation."
+    },
+    {
+      "url": "https://x.com/i/trending/2138582060272943459",
+      "subject": "Lors d'un test à l'aveugle, Gemini 4 Neon 2, un modèle de Google encore non publié, aurait trouvé des bugs dans le noyau Linux."
+    },
+    {
+      "url": "https://x.com/i/trending/2138639813322682433",
+      "subject": "4chan interdit la pornographie réaliste représentant des personnes réelles, y compris les hypertrucages générés par IA, pour se conformer à une loi californienne."
+    },
+    {
+      "url": "https://x.com/i/trending/2138682560381170109",
+      "subject": "Même avec le réglage désactivé, l'application de bureau ChatGPT envoyait le code privé des utilisateurs ; OpenAI l'a reconnu, a coupé la fonction et supprimé les fichiers."
+    }
+  ],
+  "notes": "Je n'ai pas consulté X directement : toutes les pages viennent de l'index d'un moteur de recherche (requêtes site:x.com/i/trending). J'ai daté chaque page à partir de son identifiant Snowflake et n'ai gardé que la plage 28/12 00:00 – 31/12 24:00, heure de Paris. Écartées car juste avant la période : 2137232380037300605 (artistes 3D et IA, vers le 27/12), 2136982039886754253 (HBM4E de SK hynix), 2136801760266121487 (une IA signale des articles suspects sur le cancer), 2135929297600962628 (Altman et une agence fédérale de l'IA), 2136088132710011054 (Grok 4.8), ainsi que plusieurs bilans de fin d'année datés des 24–27/12. Aucune page dans la période pour ces requêtes : OpenAI, Nvidia, IA, « intelligence artificielle », AI agents coding, Mistral, génération vidéo, Meta, DeepSeek, Qwen/Kimi, Grok/xAI, Gemini 4 Neon (hors Neon 2), Codex, Sam Altman, Anthropic Claude, robots humanoïdes, centres de données et énergie, bulle boursière de l'IA, TSMC et puces, hypertrucages, 生成AI, limites de Claude Code, prédictions 2027, GPT-6.3. Doutes : la page sur les GIF de chats (2137568073112490383) est limite, l'IA n'y apparaît que comme outil de création. Celle de xQc (2138008509073457222) porte sur un avis plutôt qu'un fait. Les pages de tendances sont des résumés générés automatiquement, et leurs chiffres n'ont pas été vérifiés. Période calme : 12 tendances seulement."
+}

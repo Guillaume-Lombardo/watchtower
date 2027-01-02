@@ -1,0 +1,29 @@
+{
+  "trends": [
+    {
+      "url": "https://x.com/i/trending/2137564415600029882",
+      "subject": "Tencent présente Hypa, un système qui permet aux agents de programmation de piloter des robots simulés à partir d’images de caméras."
+    },
+    {
+      "url": "https://x.com/i/trending/2137584938904129707",
+      "subject": "Lenskart dévoile ses lunettes connectées B Smart Glasses, équipées d’un assistant IA basé sur Gemini et compatible avec plus de 40 langues."
+    },
+    {
+      "url": "https://x.com/i/trending/2137654899949064594",
+      "subject": "L’utilisation du logiciel libre Foldseek par Anthropic pour ses recherches biologiques suscite une controverse autour des brevets et des restrictions imposées par Claude aux chercheurs."
+    },
+    {
+      "url": "https://x.com/i/trending/2138682560343331306",
+      "subject": "Tesla dévoile la troisième génération de son robot humanoïde Optimus dans des démonstrations autonomes reposant sur ses caméras et son IA embarquée."
+    },
+    {
+      "url": "https://x.com/i/trending/2138705487696920835",
+      "subject": "La Chine soumet à consultation publique son projet de loi sur l’intelligence artificielle, qui prévoit des obligations renforcées pour les systèmes présentant des risques majeurs."
+    },
+    {
+      "url": "https://x.com/i/trending/2138736820296769641",
+      "subject": "Anthropic et Mobile Pathways proposent gratuitement Immigration Papers Reader, un outil utilisant Claude pour analyser les documents administratifs d’immigration et repérer les échéances importantes."
+    }
+  ],
+  "notes": "Six identifiants vérifiés dans la période, en heure de Paris. Les recherches directes site:x.com/i/trending renvoient essentiellement des pages anciennes et l’ouverture des six pages X échoue. Les liens ont été retrouvés dans des résultats indirects, notamment FastToolHub et NEWS21. Les associations concernant Foldseek et Optimus sont moins certaines et nécessitent une vérification du titre. Les recherches sur OpenAI, ChatGPT, Nvidia, AMD, Meta, xAI, Mistral, DeepSeek, Alibaba et Qwen n’ont fourni aucune autre URL exploitable. Relevé non exhaustif."
+}

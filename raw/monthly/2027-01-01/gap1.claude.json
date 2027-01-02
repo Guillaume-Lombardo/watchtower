@@ -1,0 +1,237 @@
+{
+  "items": [
+    {
+      "title": "Google : du code de Gemini 4 volé pendant Noël",
+      "summary": "Dans un document déposé auprès de la SEC, Alphabet indique qu'un attaquant a volé du code de versions de Gemini 4 Hydrogen et Gemini 4 Carbon les 24 et 25 décembre. Il a utilisé les identifiants d'un employé pour entrer dans un environnement de test cloud. Selon Google, l'accès a été coupé, les modèles n'ont pas été modifiés et aucune donnée client ou d'entraînement n'a été consultée. On ne sait pas si des poids ont été emportés. L'action Alphabet a reculé d'environ 1,6 %.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-29",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html",
+      "other_urls": [
+        "https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html",
+        "https://www.pbs.org/newshour/nation/google-says-hacker-stole-gemini-4-ai-code-in-christmas-intrusion",
+        "https://gizmodo.com/two-of-googles-most-powerful-ai-models-were-hacked-over-christmas-2000858369"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "Google enquête avec les forces de l'ordre ; on ne sait pas encore si les poids des modèles ont été pris.",
+      "due_date": ""
+    },
+    {
+      "title": "Chine : le projet de loi sur l'IA en première lecture",
+      "summary": "Le projet de loi chinois sur l'intelligence artificielle a été soumis en première lecture au Comité permanent de l'Assemblée nationale populaire, réuni du 28 au 31 décembre. Le texte compte 6 chapitres et 81 articles et se veut une loi-cadre globale. Il prévoit un mécanisme national de coordination, une gouvernance graduée selon les catégories de systèmes, la gestion des risques sur tout le cycle de vie, des règles d'éthique, le soutien à l'innovation et la coopération internationale.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-28",
+      "source": "Xinhua",
+      "url": "https://english.news.cn/20261228/4bca4c36ca1e419ea215b8d95c5b98c7/c.html",
+      "other_urls": [
+        "https://www.tomshardware.com/tech-industry/artificial-intelligence/china-calls-for-international-cooperation-in-new-all-encompassing-ai-bill-draft-guardrails-have-been-in-development-since-2017"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "D'autres lectures sont nécessaires avant l'adoption ; leur calendrier n'a pas été publié.",
+      "due_date": ""
+    },
+    {
+      "title": "Singapour poursuit Megaspeed pour des serveurs Nvidia H800",
+      "summary": "Lundi 28 décembre, la justice singapourienne a retenu deux chefs d'accusation contre Megaspeed pour complot avec Aperia International en 2024. Les poursuites sont fondées sur la loi sur la confiscation des avantages du crime. Elles portent sur 512 serveurs Dell H800 (142,8 M$) et 64 serveurs Asus H800 (19,04 M$), soit 576 serveurs pour 161,84 M$. Chaque chef est passible d'une amende pouvant atteindre 1 M SGD ou le double de la valeur en cause.",
+      "category": "regulation",
+      "kind": "fait",
+      "date": "2026-12-28",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html",
+      "other_urls": [
+        "https://www.bbc.co.uk/news/articles/c6wyy9080x2mo"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "E-ae5e7651fd2c7dbf81fc",
+      "development": "Les poursuites annoncées ont bien été engagées le 28/12 : deux chefs d'accusation visant 576 serveurs H800 d'une valeur de 161,84 M$.",
+      "follow_up": "Procédure judiciaire contre Megaspeed ; aucune date d'audience n'a été communiquée.",
+      "due_date": ""
+    },
+    {
+      "title": "FT : OpenAI a brûlé 13,5 Md$ et manque ses objectifs",
+      "summary": "Selon le Financial Times, OpenAI a consommé 13,5 Md$ de trésorerie au dernier trimestre et reste en deçà de ses objectifs de revenus du quatrième trimestre. Son chiffre d'affaires annualisé avait atteint 50 Md$ l'été dernier, mais sa croissance ralentit depuis. Certains investisseurs doutent du calendrier de l'introduction en Bourse visée au premier semestre 2027. Avant l'ouverture du lundi, CoreWeave perdait 5,4 %, Nebius 4,9 % et Oracle 3,1 %.",
+      "category": "societes",
+      "kind": "rumeur",
+      "date": "2026-12-28",
+      "source": "StockAnalysis (d'après le Financial Times)",
+      "url": "https://stockanalysis.com/news/openai-burns-13-5b-trails-q4-targets/",
+      "other_urls": [
+        "https://finance.yahoo.com/technology/ai/articles/openai-revenue-growth-slows-q4-054830540.html",
+        "https://finance.yahoo.com/markets/stocks/articles/bad-news-oracle-openai-must-170602551.html",
+        "https://invezz.com/za/news/2026/12/31/why-oracle-stock-is-down-today"
+      ],
+      "importance": 4,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "Introduction en Bourse d'OpenAI visée au premier semestre 2027.",
+      "due_date": ""
+    },
+    {
+      "title": "Anthropic retire un test anti-fraude de ses applis Claude",
+      "summary": "Entre le 15 et le 27 décembre, Anthropic a testé dans Claude Desktop un dispositif de détection des réseaux de faux comptes revendus. Il touchait moins de 10 % des comptes Free, Pro, Max et Ultra. Le test collectait des données techniques sur les appareils : identifiants hachés, matériel, système, VPN ou proxy, antivirus, gestion par un employeur. Après des critiques, Anthropic l'a désactivé, a supprimé les données et retiré le code à partir des versions stable 20.3155.2 et latest 20.9373.0. Un test similaire a aussi été coupé sur iOS et Android.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-28",
+      "source": "Anthropic (Claude Help Center)",
+      "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+      "other_urls": [
+        "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps/",
+        "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "",
+      "due_date": ""
+    },
+    {
+      "title": "Proofpoint finalise le rachat de Varonis pour 6,3 Md$",
+      "summary": "Proofpoint a finalisé l'acquisition de Varonis, spécialiste de la sécurité des données, pour environ 6,3 Md$ en numéraire. L'ensemble revendique environ 3,5 Md$ de revenus récurrents annuels et plus de 16 000 clients. Proofpoint présente l'opération comme un renforcement de la protection des données et de la sécurité des agents IA en entreprise.",
+      "category": "societes",
+      "kind": "fait",
+      "date": "2026-12-28",
+      "source": "Proofpoint",
+      "url": "https://www.proofpoint.com/us/newsroom/press-releases/proofpoint-completes-acquisition-varonis",
+      "other_urls": [
+        "https://thenextweb.com/news/proofpoint-varonis-acquisition-completed-6-3bn"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "",
+      "due_date": ""
+    },
+    {
+      "title": "Moore Threads présente ses GPU S6000 et T1000",
+      "summary": "À sa conférence annuelle pour développeurs, le 29 décembre, le fabricant chinois Moore Threads a présenté le MTT S6000, un processeur d'entraînement qui calcule nativement en FP4, et le MTT T1000, destiné à l'inférence. Le serveur SGX6000H réunit 16 S6000 et 2,3 To de mémoire. Selon l'entreprise, il est environ cinq fois plus performant en entraînement que la plateforme S5000. Moore Threads annonce aussi le cluster KUAE 3.0, prévu pour des modèles de plus de 10 000 milliards de paramètres, et une architecture capable de réunir jusqu'à 100 000 GPU.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-29",
+      "source": "TechNode",
+      "url": "https://technode.com/2026/12/29/moore-threads-unveils-new-ai-training-and-inference-chips-alongside-100000-gpu-cluster/",
+      "other_urls": [
+        "https://scmp.com/tech/tech-war/article/3379696/moore-threads-targets-us-china-computing-gap-new-256-chip-ai-system",
+        "https://www.yicaiglobal.com/news/chinas-moore-threads-unveils-new-generation-gpu-products",
+        "https://wccftech.com/moore-threads-mtt-c256-super-node-mtt-s6000-gpu-faster-vs-nvidia-blackwell-kimi-k3/"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "",
+      "due_date": ""
+    },
+    {
+      "title": "Alibaba lance Qwen-Image-3.5, conçu pour les longues chaînes d'édition",
+      "summary": "Le 30 décembre, l'équipe Qwen d'Alibaba a lancé Qwen-Image-3.5, un modèle qui génère et retouche des images. Alibaba affirme que les zones non modifiées restent identiques au pixel près sur plus de 100 retouches successives ; ce chiffre n'a pas été vérifié de façon indépendante. Le modèle accepte jusqu'à 10 images de référence, contre 3 pour la version 3.0, et peut produire des images RGBA avec transparence. Il n'est disponible que par API (QwenCloud, Model Studio), sans poids téléchargeables.",
+      "category": "modeles",
+      "kind": "annonce",
+      "date": "2026-12-30",
+      "source": "Analytics India Magazine",
+      "url": "https://analyticsindiamag.com/ai-news/qwens-new-image-model-takes-on-the-challenge-of-consistent-ai-editing",
+      "other_urls": [
+        "https://alternativeto.net/news/2026/12/alibaba-s-qwen-image-3-5-promises-pixel-level-stability-through-hundreds-of-edits/",
+        "https://cryptobriefing.com/alibaba-qwen-image-3-5-image-editing-model/"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "",
+      "due_date": ""
+    },
+    {
+      "title": "Oracle emprunterait jusqu'à 15,7 Md$ pour des puces d'OpenAI",
+      "summary": "D'après The Information, Oracle pourrait utiliser une ligne de financement fournisseur de 15,7 Md$, dont Broadcom serait le prêteur, pour acheter les puces Jalapeño conçues pour OpenAI. OpenAI les louerait ensuite. Oracle et Broadcom ont chacun déclaré un prêt de ce montant, mobilisable jusqu'au 29 mars 2029 au taux annuel de 5,5 %, sans nommer l'autre partie. Reuters n'a pas pu confirmer l'information, et Semafor avance de son côté que Nvidia serait le prêteur.",
+      "category": "societes",
+      "kind": "rumeur",
+      "date": "2026-12-30",
+      "source": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/30/oracle-reportedly-borrowing-up-to-15-7b-from-broadcom-to-buy-openai-chips/",
+      "other_urls": [
+        "https://unite.ai/oracle-reportedly-secures-up-to-15-7b-broadcom-loan-for-openai-chips",
+        "https://www.proactiveinvestors.com/companies/news/1104145/oracle-said-to-be-exploring-15-7-billion-broadcom-loan-for-openai-s-jalapeno-chips-1104145.html"
+      ],
+      "importance": 3,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "",
+      "due_date": ""
+    },
+    {
+      "title": "Meta accélère l'inférence de Muse Spark Open sur AMD MI350X",
+      "summary": "Meta a appliqué ses kernels TLX, une extension de Triton, à Muse Spark Open, son modèle MoE à poids ouverts de 816 Md de paramètres dont environ 42 Md actifs, exécuté sur 8 GPU MI350X. Par rapport à SGLang 1.0.0, le temps par jeton généré baisse de 19 à 61 % (9,34 ms à 3,59 ms au batch 1) et le débit par GPU est multiplié par 1,26 à 2,6, sans perte de précision. En contrepartie, les poids occupent 186,5 Go par GPU au lieu de 87,4 Go, ce qui réduit l'espace disponible pour le cache KV.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-30",
+      "source": "PyTorch",
+      "url": "https://pytorch.org/blog/faster-muse-spark-open-decoding-on-amd-mi350x-with-tlx-kernels/",
+      "other_urls": [],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "Intégration de ces kernels dans SGLang (PR en cours) et portage sur MI450.",
+      "due_date": ""
+    },
+    {
+      "title": "PyTorch : le backward d'index_select jusqu'à 119 fois plus rapide sur AMD",
+      "summary": "Meta et AMD ont réécrit le calcul du gradient d'index_select dans PyTorch. Une réduction triée remplace les additions atomiques, qui se bloquaient mutuellement. Le gain atteint 100 fois sur MI350X et 119 fois sur MI300X, avec une accélération moyenne (géométrique) de 5,6 à 6,7 fois. En production chez Meta, le temps par étape d'entraînement baisse de 5 à 8 %.",
+      "category": "logiciel",
+      "kind": "fait",
+      "date": "2026-12-29",
+      "source": "PyTorch",
+      "url": "https://pytorch.org/blog/from-atomic-contention-to-100x-speedups-redesigning-pytorchs-index_select-backward-on-amd-gpus/",
+      "other_urls": [],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "",
+      "due_date": ""
+    },
+    {
+      "title": "Corée du Sud : un campus IA de 240 MW prévu à Chuncheon",
+      "summary": "Koramco Asset Management a annoncé le 28 décembre un consortium de neuf entreprises pour construire un campus de centres de données IA à Chuncheon. Le projet représente environ 4 000 milliards de wons. Il compte trois bâtiments de 80 MW, soit 240 MW, avec un objectif de PUE de 1,20. LG Electronics fournira le refroidissement et LS Electric l'infrastructure électrique ; GS E&C a signé une lettre d'intention pour la construction.",
+      "category": "hardware",
+      "kind": "annonce",
+      "date": "2026-12-28",
+      "source": "Seoul Economic Daily",
+      "url": "https://en.sedaily.com/market/2026/12/28/koramco-consortium-to-build-4-trillion-won-ai-data-center",
+      "other_urls": [],
+      "importance": 2,
+      "x_buzz": "inconnu",
+      "x_buzz_notes": "",
+      "prior_event_id": "",
+      "development": "",
+      "follow_up": "Début des travaux du premier bâtiment au second semestre 2027, mise en service progressive à partir de 2029.",
+      "due_date": ""
+    }
+  ],
+  "notes": "La période est courte (28-31/12) et tombe pendant les fêtes : les grands laboratoires américains n'ont annoncé aucun nouveau modèle. Je retiens 12 sujets plutôt que 16 pour éviter les sujets douteux.\n\nX n'a pas été consulté directement et aucune tendance vérifiée n'a été fournie, donc tous les x_buzz valent « inconnu ».\n\nPistes « due » :\n- Megaspeed (E-ae5e7651fd2c7dbf81fc) : poursuites confirmées le 28/12, l'item est créé.\n- Frontier Model Forum (E-1745935bdf343f28d4ac) : aucune source de la période ne confirme que l'échéance du 31/12 a été tenue. Les articles trouvés reprennent un rapport antérieur de The Information. Pas d'item ; l'échéance du 31/01/2027 (standards minimaux et comité du conseil) reste à suivre.\n\nÉcartés parce que hors période :\n- La loi américaine de modernisation des contrôles à l'export (CNBC, 27/12 ; E-527370e280e006e8386e) : aucun fait nouveau trouvé entre le 28 et le 31/12.\n- La fuite chez Mistral Vibe : clients notifiés le 24/12, confirmation à l'AFP le 27/12.\n- Le portage de Claude sur AMD MI355X en 3 jours : affirmation tirée de la présentation IPO d'Anthropic, couverte le 11/11.\n- Epoch AI sur la part de l'EUV utilisée par Nvidia : publié le 22/12.\n- Senior SWE-bench : arXiv soumis le 21/12.\n\nÉcartés faute de source vérifiable ou datée :\n- LiteLLM/React2Shell : The Hacker News en 403, date non vérifiée.\n- « AI for All » en Corée : page Yonhap inaccessible.\n- LLaDA3.0-Air-Preview / Live (inclusionAI) : seulement des blogs tiers.\n- Qwen-Audio-4 : vu seulement dans des agrégateurs.\n- Faute de source d'origine : DeepSeek/Moonshot sur Huawei Ascend (Nikkei), déclarations sous serment de chercheurs OpenAI/Anthropic (Reuters/PYMNTS), incident sur le chantier Nscale, AdalFlow sur PyPI, IndraMind/Graphext.\n\nRéserves sur les items retenus :\n- Finances d'OpenAI : article FT non trouvé, d'où une source secondaire (StockAnalysis) et kind=rumeur.\n- Qwen-Image-3.5 : la page officielle qwen.ai n'a pas pu être ouverte, d'où une source presse.\n- Gemini : le dépôt SEC d'Alphabet a été vu cité dans l'article CNBC, mais pas ouvert.\n- Test anti-fraude Anthropic : la date de publication de la page d'aide est estimée au 28/12, à partir de la fin du test (27/12) et de la couverture presse.",
+  "rechecks": []
+}

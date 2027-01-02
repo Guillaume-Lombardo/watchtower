@@ -1,0 +1,2061 @@
+{
+  "version": 2,
+  "sources": {
+    "P1": {
+      "group": "E-479aad624a0c93775df3/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "479aad624a0c93775df344964a17a634475ed1ff97360cab49b8bf453acf18b4",
+      "excerpt_sha256": "c824234488f29875a3a7ce1b52c8ef8ca23c25881945d2cc216d7e2cd58511b7"
+    },
+    "P2": {
+      "group": "E-479aad624a0c93775df3/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-04",
+      "state": "lisible",
+      "url_sha256": "5eca8860eaebf67e99754b5d692f9fa0676a1d4a8b5e0b43ac51ad3c20890ed3",
+      "excerpt_sha256": "55406c6ef427b71153cf458116b8dffd7d19a2a4ce63b7be41c4bf78b60881ec"
+    },
+    "P3": {
+      "group": "E-479aad624a0c93775df3/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-04",
+      "state": "lisible",
+      "url_sha256": "349546b5f6d2dba56e60ac7b91d4f50988a2318840d86364e591a274212138f5",
+      "excerpt_sha256": "5774acc05d4087376cfd8e59bf122186f5296f519243c82375aad7184a08ae07"
+    },
+    "P4": {
+      "group": "E-1c4d2d51ca6c13240f9c/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-11",
+      "state": "vide",
+      "url_sha256": "032e0732defc48b0ffbaa672e6ba6c2907139a589ffe043a47e4f47f2ca9e7c4",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P5": {
+      "group": "E-1c4d2d51ca6c13240f9c/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-11",
+      "state": "lisible",
+      "url_sha256": "9ce313f63a874a90af201b83e8bfa731f0aa637515a5dc2b7a8183fc9297ab2e",
+      "excerpt_sha256": "c1a1f15c3d4e749d181f4e77f37cb2f485c76861d566d97ba3ac2c2eb24b1954"
+    },
+    "P6": {
+      "group": "E-062d3412b42a21f8862c/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "lisible",
+      "url_sha256": "6a2f0cd09ef12aba0d4cd6c1b2b56f0b1d13d5d7c8b4a7296ebdbd6e9dc7c3bd",
+      "excerpt_sha256": "27ebfe5ef40cb9e96dc6e5f0209eaff7f9769cd0133d3ffdb2d89a14db66b0ef"
+    },
+    "P7": {
+      "group": "E-062d3412b42a21f8862c/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "vide",
+      "url_sha256": "36a8b508bb443e33c1d91bd756aa6bd5d40ee8d93beb445020c935715fa3fbf2",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P8": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "5685e97eef09b169923c7dd91b70557bc246f9ea3eb0b4e2e927f17abd6bc98e",
+      "excerpt_sha256": "fe91c4b4f07077808018d6ad4750021ce0b8ac79938028310646c9754aab8e19"
+    },
+    "P9": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "f210ac39a3d175f1d3e4087415b1d329bc0bb336b80e36e66047c6513f07e660",
+      "excerpt_sha256": "9218558b2accd13b42d99689c7902ec52aec4d3655fa0e7a354c44915be93eaa"
+    },
+    "P10": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "490d84ced1e119c86b65cacef678d100f299a49c6471a5f32c78db60dc41e456",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P11": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "765711412b3b96c38290420e2c402ad35c766973b77b03be18b1acd210cb8abe",
+      "excerpt_sha256": "a07521e547ce0a6c4084830cac489f6bad71b793f5f965405449000dd8381058"
+    },
+    "P12": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "vide",
+      "url_sha256": "834f367539b67835ab2deb6cd955ceb90aa15c7971e5d5218cf375be939da086",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P13": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "2b77a35026bb6a2b2673a57be99aeef1068410e015d412f1e3a7d4971874e1ec",
+      "excerpt_sha256": "fe91c4b4f07077808018d6ad4750021ce0b8ac79938028310646c9754aab8e19"
+    },
+    "P14": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "vide",
+      "url_sha256": "708bcd28bf9e0c8de4dfe506cd5e56058ac990c3e9d4a0b3663601b0e62bd0c1",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P15": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "324818f1b837d9e5ce3cb6a5ebb6b9d45698aa5f359c7cefc6a459466fbb4c33",
+      "excerpt_sha256": "b5a8d53bca4f4483ba0e409729d2f9d51b10339f59aa97f1efa92a6bd3e95eaf"
+    },
+    "P16": {
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "aca39f813eea9ac6a3e8e498da13cc048933b7374715e6fb6daaedf8491e558c",
+      "excerpt_sha256": "76f85bc38c7662282ea311ff5568d83a2d433b48b6e877e07d71b5634b9ea001"
+    },
+    "P17": {
+      "group": "E-37ed4be5160f9311afcd/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "37ed4be5160f9311afcd25ff60f54564304852005e1e54f07c7dd2c58163b9ce",
+      "excerpt_sha256": "4856ed7163f1e90d9a819c8cf4558ea98f3be0c430422e1824cf94a87841d9d9"
+    },
+    "P18": {
+      "group": "E-4f74d0be62886077cb1d/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-05",
+      "state": "lisible",
+      "url_sha256": "ac4c28c6ab04bee8b170b8fa34b5ab5c862497bc5f51676f59a220c78f38dafb",
+      "excerpt_sha256": "18a8ebb82c9e64e40ea8290d12f1661d0180a4adcda40a2425d0e10c52e183a4"
+    },
+    "P19": {
+      "group": "E-4f74d0be62886077cb1d/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "37552de4b7390d74e9cd689a66fca6f70d31b35b68be606c4c3a30bd0d20ced8",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P20": {
+      "group": "E-4f74d0be62886077cb1d/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "a0e6418ff655960fd14583f4663c63b21063e8d2a367d34f3b6a2cb69bf038a5",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P21": {
+      "group": "E-84ad7c5fd317348f41f4/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-09",
+      "state": "lisible",
+      "url_sha256": "3e0755fc39deac5b79358f7dafadd164c04a9eef88e8ced1a7a6695cf4a29706",
+      "excerpt_sha256": "49e095f72b5ba5e5e7c634692a3b01b71082b97da3b6f5a19cfc6cce606f7ca6"
+    },
+    "P22": {
+      "group": "E-84ad7c5fd317348f41f4/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "8d91074adb120c6226f921c0a8c3d0a61284ded18cfe91132ca0bff943383fcd",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P23": {
+      "group": "E-84ad7c5fd317348f41f4/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-10",
+      "state": "lisible",
+      "url_sha256": "3b01b4ff8f28bc7b0a16875f3562805a60099921fb951545b0ed47515dbb83a2",
+      "excerpt_sha256": "d474848e382288c1f88e414c6d9f7d6c602450b9e59b48aab175cd79ffe540b0"
+    },
+    "P24": {
+      "group": "E-84ad7c5fd317348f41f4/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "a4c35fab6bd01039b89acbeafb388bd1b0d1627dc586cd388fc475a28223fa32",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P25": {
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "lisible",
+      "url_sha256": "6aae74b0d84b27f31e85bd0d2e018e282d085398119584a19fc1b6726402644c",
+      "excerpt_sha256": "ccd74ef81a5dc25cf21455c44530e5375c7b293a9b0f5ad5d55bcaa93b5b7c7a"
+    },
+    "P26": {
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "d4c5646a9513b68318b99bf30243c95b78df66ce4e8da8a88ff427c653c4e659",
+      "excerpt_sha256": "8426aa447a542af352a2992dfa7ce1360414b5cdd96aed9991e9a75352ec54b2"
+    },
+    "P27": {
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "vide",
+      "url_sha256": "246228af095f3c3e952ee7c789f186125c28263274f4a3d65a86b56687482c76",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P28": {
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "lisible",
+      "url_sha256": "a7698175fa0aa77818f3f35c6c5eef40c8982353e2272dd125e8deaa46765669",
+      "excerpt_sha256": "1882156ae51ac830a6cdbaea6f9bd43206b5f6ff66946b6a22a0c158dba85f28"
+    },
+    "P29": {
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "ce70a1595fd3f64bf1a9780dfb581fb6ade6a4e7e3167d9005d0f1d259447ec1",
+      "excerpt_sha256": "31842029b87bcf1594c9e3bc291a6e82138b3336baf3971844f54ec7d1ecc8a5"
+    },
+    "P30": {
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "85d0a198e9daa68c6c4fb5cf92b17917ce7a0348e44357235fbf18190e80b752",
+      "excerpt_sha256": "410f7e19a66ac3d6539da244832a40aa61eb84af408061f3a83538c915dfe292"
+    },
+    "P31": {
+      "group": "E-51f0ff26981f7338332f/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "25e4b54cabeba130018dfeac4a75961e1ab30811baf0a3fa21a96b48f5b1801f",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P32": {
+      "group": "E-512cddde5db88bf42507/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-30",
+      "state": "lisible",
+      "url_sha256": "cb29c25df9bbf10fb89839824c2a247103b6411f30f5a85d07344c921b37ef64",
+      "excerpt_sha256": "179132416b0a12f58383b7c974a1e632cfc8fa9343c74bfc9ed3e76115c592e9"
+    },
+    "P33": {
+      "group": "E-78e081df22d31bcfe384/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "78e081df22d31bcfe3841d03104e6623b779ec00d09866647a7f3206cca43963",
+      "excerpt_sha256": "60d93ce34acb6617469c50c2d847176fac18a5c8118606edbfa027fe2e09d0b3"
+    },
+    "P34": {
+      "group": "E-78e081df22d31bcfe384/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-03",
+      "state": "lisible",
+      "url_sha256": "a184b16c4112a27ad7a2b1f7b2209a9d336bd4c2372d465d56e18a1052169b5b",
+      "excerpt_sha256": "1bd23c69eaee4cd670a8c9e7e0f11aad7402556df7a34c700df84a3e90b7529a"
+    },
+    "P35": {
+      "group": "E-78e081df22d31bcfe384/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-02",
+      "state": "lisible",
+      "url_sha256": "1523e73253bc76cade7bc83dab46bc063ac3da931541dd005ae241615d320bfb",
+      "excerpt_sha256": "9eb1a7631e8f8e1c8d1d4cc13bd180773ff2178d068d6255a4e4b94886b07864"
+    },
+    "P36": {
+      "group": "E-c530ccf1893932c2fbed/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "1a6b30badb691c99ca779e380edb7063938e470d1f71b4ebc2caf892e8422df4",
+      "excerpt_sha256": "2608d73e41fe9e2a976c019cfea2b8497a09262b31f5e80893c7a32165cddaed"
+    },
+    "P37": {
+      "group": "E-c530ccf1893932c2fbed/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "797817fd88ce06a17471d122e8424e41200e3eb6434fa9494aae06271a3875e6",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P38": {
+      "group": "E-1c49b09c479ce4ba9c9c/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "lisible",
+      "url_sha256": "1c49b09c479ce4ba9c9c97fb2cff644b3663ad08655bf3b087619eb2bd5754a7",
+      "excerpt_sha256": "e255df07bd80920fbed59c8635b64c166c101af2bf5df65869166c313883b9a9"
+    },
+    "P39": {
+      "group": "E-51f0ff26981f7338332f/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-23",
+      "state": "lisible",
+      "url_sha256": "4fab33da78714cc20d4d123fce384cd72a33a76d263d67cd14414a13e7cb4e74",
+      "excerpt_sha256": "790643d38f1739e6c7a90b32cda05ea8c0f01d8ed33a5f50dc0505846c7f6a6f"
+    },
+    "P40": {
+      "group": "E-51f0ff26981f7338332f/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "13bf1cf846f5b04ccb1f55b97999b6b55bf3d0a359856fff6e569a50ede2f537",
+      "excerpt_sha256": "07fe8ff64dbc44af8aa9676b321ab56ef3c819d545c231278241f337257c9401"
+    },
+    "P41": {
+      "group": "E-51f0ff26981f7338332f/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "a2414a72c06a52f3c87bbd6a4ba9c622350ac5deaafc341fbbedb301a7057a01",
+      "excerpt_sha256": "c161fb63f1827aedf851cb5d8e7423a2245acee4cb78b458e7b9a65f7c6983b6"
+    },
+    "P42": {
+      "group": "E-51f0ff26981f7338332f/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-24",
+      "state": "lisible",
+      "url_sha256": "7e12c791861cb19e1b334abe4d50ec84569e6438f58528defae6ddd1c00d1fcf",
+      "excerpt_sha256": "2f513c942503813cf7556c00bf96866d367c3dda275e9ecd5d11eb735aec9d7e"
+    },
+    "P43": {
+      "group": "E-a9bb8718d103af4c3943/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "a9bb8718d103af4c394370db3d35a47fc8bc4beb0cf85b82825eeea6a10feba5",
+      "excerpt_sha256": "50568947d02accb14373430c71e47a9550cd9d680b5b04e37055c4de1172cddf"
+    },
+    "P44": {
+      "group": "E-a9bb8718d103af4c3943/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "3e78200b918eaebb663966d00a3979199dd7879707fdb353b2ca3655b26a0a33",
+      "excerpt_sha256": "5441dbcfa8085b42ed441ed89b6a78612b6dd816b88c842a5a6a41f6add76bd3"
+    },
+    "P45": {
+      "group": "E-a9bb8718d103af4c3943/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "60dc8d84e62b0b8529ffec279c00ee1a0692b9ac13c6300b74c567e38273861e",
+      "excerpt_sha256": "c81065164a0fc965382c8fa71de023167922c7017ed0a0707cfb4c7d72a70e9c"
+    },
+    "P46": {
+      "group": "E-8ebd55e3b7715af61491/weekly/2026-12-07",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "vide",
+      "url_sha256": "43cd10905ad9ed44a17a9b518bd098db5668089b00eee8b682fb7beccba21c30",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P47": {
+      "group": "E-8ebd55e3b7715af61491/weekly/2026-12-07",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "lisible",
+      "url_sha256": "75451042c4be0bfdf34b6eafb4c6735cbd231a3c37749506f6b4260aed6cb503",
+      "excerpt_sha256": "36b4c2444e7fc0ab56470203a2cc61c6af3861f6faa094c4220df142253699d8"
+    },
+    "P48": {
+      "group": "E-8ebd55e3b7715af61491/weekly/2026-12-07",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "vide",
+      "url_sha256": "1086b484edf5f024b7edc1de94da95de5d9bbb16066bc669bc14c8cc8e60e80a",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P49": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "527370e280e006e8386ee00796aa622ab82b69d27f725c103ae4259c66358768",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P50": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "1bf20978d779c770cb078693bc02974a8b049a0ad360b5368fd7133e003c305c",
+      "excerpt_sha256": "0c17d0e3fcbfe7f236433dc3e8421d6a2623cdd3c891c25498a419bb6b02dea7"
+    },
+    "P51": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "8ed55d6b6bb2e8141b65fb5342cb7b5e5ee582fb8f5203cf123b1da6d9f59f91",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P52": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "dd89083948c4b67157c39ac61ae5ab6b3ae94de2d88b67b407b6723577670f9b",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P53": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-27",
+      "state": "lisible",
+      "url_sha256": "4a33dd76afdfcf30b3f123173b3cc32d46b9d0834dea6c26ead0f3657be6335b",
+      "excerpt_sha256": "9ed49702f10e3ef39a7fc3801bde1241448a67660b04f35b132031b6eb9f00c6"
+    },
+    "P54": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-22",
+      "state": "lisible",
+      "url_sha256": "73b4505f275a03647b2f69bdb2ba6a8c6b827bc9d59fa201e4ef58a3c3df484d",
+      "excerpt_sha256": "317b919200e4b572b5bae978b41cf2f019c36f01aba3440ea01dcad409dde36c"
+    },
+    "P55": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "6eb9fcef34bc6219b021a29cb0382974451617dc698e5b3c172eab43de286061",
+      "excerpt_sha256": "6a0684e7856b5573c259678788d8da47d872790568ef7d51dde7bc5401bd03d8"
+    },
+    "P56": {
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-25",
+      "state": "lisible",
+      "url_sha256": "250392ef09c9c58444c0203688b10b0d69dcd9b05605fdb31a6d42ecafa58702",
+      "excerpt_sha256": "1c5ef3563855faffd80b5353dd40fdeeb2420facc9cc131c6a8596ed66465ad1"
+    },
+    "P57": {
+      "group": "E-d0420853095f13f5967e/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "vide",
+      "url_sha256": "831bfd1e24bffca0190c02849e7fa37a9d5cb875d9d75112f2a03702e06ab3de",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P58": {
+      "group": "E-d0420853095f13f5967e/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "c10063be01f5ca2d73f64f9dd85183624f729af84c997ee3bf0292f1a15b3aeb",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P59": {
+      "group": "E-d0420853095f13f5967e/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "lisible",
+      "url_sha256": "33995e74c5157bc4337f2bccc3ae12dc78f13a447bd9f47126e2e503a1fb629b",
+      "excerpt_sha256": "2f872a64de62476fe4b5bbd910abd3c25e3152e0fd4758df15666ee2449c5c0d"
+    },
+    "P60": {
+      "group": "E-d0420853095f13f5967e/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "f192ce03f7f58e09096a6694c402c76e330d987427b4ce8b3c8a8996fa416d9e",
+      "excerpt_sha256": "39c2d2b4aa4bb6806a09310149582b9bb3b4dd8a8d80f5f68c6b31e5583579b9"
+    },
+    "P61": {
+      "group": "E-d0420853095f13f5967e/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "vide",
+      "url_sha256": "3d7f48b37d48b68bb2967b9488c01037b13b906f1e12ad9bcd4458dbd86ea2a9",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P62": {
+      "group": "E-61acb7861cd95bf816f3/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-16",
+      "state": "lisible",
+      "url_sha256": "2cf9d96c2fad4118872817a78b128c1375e06203326e03fd0e94387aa89ecaf2",
+      "excerpt_sha256": "d466c23c901c10255cd1209dded7be744b1776713bff778c0bb93df64d5d4bc6"
+    },
+    "P63": {
+      "group": "E-61acb7861cd95bf816f3/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "lisible",
+      "url_sha256": "7fbfe78b4ab79ceb5b32dc2ee071a41a8c71cb66dd4ffda68a28f81f19ddbf64",
+      "excerpt_sha256": "c3fbe52844b626b11b69ac01a74c5feec449a696337d9c5866eca28a6b0ca160"
+    },
+    "P64": {
+      "group": "E-76db316bfc8eb9d98641/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "76db316bfc8eb9d986417263be9e129420799a9159100867b7f60de86984bb82",
+      "excerpt_sha256": "7583cf49bd696698ec0783648deb94f5eb29f0a3726042fbb93602b66c8ad4f0"
+    },
+    "P65": {
+      "group": "E-76db316bfc8eb9d98641/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "ac61ac2f2684fb131beb3b58272b0b26c3cf54f8ff6d7153c40fdc176cdc31d4",
+      "excerpt_sha256": "27c47f1f067115f2683860138ef96b4c479c659c29082825bf1d0a3651e96af3"
+    },
+    "P66": {
+      "group": "E-76db316bfc8eb9d98641/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "c861409a64b0fc233fbc5205cb7ee60568db9ec1f29ecb882754222a74848d40",
+      "excerpt_sha256": "47769d0b8da6a76479eb7871662a571b7eeaadf657be31fb0ee07197e89ecf8f"
+    },
+    "P67": {
+      "group": "E-88f5bfc0a828ea1a25fb/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "55ec1bd4e6a6cc10ad18662d5c4d2ebdb4752ae972bf25ba753d963325bc0773",
+      "excerpt_sha256": "ddbc7593d168ddd0be4a8a8b58381436ad0d6aa6ce2e78c6bfa9957a6b2bcfef"
+    },
+    "P68": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "9935b53850acd7226995d22619fd9ce2acbb4a5531c178cd8544a5366a4230f1",
+      "excerpt_sha256": "91c6794c814f19bf757f91bb737becfe5dd55ceac8bef0938a8c7a4ba80f3d14"
+    },
+    "P69": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "73c4a70be09a06ebdc51f17bacf4b87cda8f5a2d3d16d02999b736c6d9b46144",
+      "excerpt_sha256": "6217d854f104ff0083243cf7b7eaa414f5a97ea31de88d25f2ceec46a9a1e3fe"
+    },
+    "P70": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "7686e777aa8296aa1571d7e93b061b4f5ec97fd32b95b687915d7522fbb78ff2",
+      "excerpt_sha256": "c6249c8064e3f6be0a032fb2bdeb65998fc45d40a07380edeb667c41be9ce084"
+    },
+    "P71": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "7c825765ca7384c2b9af201f68bd5efbdd9876541cc1cb4a1dab276e2f15b384",
+      "excerpt_sha256": "2c62c3e172efcc9f872d6c8bb9928a79c0bb13217d5f099b474e33b4c87f4717"
+    },
+    "P72": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "81af4077ca019f918755461a3bff9ec786ce7f330ac0ec684591507045b71e77",
+      "excerpt_sha256": "7506b410e7f3e232b4454d49b5ae76ece3c5980aafd5fdcc86ecf856180f7183"
+    },
+    "P73": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "e10c0e8101b0148313002ec48631a61010227921733df4e889d1b58199c9aa25",
+      "excerpt_sha256": "7e5b9abc0252f8eb8c4deefff805556bdbdf20024be87dbe5378ae0e0f6e0d9e"
+    },
+    "P74": {
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "13b617d91db3f0cbbb88c7547f5b573190806a17219941df948252e0bdffd07d",
+      "excerpt_sha256": "8eadc91f257236239d3300801eb77586d6320324061acf02bc31a555933cbcde"
+    },
+    "P75": {
+      "group": "E-bbc9f70e777a5d3f8d06/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "d5f66f509930544b5d8f0171ff4f6709e88387e43446b19f1ded24840fa4d245",
+      "excerpt_sha256": "4ab4572bbab69c6979024afc80dcc4ceb5bb028d8fdf03f8fba6af8deaf9579d"
+    },
+    "P76": {
+      "group": "E-e60c249c3f8a0ed886bf/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-22",
+      "state": "lisible",
+      "url_sha256": "461a02f173496a88ffec519f399b45c9cb8ab6c0465cc1f3db4ba62c8112dc30",
+      "excerpt_sha256": "d8de2d42489f49149082106c3b044734c666b057aa5f2be3ace48a3435e5659a"
+    },
+    "P77": {
+      "group": "E-e60c249c3f8a0ed886bf/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-22",
+      "state": "lisible",
+      "url_sha256": "4e500dda649890ce60e4465bb88dc6bc2419d7224b1eca091f665e7363c04214",
+      "excerpt_sha256": "aef4a13942af5aad9f70db04b83761a3231477680733af6f908f5f41204aed7b"
+    },
+    "P78": {
+      "group": "E-e60c249c3f8a0ed886bf/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "08f077634358c36a194f83ac26780fb479a71b4a31db7adb0ac1ada0bbf0925a",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P79": {
+      "group": "E-c682aa497b42880ae9c8/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "d6aa18c5f02ff355fee80d7ced14b5579d5b3ec1c3d093a06dc3f05f060300a2",
+      "excerpt_sha256": "715ecfe196614f7c7b7b4ffa0d3c5976a617268b2f973c910495791a60ab268f"
+    },
+    "P80": {
+      "group": "E-c682aa497b42880ae9c8/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "5ecac2b38853e0746bb6810908fba441b9766fd2000ef7fcbc0b4a71cb99858d",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P81": {
+      "group": "E-c682aa497b42880ae9c8/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-19",
+      "state": "lisible",
+      "url_sha256": "0a870308593e5534fc81161b1980bb1e4d97a48f99f0ba72816ef07ba116f771",
+      "excerpt_sha256": "3e8ade154bf929dd75b7420ff1894b641c2a8ac3a48aa48a47cb29fddfe84b69"
+    },
+    "P82": {
+      "group": "E-c682aa497b42880ae9c8/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-20",
+      "state": "lisible",
+      "url_sha256": "cc6ba3c13bfe226c647779b7dc41d59cd82821554479e3f91fb8a2a5742e8cd7",
+      "excerpt_sha256": "79720d255a0772d1dde323f900e873c8e652066eb2efd74f7bc32f1bd58b8e0c"
+    },
+    "P83": {
+      "group": "E-c682aa497b42880ae9c8/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-19",
+      "state": "lisible",
+      "url_sha256": "67f4049ac9cc5ad1d1b8c44b7033abf21501250488959875e42a39cc45640595",
+      "excerpt_sha256": "747a63805abaff9e70f5ea71f93951336a7ad233b8ef2c1ef4b1c531fe3a44ab"
+    },
+    "P84": {
+      "group": "E-db0dc8bb8f4891559202/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-14",
+      "state": "lisible",
+      "url_sha256": "d508b7de7adced7db5e681573e86236f91892b29324d53a3b6691e22e3fd8275",
+      "excerpt_sha256": "73efb147cfef55b72f4e42a6c693e0e89dd2e9e73fa2aaeb7745404be8641342"
+    },
+    "P85": {
+      "group": "E-db0dc8bb8f4891559202/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-15",
+      "state": "lisible",
+      "url_sha256": "1493bd559ede7c868d312105e097a395415d1cc5cb76367b12024085e381c439",
+      "excerpt_sha256": "927c354e928d7785dc3091bffe94402471c87e949c2b269f08a6a75f4ee3bee5"
+    },
+    "P86": {
+      "group": "E-db0dc8bb8f4891559202/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-15",
+      "state": "lisible",
+      "url_sha256": "8c783b6c591300f7a79841bd200a5030f009f5c7243cf87feadb3abaa36ca5af",
+      "excerpt_sha256": "6532ddf98473ec24730c8d317e2495434ae8ae5857c82b3cedae7e37766c52f8"
+    },
+    "P87": {
+      "group": "E-eb82e4058c09b5b90f57/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "eb82e4058c09b5b90f5731bbecbacdd42bddb8682581c8bb29d2a41aee3e0603",
+      "excerpt_sha256": "da934eb513a930c7587767f00327cdea7580ec3797cc4dd413b86975bf85f0d4"
+    },
+    "P88": {
+      "group": "E-eb82e4058c09b5b90f57/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "ff6a9d3ae94fffbf22ba8f4f2bee1328241ff1a7bf771b1583ce1986db16d039",
+      "excerpt_sha256": "b949a574a6c3e6c315759a156f10d3450c4285dbfe4cb830c16ed6a700f5d8c1"
+    },
+    "P89": {
+      "group": "E-eb82e4058c09b5b90f57/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-19",
+      "state": "lisible",
+      "url_sha256": "68cbad354f805603c4d5fd9647dd5b7aeb542618ce5e255aae8d50ca4be349ac",
+      "excerpt_sha256": "9dae18179bb6090eb823f670aaaade69bda0931b911b429ca7079ff51623a3b1"
+    },
+    "P90": {
+      "group": "E-f6243db8f5221e9ff7d0/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "8750cd44c2b913f910fde1a15422cada1920f35d5d6fc1e503a3d66642c87f9d",
+      "excerpt_sha256": "cf9cecb703ba7efba84ef4e985e2c1d423bbf4dd90f191d452b8ad73f28b3c94"
+    },
+    "P91": {
+      "group": "E-f6243db8f5221e9ff7d0/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "050531955e6e3c091bb9e2093e4002c8cec62b2c54de2c82d61a738e44a25eb0",
+      "excerpt_sha256": "4ab500fcc1182b646c8f16cd98d284ad6b3656d0ad9cb17560bec72222b287f0"
+    },
+    "P92": {
+      "group": "E-f6243db8f5221e9ff7d0/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-15",
+      "state": "vide",
+      "url_sha256": "5fcf4468336bbf65d7acf51583221b160a35b199a4b09a70e45d7fa00cc97ffb",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P93": {
+      "group": "E-f967e5edfc14d7843303/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "vide",
+      "url_sha256": "722e9c0cb4e8c1dfe14edd218014eb5c11d6a116fa1619fcfd99f6c4d6c63cf4",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P94": {
+      "group": "E-018cfb5ce1ee302c1fc6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "14411d10c3863f8f940dbc8fb1eed2e7882022833d98f5764348894df46687fa",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P95": {
+      "group": "E-018cfb5ce1ee302c1fc6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-06",
+      "state": "lisible",
+      "url_sha256": "2d6c2075d0df0d3aefee2275331db91934444b6aa32dbe4664efefc158976e40",
+      "excerpt_sha256": "3fe1bd1b8d4af3369a13149423f4f0bf0208969e888a43db182d8ac5c4259bf3"
+    },
+    "P96": {
+      "group": "E-0bb09edb472f7b413053/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-11",
+      "state": "lisible",
+      "url_sha256": "00a19eaafc38d42f029773f1138480276264a029f603050369b5eaa8f843413d",
+      "excerpt_sha256": "0d3b168ef5bc26cb7db3a361caada6b6d2850c816e83bdaab3123ebb3c75aff5"
+    },
+    "P97": {
+      "group": "E-016b890a6914cff8a663/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-14",
+      "state": "lisible",
+      "url_sha256": "5326e922b692b09c57613d533c88e2a9d2c7573bf4828901f8e6044e2f4015c4",
+      "excerpt_sha256": "246c740cb6addd59afae5c32c10a332bd7437cc42a1741f1d13cb2ecafcd8d65"
+    },
+    "P98": {
+      "group": "E-016b890a6914cff8a663/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-15",
+      "state": "lisible",
+      "url_sha256": "52ac6c5ef3acbf71b8fb4f14978146ae2826b8cffba161c4d3ca616496fddeae",
+      "excerpt_sha256": "5973c9380fb75487bbd30126e23f9c48bf77052af663c32bc5f85160e8982848"
+    },
+    "P99": {
+      "group": "E-1094b1836948ecb24258/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-23",
+      "state": "lisible",
+      "url_sha256": "dc1dc7af7957ebced499f4ec9bff16944dd5f05b0070caca6bdb60b0f4ce9308",
+      "excerpt_sha256": "8a5ad060491e1659ed16919bb0691fed875c2c29dfb7e67555da837b53c271ed"
+    },
+    "P100": {
+      "group": "E-1094b1836948ecb24258/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-23",
+      "state": "vide",
+      "url_sha256": "d6a78d107a7a2ba04ffc3252955e2eedec5b4dd94bee103c53408e271cd50cf6",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P101": {
+      "group": "E-089a5598e5e8bda8c2da/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-29",
+      "state": "lisible",
+      "url_sha256": "c31ad91e91a569819124a5016afbe59115b5be8fbe61f5bfba182d4c3e72c250",
+      "excerpt_sha256": "c733b514aa42dc411f1743c679e7f6878d5120fc8ec313b84814cea0f593e440"
+    },
+    "P102": {
+      "group": "E-089a5598e5e8bda8c2da/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-30",
+      "state": "lisible",
+      "url_sha256": "83a40433600f1a07aa039cdbe33875487031f90ea1d99c65b64716e17f2aed73",
+      "excerpt_sha256": "c651b1535b7c94c3238a7535ed2ab795df311119957345e975a14d39e4ebbff1"
+    },
+    "P103": {
+      "group": "E-089a5598e5e8bda8c2da/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-29",
+      "state": "lisible",
+      "url_sha256": "3e7721d3517200becca3d15a008a25aa44e7511b05268025cf0c1150fefa154e",
+      "excerpt_sha256": "87a7f6d8c49509fcff74d9175df6204a988bd128d7e2cf4e67b3474b48b3882a"
+    },
+    "P104": {
+      "group": "E-02aec8b53abe4b2322f6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-02",
+      "state": "lisible",
+      "url_sha256": "d89450edde032882054ddd2e4695bc742980547a7d7b7a7654c55e457dae03a4",
+      "excerpt_sha256": "d1d9c0ef1d89c09c5e27b7df04f1b03dc4a99c514f57be29050499117c9c36f4"
+    },
+    "P105": {
+      "group": "E-02aec8b53abe4b2322f6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "f8586b0c4784161d298ce30d737b3a08b4a9500612a4dc4cdc23490c1c21c39b",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P106": {
+      "group": "E-02aec8b53abe4b2322f6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-02",
+      "state": "lisible",
+      "url_sha256": "80a6353c64b6577956c73f9f49966101c4919363299d1de4b9fcc5b6c02f3399",
+      "excerpt_sha256": "a6a96b0d4f99a449bda4bdbe12d29b39a941dc777417e285d0607004ddb23d1a"
+    },
+    "P107": {
+      "group": "E-02aec8b53abe4b2322f6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-02",
+      "state": "lisible",
+      "url_sha256": "3d772682a7a643ec7e4cacef5b3d3c2311d1d9c7ec97d723b96e09b9e4fa57a2",
+      "excerpt_sha256": "39c45487e5bc01fe885145e1065f5f7fb19ef598115a921d43901690cffeefd3"
+    },
+    "P108": {
+      "group": "E-110230cae1d7879f2b8d/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-07",
+      "state": "lisible",
+      "url_sha256": "ec91f2dd3ed1c7a4556183501b02608134a72cf2827264ff0de57a6ff08c8935",
+      "excerpt_sha256": "cf49a71f8d3eb727f763cb7519e1027019d94a062d3c42971e75bb4e4f4ac225"
+    },
+    "P109": {
+      "group": "E-110230cae1d7879f2b8d/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-08",
+      "state": "lisible",
+      "url_sha256": "828e49b08273297df27730f69b4ad0046c22e9b33955c0b5a5550515d34468a7",
+      "excerpt_sha256": "7216c07a1945c5dde6c88931c9aaf7ab51711aecf3a2c636e6e6fa9f9ba59219"
+    },
+    "P110": {
+      "group": "E-12e20874733c4a600e9e/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-15",
+      "state": "lisible",
+      "url_sha256": "12e20874733c4a600e9e3bdf544132176c28a48bfa0b9a5846ee968a0600a70f",
+      "excerpt_sha256": "e088ef4afcd10c73d4d52f9b63fd91147077b8aa0032f60a8232582bb03edd5b"
+    },
+    "P111": {
+      "group": "E-12e20874733c4a600e9e/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-17",
+      "state": "lisible",
+      "url_sha256": "a12bc9dd0fdde736c93cae2fbfaf1ca07e6d3969a244dc832a120a02319b36c6",
+      "excerpt_sha256": "bc71b915c092bfd3d8d935fc3d293a07a724c02e862923c71d769804ff038f78"
+    },
+    "P112": {
+      "group": "E-1745935bdf343f28d4ac/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-25",
+      "state": "lisible",
+      "url_sha256": "1745935bdf343f28d4ac2d58d93ff730c5d5721646c60af53e3bec004901c6c1",
+      "excerpt_sha256": "1c0ced7a30708412a59840096982e0f694c4102e05817f5482a74da8acfbd3ba"
+    },
+    "P113": {
+      "group": "E-1745935bdf343f28d4ac/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "51411ca97042c69cd28efcbf11cd9155cf1f7d063fe999d354ce6c308eca51c4",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P114": {
+      "group": "E-1973936bc99312f5d1b3/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "dcd862e16c4fb6f775075ff123e72cf9499c9ad50383f567b68025a552c55a98",
+      "excerpt_sha256": "bc9dcd96ff7aa83c45509a675b53fa06a3989e2d59e894b82b596f622ae87edf"
+    },
+    "P115": {
+      "group": "E-0d568c1a5d933fa70ba9/weekly/2026-12-07",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "0d568c1a5d933fa70ba9a6627f2e732143b885e40d67d7077407ccbc0ceb37d9",
+      "excerpt_sha256": "d5878e570b11d806fdfc0e0ada8a6bde5e4add328cd6926dac732e13d9455b7d"
+    },
+    "P116": {
+      "group": "E-1b61f1688c13977eba52/weekly/2026-12-14",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-10",
+      "state": "lisible",
+      "url_sha256": "88ab0d834e140996004aa71005ddaa60d767962807d7db211f9ef937edffc6c2",
+      "excerpt_sha256": "e8b40a940ace5e2096509fdfd5632d0053cc62932a6352d780855d3cc1167b1e"
+    },
+    "P117": {
+      "group": "E-297804c941d40c1c012f/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-15",
+      "state": "lisible",
+      "url_sha256": "de49231804aa7eeeb22f0913170105115ac272fcff0c8c697ee635424a258421",
+      "excerpt_sha256": "748b53e08224100b71b72990588dfd7368b8cd7d4cdfefef6a8eb8e6fdb1b12e"
+    },
+    "P118": {
+      "group": "E-24a2d36eb1572164c283/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "6677ca962a88561cca3a2b254e7bd489e334d73aae9527111c88b9009c78e486",
+      "excerpt_sha256": "2f9ebd2ec0180f66f11c8727ceb6c8bff2db59c278a05ba4bfcafa3b0b6238de"
+    },
+    "P119": {
+      "group": "E-24a2d36eb1572164c283/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-23",
+      "state": "lisible",
+      "url_sha256": "e14ff74f75b2a4905da328e6fb738b43a175f388a0cc8bce3343d60fdcb6598f",
+      "excerpt_sha256": "6a615858fa59b2f374ce77036d85ea7fc0ce21610ae723342b63a455e64c9211"
+    },
+    "P120": {
+      "group": "E-3cfa73182bdf7682f869/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-28",
+      "state": "lisible",
+      "url_sha256": "944d15869bd10b2bf0eccf057b1f3429e8ecda1beec3de9c66a34c5b5de3e971",
+      "excerpt_sha256": "8ea87b12d1c30bbb7f1738dfe14879a8bb64c27430adddae4db360b1b317a69a"
+    },
+    "P121": {
+      "group": "E-3cfa73182bdf7682f869/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-29",
+      "state": "lisible",
+      "url_sha256": "b0e91c5730b54e266315a81f18f36bd4084a73e683afb404a3786ddea6c78439",
+      "excerpt_sha256": "f6318302fb88862d46d7a6ef7eca584bad75866163421c9ad215015b513acf1f"
+    },
+    "P122": {
+      "group": "E-19e57c118e79ba40364a/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-01",
+      "state": "lisible",
+      "url_sha256": "19e57c118e79ba40364afa2fb4f8b749e7a88b1c1e5889fae6ee4d59e9039a1a",
+      "excerpt_sha256": "d6b2bd44323cd9df9ca10e705a956acec4665ec0601065cd18c188059f1cf794"
+    },
+    "P123": {
+      "group": "E-269a7f899c2ea9102849/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "ab2a21062e3defee005bdd99baedd3a9f20ccec111e3891c910d7fa079068fe4",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P124": {
+      "group": "E-269a7f899c2ea9102849/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-11",
+      "state": "lisible",
+      "url_sha256": "9c3d7a214e2d19c5d34471fb186db39e20a53cca37e3e83cc1b2d2e4ae189f22",
+      "excerpt_sha256": "9394ab35c21ef27590fbbe5fef567f5bd288b501acdd27e8dd483ff973c7c2ad"
+    },
+    "P125": {
+      "group": "E-2d3789acac50136e2c3e/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-16",
+      "state": "lisible",
+      "url_sha256": "604b7ae9f863c963b2b277f80986deb2b64425ae9fdcc90bb651771b08fb2f52",
+      "excerpt_sha256": "e20705ecbdcad229e9c9700bedbc6a8ef1a0d1ff950ce34ad130edd333096574"
+    },
+    "P126": {
+      "group": "E-2f709147717782677902/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-23",
+      "state": "lisible",
+      "url_sha256": "b7ce40b51f2cb612504e5628c79153b5c68d072017685b316ccac63f146ce9b5",
+      "excerpt_sha256": "24f5a15080685862215b9a376b458c6069b9fab071a410010f18a337eeaef6fc"
+    },
+    "P127": {
+      "group": "E-ae5e7651fd2c7dbf81fc/monthly/2027-01-01",
+      "role": "source",
+      "origin": "update",
+      "date": "2026-12-28",
+      "state": "lisible",
+      "url_sha256": "8c285da8506932d813b497354a88ff6e878b03ca34d282f19a4492e79dcc7119",
+      "excerpt_sha256": "3234fe4516bc90ef62dc53c1ac5401121d765abf4532b208d8d1840e13da9c5b"
+    },
+    "P128": {
+      "group": "E-30276b8a07a7ab85af9f/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-04",
+      "state": "lisible",
+      "url_sha256": "cca91603ca9551ccf306c8edbe927bedbd740dd6fb12f0499987e7a77bb21c06",
+      "excerpt_sha256": "a10f9ba4e3817c1339449ed848b69a417a4a1b1e71a1c66e03d1501cd0871fae"
+    },
+    "P129": {
+      "group": "E-30276b8a07a7ab85af9f/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-04",
+      "state": "vide",
+      "url_sha256": "92375451e55c55dcc9e79a5cb714340fb93e9faa5735eacfafb9a0374a77297e",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P130": {
+      "group": "E-2b91a7919fb6c3d2026c/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "vide",
+      "url_sha256": "7029c1bb7a2db77c174b01763eb206852c42d0473c6af25d13b12804ec43ad7d",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P131": {
+      "group": "E-2b91a7919fb6c3d2026c/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-09",
+      "state": "lisible",
+      "url_sha256": "5716b2b25028f9b750f6bb4cd7abfcd6e6696a08c9de8d86f717246c19c2f0a0",
+      "excerpt_sha256": "26ea13531247e917276665d06ceec1ee2838705392e51d05b2d935e8ce90ce35"
+    },
+    "P132": {
+      "group": "E-34df72a85a47fe4387e5/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "a4659af71a9ccb7505d76fa108a2c8fd72403b328c0bd0f570f893f56aa36652",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P133": {
+      "group": "E-34df72a85a47fe4387e5/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-18",
+      "state": "lisible",
+      "url_sha256": "42710faa49aa2de9579b8390ec876275422092a5c3821bf40faf8dc56b7583a7",
+      "excerpt_sha256": "07b4c0faf9bdf1027ca310edd0ae87ea84500ea02ad4e15bb56cc7e8af0850c3"
+    },
+    "P134": {
+      "group": "E-36abcb2e27cffa71f65d/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "dddb47cfb9befdde06702ce4ca9dd16ad3a727ac51014fa7eb412c01686af059",
+      "excerpt_sha256": "b3705c91ba92322915d2dca9296f25bf89858c20a735ae37ca0003459cc5b6fb"
+    },
+    "P135": {
+      "group": "E-36abcb2e27cffa71f65d/weekly/2026-12-28",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "indisponible",
+      "url_sha256": "bc45977bc4850281e6c251bf08c5a28b7ca1882ee9561ab2f6284c78ff7bd49e",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P136": {
+      "group": "E-c8abe7d9b7ebae88e95c/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-28",
+      "state": "lisible",
+      "url_sha256": "c8abe7d9b7ebae88e95c9b03e256b192be943f2a71c03c7a34bfd242a6ca2531",
+      "excerpt_sha256": "b01b3fc44aa1e976fb6a77ee02a4c21fd4b1532d2efdbea4b9d97048dbf0cc4d"
+    },
+    "P137": {
+      "group": "E-455e7cc2a89d606626f6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-04",
+      "state": "lisible",
+      "url_sha256": "54b19b5bfac0e7c5213e5e8f444f52a5c6c8f44117ed7e6e020db02b12d2d434",
+      "excerpt_sha256": "a5dc9f3f2d10bf366909e9b6ff671347103f7af8273673fafd575057f770a116"
+    },
+    "P138": {
+      "group": "E-455e7cc2a89d606626f6/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-05",
+      "state": "lisible",
+      "url_sha256": "f576a4db0ecaf3d20a298d33343b2144392f2e4f35fa3094a06b5af4daa55c15",
+      "excerpt_sha256": "ac8eba713597183d33696c434ac575c41d15c15ebe56274c1a098a7e50b2fd43"
+    },
+    "P139": {
+      "group": "E-394475ebb23c8637e4f0/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "394475ebb23c8637e4f02fd4e6fceb3a88f4e066f93eabff1029539d0aaf8934",
+      "excerpt_sha256": "edcf1a8277b3c8c633d03225ec5dcc9d9a6cc579968489f2a354ad0c327c304f"
+    },
+    "P140": {
+      "group": "E-394475ebb23c8637e4f0/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "vide",
+      "url_sha256": "7b4d32c0b7a54fcb83d756961d285f06db602779e452827339be117f1612d08d",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "P141": {
+      "group": "E-394475ebb23c8637e4f0/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "f777e0d1e1d79a6eef3e0cb0b0d85e0009dab2accd18016fd2ed5e51ce3285d3",
+      "excerpt_sha256": "9192dd2b9a125e6a2b3d505745cf35a5a69ef8fbcc462ada387a0db29e2b630b"
+    },
+    "P142": {
+      "group": "E-58f4195af5a82260b848/weekly/2026-12-21",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "0bd92d5ec1998d78363c433fab08f85c6cab7684ad22cb9592e1465fd00fc0f6",
+      "excerpt_sha256": "a8614e4278bb6ada3f30fec87c8bbdf4ffed9b857f37d8e683f8422c56fa9454"
+    },
+    "P143": {
+      "group": "E-379972a7c062d0845ae2/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "22e7a25faa106d9945e04111c9416c08871169fbe12fcc373759a7ad0a857b4f",
+      "excerpt_sha256": "ba867d9753df852b22d12b31fb818c722e2bfab86497fa0f283d0909aa3894e6"
+    },
+    "P144": {
+      "group": "E-379972a7c062d0845ae2/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-22",
+      "state": "lisible",
+      "url_sha256": "71570c8eb63843d50227fa757342aa1b753465ef1b828dc7cf8367d9e8ae0ec0",
+      "excerpt_sha256": "ab2c37efe001b44e323e46ff0487fbf642c905879375556ec945d47b1fe4d6a0"
+    },
+    "P145": {
+      "group": "E-d59d8da9730c08063c2d/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "d59d8da9730c08063c2dde9169659a8a492cc2ca8b0e6410e889c3b5d2556bf2",
+      "excerpt_sha256": "d1895758a11e5a5d474c2ebf27920e22ad1d243bcb793515d700f6acae5ca9b5"
+    },
+    "P146": {
+      "group": "E-d59d8da9730c08063c2d/monthly/2027-01-01",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-31",
+      "state": "lisible",
+      "url_sha256": "3be1c6adb3cb54b15188959293951b417fd2215e62850711ee2dfa36026e626d",
+      "excerpt_sha256": "486f2c590b77ff9f9279739dd27f2a053ff8e4b0e6cbaaa4d8e83dd4467ce2f7"
+    },
+    "P147": {
+      "group": "E-5e91394e5e1853add675/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "5e91394e5e1853add675c59ebdad5f178174cfab92f5237d0caaf6dc28d5c665",
+      "excerpt_sha256": "635b703f615e2d25af0d14f7bd3751c91565e2a742595c2a803a201ac565aea4"
+    },
+    "P148": {
+      "group": "E-5e91394e5e1853add675/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": null,
+      "state": "sans_date",
+      "url_sha256": "7b77941e6c3724eb39e2266cdea6cbd8b31621496f037aa74e893583bd372b83",
+      "excerpt_sha256": "0593c294902f2f1cbe088cce0627e9f716ee5f4726eeed2011eb844152328ac8"
+    },
+    "P149": {
+      "group": "E-5e91394e5e1853add675/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-03",
+      "state": "lisible",
+      "url_sha256": "30e83b3b5ef6f39e3679ecc269a6e9e6f73593b1b86ab3f20c739b46ea55e0a5",
+      "excerpt_sha256": "9f614cbec7d0785b48f354dc53003bbfc213f60826aa72aa5560727518ad39d9"
+    },
+    "P150": {
+      "group": "E-4009cd96dd7293702503/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-10",
+      "state": "lisible",
+      "url_sha256": "8b09c9326c1797209e836312b8cfb3d511bed9177e781919892d62b5341d951b",
+      "excerpt_sha256": "f3c32ed19a71732a0fc8989e86da87e1716976c344471d2c93cad09b31245224"
+    },
+    "P151": {
+      "group": "E-4009cd96dd7293702503/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-10",
+      "state": "lisible",
+      "url_sha256": "f7fa5142cf040e6b471c3a41ada0980ab1e4c7235ac3ec66162daf7ce335ee87",
+      "excerpt_sha256": "f8e538c1b0438c33cba7e9a54606cb689d26fc72d97175b9ba120ba5e5cf9844"
+    },
+    "P152": {
+      "group": "E-624afa75f327c5f9ad8d/weekly/2026-12-21",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-16",
+      "state": "lisible",
+      "url_sha256": "ebba7d7b1d91adf38a1cb81d7f4fd381ac80f9c71bfb4b75a558f99068055a9f",
+      "excerpt_sha256": "894353c792484015db0ff2202eb4d99126e1feb8ca7ea17e18e145d31ab004fc"
+    },
+    "P153": {
+      "group": "E-405742c61e44c0a92470/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "3df0162a4f68cdb9525d10c6f44e0cb78eb187f9bb46e9d008f0861d39c41842",
+      "excerpt_sha256": "a914312adb92e64c6c13c79e35a5bca361b7fc30588b22ca90a3b26085b84ad1"
+    },
+    "P154": {
+      "group": "E-eb38573221588377f1dd/monthly/2027-01-01",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-29",
+      "state": "lisible",
+      "url_sha256": "49edf5bbec27d0404fdebea47bcb456aaf3860edea051264dad2b7a99072cc90",
+      "excerpt_sha256": "3f63d2f9df197059874f75363b47ef6fd9e4d5f6d26f2b1fb4e8dd64016721e6"
+    },
+    "P155": {
+      "group": "E-eb38573221588377f1dd/monthly/2027-01-01",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-29",
+      "state": "lisible",
+      "url_sha256": "3e997e80a656019f04d5cff24ea90afdfd3c646879f7be610c3383d21e8a1110",
+      "excerpt_sha256": "e31510cb77b2b32e1e0187c92d2c4d19992a834775063412eeaf1f59ac604cb5"
+    },
+    "P156": {
+      "group": "E-65e353b37a9ac4069ebf/weekly/2026-12-07",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-03",
+      "state": "lisible",
+      "url_sha256": "65e353b37a9ac4069ebfefffa8bb82ddbeb15d1e454f97b5f52db45131dcf36b",
+      "excerpt_sha256": "cd6865d76aa45626260cd8113ca80add24e84bf69fa31245cab06b3a0c4c5da0"
+    },
+    "P157": {
+      "group": "E-4409914f7a1cc79bb31c/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-09",
+      "state": "lisible",
+      "url_sha256": "42e3253ec9e531e3ea42e8b619b9f8b9935df79a1f8c9de66be3e5e0e81ca75c",
+      "excerpt_sha256": "79411e1cd33d187c5391491212c46d8baa499d9d6e7153553eeb281bce1c53cd"
+    },
+    "P158": {
+      "group": "E-4409914f7a1cc79bb31c/weekly/2026-12-14",
+      "role": "source",
+      "origin": "new",
+      "date": "2026-12-10",
+      "state": "lisible",
+      "url_sha256": "14198721b5423bd84264b6342fe194e60369509cfa2e9385f8bde33a7d62b80c",
+      "excerpt_sha256": "c2f5c75426fe8d43dbc103130781a4c9b7b45a63b9dedcfc429069f575c7dd4b"
+    },
+    "P159": {
+      "group": "E-40a01dc8f2b92fb26ed7/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-21",
+      "state": "lisible",
+      "url_sha256": "5d21298f19c4ab3dfc84430656194b23593f26a591ed7b4e4bf265834aaa3ee6",
+      "excerpt_sha256": "1d6ec52db9f00dab2b81ea473f61b9e33f2b5737cb59383dd53c620c09902a54"
+    },
+    "P160": {
+      "group": "E-40a01dc8f2b92fb26ed7/weekly/2026-12-28",
+      "role": "annonce",
+      "origin": "new",
+      "date": "2026-12-22",
+      "state": "vide",
+      "url_sha256": "33a1d2eb0ab22f9311b0c44c5f7ffec0540bb5ba70e846d8756552d757f39a34",
+      "excerpt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "excluded": {
+    "adresse_refusée": 20,
+    "hors_plafond": 391,
+    "hors_période": 3,
+    "indisponible": 8,
+    "rumeur": 36,
+    "sans_date": 20,
+    "signal_X": 119,
+    "vide": 6
+  },
+  "decisions": [
+    {
+      "id": "A1",
+      "group": "E-479aad624a0c93775df3/weekly/2026-12-07",
+      "kind": "fait",
+      "refs": [
+        "P2",
+        "P3"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "5e6cf86c16e2258bf281230c40f132d9d86529ddda76cd9be627613946b550d5",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A2",
+      "group": "E-479aad624a0c93775df3/weekly/2026-12-07",
+      "kind": "fait",
+      "refs": [
+        "P3"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "0384b1ff694035b5e7d260fea45a37a48338200e69d31c65bebb9f7b6a22b047",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P3": "reprise"
+      },
+      "passages_sha256": {
+        "P3": "3302a7507ecd3226deae18c33d33cd6a2ded46728e5a7766c807f27b1063ccde"
+      },
+      "published_section": "Le mois en bref",
+      "position": 1,
+      "text": "Artificial Analysis attribue 25 points à Qwen4-35B-A3B sur son indice global, contre 28 points pour Qwen3.8-Flash-Next."
+    },
+    {
+      "id": "A3",
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P26",
+        "P25"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "77d47bf612d9154e2a18e4141dc80769c7d62dfa7aabbe889d1b11e37481cb42",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P26": "reprise",
+        "P25": "primaire"
+      },
+      "passages_sha256": {
+        "P26": "51b52842645796ece954ccb54ca4dcfe54b6fc174b43a7a256d8cb51b16ec958",
+        "P25": "1ba86e27bf4f2f5f332c0fcdf0c3e04b7697971636568e01f134772edca35c93"
+      },
+      "published_section": "Le mois en bref",
+      "position": 2,
+      "text": "Mistral AI publie en préversion Mistral 5 Nano et Mistral 5 Flash, deux modèles à poids ouverts développés avec Nvidia."
+    },
+    {
+      "id": "A4",
+      "group": "E-12be5a024826a8201fa2/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P29"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "04e5c1a848deac4414a2a50f40a19009764350d949a62e1022e9892950ea7cbb",
+      "verdict": "chiffre_absent",
+      "sensitive": false,
+      "roles": {
+        "P29": "reprise"
+      },
+      "passages_sha256": {
+        "P29": "a1d8caf9712ce80d265784f5b2aadf9ca24b4379280bbfa9c3ea6ec9c2285a8d"
+      },
+      "published_section": null
+    },
+    {
+      "id": "A5",
+      "group": "E-a9bb8718d103af4c3943/monthly/2027-01-01",
+      "kind": "fait",
+      "refs": [
+        "P43"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "c52cae2f0a8d2fa1c29c6e007f3758f801aef6f4d4dbf92114a206769f0d7caf",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P43": "primaire"
+      },
+      "passages_sha256": {
+        "P43": "0c833ddf023ba1b8d2642993726018a1f94c9861ab48b07c1289362992fb82ff"
+      },
+      "published_section": "Le mois en bref",
+      "position": 3,
+      "text": "SpaceX lance en bêta Grok 5, un modèle de pointe destiné à la programmation, à l'ingénierie et au travail intellectuel."
+    },
+    {
+      "id": "A6",
+      "group": "E-a9bb8718d103af4c3943/monthly/2027-01-01",
+      "kind": "fait",
+      "refs": [
+        "P44"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "e158168c0ab0109183610b01c5f83740d125133d3eb67ab9c5e37845b9b1e414",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P44": "primaire"
+      },
+      "passages_sha256": {
+        "P44": "f35dab1933a1ac58a0a0fe24e943502177d4f180ddfa513f8f1f4f6ace008c63"
+      },
+      "published_section": "Le mois en bref",
+      "position": 4,
+      "text": "Grok 5 obtient 60 points sur l'indice d'intelligence d'Artificial Analysis, soit 25 points de plus que Grok 4.7."
+    },
+    {
+      "id": "A7",
+      "group": "E-84ad7c5fd317348f41f4/weekly/2026-12-14",
+      "kind": "fait",
+      "refs": [
+        "P23"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "be1394a5364d476b3a159a6e94c7bacce4509fdc5a47c947e1c21509edbe9e37",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P23": "reprise"
+      },
+      "passages_sha256": {
+        "P23": "48ec12a02100bcafb488fa16358ab4d13f9eae6a88ff7a2c9dbfd5266c18a59a"
+      },
+      "published_section": "Le mois en bref",
+      "position": 5,
+      "text": "Google Cloud déploie progressivement l'agent Gemini auprès des organisations de toutes tailles dans le monde."
+    },
+    {
+      "id": "A8",
+      "group": "E-016b890a6914cff8a663/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P97",
+        "P98"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "ef4da96564e5bf60be668e3a9548e0a7a31a3dbf62c6045d8e65411ad98e3831",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A9",
+      "group": "E-624afa75f327c5f9ad8d/weekly/2026-12-21",
+      "kind": "annonce",
+      "refs": [
+        "P152"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "1ddca6baacd17d06029be4d1203108f214f47699a249bdb863e93524e11a73e9",
+      "verdict": "corroboration_absente",
+      "sensitive": true,
+      "roles": {
+        "P152": "primaire"
+      },
+      "passages_sha256": {
+        "P152": "9441b0601d253fb09645506962f916f689b938fdb2478929dc05c3fd08d29f72"
+      },
+      "published_section": null
+    },
+    {
+      "id": "A10",
+      "group": "E-bbc9f70e777a5d3f8d06/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P75"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "e185b852edab6df5899fcfcc4386398b3296c3f6b9ad39f0129c7ced16e1506e",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P75": "primaire"
+      },
+      "passages_sha256": {
+        "P75": "23320b001002d25ac1464912fe4ada6000030fe5a67f4f9aea1930f0dcf0c295"
+      },
+      "published_section": "Le mois en bref",
+      "position": 6,
+      "text": "Google lance Gemini Helium, un modèle conçu pour les charges de travail à fort volume et les sous-agents parallèles."
+    },
+    {
+      "id": "A11",
+      "group": "E-1c4d2d51ca6c13240f9c/weekly/2026-12-14",
+      "kind": "fait",
+      "refs": [
+        "P5"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "b0061814566b64504890f458b8cf19d9c9d47c0acbaa9bc4a8ea7795ecb56041",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P5": "primaire"
+      },
+      "passages_sha256": {
+        "P5": "436e77b00150d1a138e782a59884d88bae2a6a1dad28ff2a88a572bf3763b310"
+      },
+      "published_section": "Le mois en bref",
+      "position": 7,
+      "text": "OpenAI publie GPT-6.3 Astra, son dernier modèle de raisonnement de pointe."
+    },
+    {
+      "id": "A12",
+      "group": "E-db0dc8bb8f4891559202/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P84",
+        "P85"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "2d8df44ff6caccb7fb0ef92e836c3638f7cb90361e203f33865afa4a9bde0b99",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A13",
+      "group": "E-db0dc8bb8f4891559202/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P84"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "33f6e0554a43d809dcb130d424385a9922ca27dbacab5346354f29fccf352a80",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P84": "primaire"
+      },
+      "passages_sha256": {
+        "P84": "cb95e218e277d7f6ad4e579a9af5c52891e36f69a5cc3463f8dfceab901d33b6"
+      },
+      "published_section": "Le mois en bref",
+      "position": 8,
+      "text": "Skydive, l'interface de pilotage de l'ordinateur d'OpenAI, est disponible dans l'application de bureau ChatGPT pour Windows."
+    },
+    {
+      "id": "A14",
+      "group": "E-02aec8b53abe4b2322f6/weekly/2026-12-07",
+      "kind": "fait",
+      "refs": [
+        "P104",
+        "P107"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "9da0e5af24e6263481cb3131ba1e31e189fb5bd6153bda1976aa994306e992b4",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A15",
+      "group": "E-9935b53850acd7226995/weekly/2026-12-28",
+      "kind": "annonce",
+      "refs": [
+        "P69"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "e39570a8df4ded64e9b257d021364785a32bb50a3bb27aaf6ad5b4d79f6b85bb",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P69": "primaire"
+      },
+      "passages_sha256": {
+        "P69": "ba44a3a7ff3767748dbd449366d28297201d727a4a87ffe659030c745ac69dd5"
+      },
+      "published_section": "Le mois en bref",
+      "position": 9,
+      "text": "GitHub propose GPT-Ada en préversion privée dans Copilot, d'abord à un groupe restreint de clients Copilot Business et Enterprise."
+    },
+    {
+      "id": "A16",
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "kind": "annonce",
+      "refs": [
+        "P9"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "85d183c5a250ba14278e9ec2b011f19ee5b13379e69ccc16b35b7168855d316a",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P9": "primaire"
+      },
+      "passages_sha256": {
+        "P9": "986437a03a904846bff6e7d376fa4921b59538e7145518f0357dda8b5200f565"
+      },
+      "published_section": "Le mois en bref",
+      "position": 10,
+      "text": "GitHub annonce la disponibilité générale de Claude Opus 5.6 et Claude Sonnet 5.6 dans GitHub Copilot."
+    },
+    {
+      "id": "A17",
+      "group": "E-3375bd44f8c685f8c8c1/weekly/2026-12-28",
+      "kind": "annonce",
+      "refs": [
+        "P15"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "51b98589b3e179391a937abd8b6cedf3bb6d7f28537640a030d4e9772664948e",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A18",
+      "group": "E-c682aa497b42880ae9c8/weekly/2026-12-21",
+      "kind": "annonce",
+      "refs": [
+        "P79",
+        "P83"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "bd42d4f72a7a0f1b4f5eb401dc75537fd6b554a23237966a1572ba17e184ac3a",
+      "verdict": "corroboration_absente",
+      "sensitive": true,
+      "roles": {
+        "P79": "primaire",
+        "P83": "reprise"
+      },
+      "passages_sha256": {
+        "P79": "44deb6396b1d9b624b40f6aec7c13e66ada599b935d7301579396ee8d06bac67",
+        "P83": "dac555a5abf7e103f1ec28e51ed510d460112a173bca262748983b0858ba168c"
+      },
+      "published_section": null
+    },
+    {
+      "id": "A19",
+      "group": "E-51f0ff26981f7338332f/weekly/2026-12-28",
+      "kind": "fait",
+      "refs": [
+        "P39",
+        "P42"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "a5653c8ec854945008f8f5dd4fbee0f8ad0f477db0914a6d0221e120d2fa96c4",
+      "verdict": "insuffisant",
+      "sensitive": true,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A20",
+      "group": "E-d0420853095f13f5967e/weekly/2026-12-07",
+      "kind": "fait",
+      "refs": [
+        "P59"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "41057521edbb52d9f93e75de4497cf15436fae1178d17087b1b3426d9d64d668",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P59": "reprise"
+      },
+      "passages_sha256": {
+        "P59": "53a7251af71478eb73d467012da6fa2d60d60e5b11d61ee46cebf8a41989c6e4"
+      },
+      "published_section": "Le mois en bref",
+      "position": 11,
+      "text": "Amazon dévoile Ergo, un modèle à poids ouverts conçu pour des agents de programmation et des tâches complexes en plusieurs étapes."
+    },
+    {
+      "id": "A21",
+      "group": "E-8ebd55e3b7715af61491/weekly/2026-12-07",
+      "kind": "annonce",
+      "refs": [
+        "P47"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "98fd6151bb53987f08049cc83af1bd1a7fbdb3c9e84a138685754a4a91fe3741",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A22",
+      "group": "E-110230cae1d7879f2b8d/weekly/2026-12-14",
+      "kind": "fait",
+      "refs": [
+        "P108",
+        "P109"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "9402a88009bc8649bb884eb1eeefb423553af1ab320140d85f3d1fbd286e0e03",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A23",
+      "group": "E-379972a7c062d0845ae2/weekly/2026-12-28",
+      "kind": "annonce",
+      "refs": [
+        "P144"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "3ea589ca67308483f174bdf9134316f4ffe09dbb80db193a995aaee031c47a05",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A24",
+      "group": "E-1973936bc99312f5d1b3/monthly/2027-01-01",
+      "kind": "fait",
+      "refs": [
+        "P114"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "de81294c097c0b7087ab260809669d75b5f5efa608e0c01811fd2904f0702f1a",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P114": "reprise"
+      },
+      "passages_sha256": {
+        "P114": "cae54a03f6564f058d72505e2204ef4ca80a7ccbb7f781a1e4e4ada31c7437ac"
+      },
+      "published_section": "Le mois en bref",
+      "position": 12,
+      "text": "China Telecom publie en open source Xing4.1-Flash, un modèle entraîné sur 8 192 puces Huawei Ascend 910C."
+    },
+    {
+      "id": "A25",
+      "group": "E-eb82e4058c09b5b90f57/weekly/2026-12-21",
+      "kind": "fait",
+      "refs": [
+        "P87"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "f8dca75d73d501ecad51ecfa72046877a2709562e1ea16f4d1147d7bddf7f05b",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P87": "primaire"
+      },
+      "passages_sha256": {
+        "P87": "b6db8a215d93a8b3bf80f8d5b3202b9056f1a6b6b293f32cfe295ded4a855e9e"
+      },
+      "published_section": "Le mois en bref",
+      "position": 13,
+      "text": "Meta publie Muse Glimmer 1.5, un modèle multimodal dense de 30 milliards de paramètres conçu pour fonctionner en local."
+    },
+    {
+      "id": "A26",
+      "group": "E-37ed4be5160f9311afcd/monthly/2027-01-01",
+      "kind": "fait",
+      "refs": [
+        "P17"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "372b7dbd24e9894c07d35d8fb9f1b3e75923675846c81e7064f249df0817f7ac",
+      "verdict": "chiffre_absent",
+      "sensitive": false,
+      "roles": {
+        "P17": "primaire"
+      },
+      "passages_sha256": {
+        "P17": "796962d8319dd76fb0a2437c6ee07864fc8b9a3960c2a7add7a65aabc61be384"
+      },
+      "published_section": null
+    },
+    {
+      "id": "A27",
+      "group": "E-527370e280e006e8386e/weekly/2026-12-28",
+      "kind": "fait",
+      "refs": [
+        "P50",
+        "P55"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "763da19ee59814bc539297b12acad7e1cfc3bc6243fa3fd894128ce1ae5f9f26",
+      "verdict": "insuffisant",
+      "sensitive": true,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A28",
+      "group": "E-269a7f899c2ea9102849/weekly/2026-12-14",
+      "kind": "fait",
+      "refs": [
+        "P124"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "2f66821f27ceb60b325ad764803ec414abc74704a5c8026c23af21264ee57d58",
+      "verdict": "chiffre_absent",
+      "sensitive": false,
+      "roles": {
+        "P124": "reprise"
+      },
+      "passages_sha256": {
+        "P124": "9ce01feeb439a8dc57ce45ef73bf67e5ae18a1d45811e076169a34602c4c8c94"
+      },
+      "published_section": null
+    },
+    {
+      "id": "A29",
+      "group": "E-c8abe7d9b7ebae88e95c/monthly/2027-01-01",
+      "kind": "fait",
+      "refs": [
+        "P136"
+      ],
+      "section": "Le mois en bref",
+      "text_sha256": "08b1ac310b865461bbb9fe8f4d7a5486925c186ccf260036ae4088299eab7a10",
+      "verdict": "insuffisant",
+      "sensitive": false,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A30",
+      "group": "E-062d3412b42a21f8862c/weekly/2026-12-21",
+      "kind": "annonce",
+      "refs": [
+        "P6"
+      ],
+      "section": "Engagements à suivre",
+      "text_sha256": "94ba1f82802924bb419b49c0ba2d18d5fc2572c384a3d8df53cb690a47d24bad",
+      "verdict": "appuyé",
+      "sensitive": false,
+      "roles": {
+        "P6": "primaire"
+      },
+      "passages_sha256": {
+        "P6": "b4c8f7a331e7b3b22e4aaae6872d24a822ef859ade53c769bb957f934bc9890a"
+      },
+      "published_section": "Engagements à suivre",
+      "position": 14,
+      "text": "Micron prévoit que son site de Marcy, dans l'État de New York, soutienne sa production de mémoire HBM à partir de 2031."
+    },
+    {
+      "id": "A31",
+      "group": "E-24a2d36eb1572164c283/weekly/2026-12-28",
+      "kind": "annonce",
+      "refs": [
+        "P118",
+        "P119"
+      ],
+      "section": "Engagements à suivre",
+      "text_sha256": "e153d6f7fd485aae5fba3092e2807f68687e3cd629e3e2b1efaad97e2dc63969",
+      "verdict": "insuffisant",
+      "sensitive": true,
+      "roles": {},
+      "passages_sha256": {},
+      "published_section": null
+    },
+    {
+      "id": "A32",
+      "group": "E-40a01dc8f2b92fb26ed7/weekly/2026-12-28",
+      "kind": "annonce",
+      "refs": [
+        "P159"
+      ],
+      "section": "Engagements à suivre",
+      "text_sha256": "2563aed5506a02a7547c14b8e349434af9242bf5c81e3032138f6394242238d5",
+      "verdict": "corroboration_absente",
+      "sensitive": true,
+      "roles": {
+        "P159": "primaire"
+      },
+      "passages_sha256": {
+        "P159": "bfca5d9324ab749b500f0038e5609a1993310a0cb088e82df374ecabe2275a19"
+      },
+      "published_section": null
+    }
+  ],
+  "rejected": [],
+  "publication_sha256": "dd49aafe1be2071e076293214bdb6c0865586b55ee9bb7daa9258fb5a2d7586d"
+}

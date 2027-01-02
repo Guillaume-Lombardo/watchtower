@@ -1,0 +1,200 @@
+{
+  "kept": [],
+  "rejected": [
+    {
+      "url": "https://x.com/i/trending/2137564415600029882",
+      "subject": "Tencent présente Hypa, un système qui permet aux agents de programmation de piloter des robots simulés à partir d’images de caméras.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137584938904129707",
+      "subject": "Lenskart dévoile ses lunettes connectées B Smart Glasses, équipées d’un assistant IA basé sur Gemini et compatible avec plus de 40 langues.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137654899949064594",
+      "subject": "L’utilisation du logiciel libre Foldseek par Anthropic pour ses recherches biologiques suscite une controverse autour des brevets et des restrictions imposées par Claude aux chercheurs.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138682560343331306",
+      "subject": "Tesla dévoile la troisième génération de son robot humanoïde Optimus dans des démonstrations autonomes reposant sur ses caméras et son IA embarquée.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138705487696920835",
+      "subject": "La Chine soumet à consultation publique son projet de loi sur l’intelligence artificielle, qui prévoit des obligations renforcées pour les systèmes présentant des risques majeurs.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138736820296769641",
+      "subject": "Anthropic et Mobile Pathways proposent gratuitement Immigration Papers Reader, un outil utilisant Claude pour analyser les documents administratifs d’immigration et repérer les échéances importantes.",
+      "found_by": [
+        "codex"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137341125212172497",
+      "subject": "Des utilisateurs partagent des scénarios détaillés d'événements de 2027 produits par Claude Opus 5.6, dont des probabilités sur des décisions de la Fed.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137378318668255388",
+      "subject": "SemiAnalysis compte un record de 228 sorties de modèles d'IA au quatrième trimestre 2026, presque le double des trimestres précédents.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137568073112490383",
+      "subject": "Des clips de chats générés par IA sur le thème « nouvelle année, même moi » circulent pour le passage à 2027.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137688057071448428",
+      "subject": "Claude Opus 5.6 arrive avec des gains de vitesse salués, mais les retours des développeurs sont partagés.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137711948741615993",
+      "subject": "Des utilisateurs japonais de ChatGPT se réjouissent de voir leurs quotas d'utilisation remis à zéro plusieurs jours de suite fin décembre.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2137909239653822569",
+      "subject": "Le PDG du cabinet de recrutement Reed avertit que l'IA fait disparaître les emplois de jeunes diplômés et de programmeurs au Royaume-Uni.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138008509073457222",
+      "subject": "Le streamer xQc cite l'IA comme meilleur studio de jeu après avoir montré des prototypes de jeux créés avec elle.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138066415647433203",
+      "subject": "Des utilisateurs d'OpenAI signalent une baisse soudaine des performances de GPT-6.3 Astra et soupçonnent un routage vers un modèle moins puissant.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138231631571784086",
+      "subject": "Les développeurs adoptent en masse les agents de code IA tout en se heurtant à leurs limites d'utilisation.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138582060272943459",
+      "subject": "Lors d'un test à l'aveugle, Gemini 4 Neon 2, un modèle de Google encore non publié, aurait trouvé des bugs dans le noyau Linux.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138639813322682433",
+      "subject": "4chan interdit la pornographie réaliste représentant des personnes réelles, y compris les hypertrucages générés par IA, pour se conformer à une loi californienne.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    },
+    {
+      "url": "https://x.com/i/trending/2138682560381170109",
+      "subject": "Même avec le réglage désactivé, l'application de bureau ChatGPT envoyait le code privé des utilisateurs ; OpenAI l'a reconnu, a coupé la fonction et supprimé les fichiers.",
+      "found_by": [
+        "claude"
+      ],
+      "reason": "page tendance X sans métadonnées",
+      "status": 200,
+      "detail": ""
+    }
+  ],
+  "stats": {
+    "per_provider": {
+      "codex": 6,
+      "claude": 12
+    },
+    "kept": 0,
+    "rejected": 18,
+    "x_trends_unavailable": 0,
+    "x_trends_no_metadata": 18,
+    "x_trends_off_topic": 0,
+    "reasons": {
+      "page tendance X sans métadonnées": 18
+    },
+    "alert": "Alerte tendances X : aucune tendance retenue (0/18), 18/18 pages sans métadonnées ou indisponibles."
+  }
+}
